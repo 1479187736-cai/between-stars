@@ -62,14 +62,34 @@ export default function HomePage() {
       <main className="relative">
         {/* ============================================================ HERO */}
         <section className="relative overflow-hidden border-b border-ink/10">
-          {/* dense floating + parallax decorations */}
-          <DoodleStar className="pointer-events-none absolute left-[4%] top-24 hidden h-8 w-8 text-gold animate-floaty scroll-parallax [--r:-14deg] md:block" />
-          <DoodleConstellation className="pointer-events-none absolute right-[5%] top-12 hidden h-20 w-28 text-wine/50 animate-floaty scroll-parallax-slow [--r:8deg] md:block" />
-          <DoodleAsterisk className="pointer-events-none absolute bottom-28 left-[10%] hidden h-7 w-7 text-ink/25 animate-floaty scroll-parallax [--r:18deg] lg:block" />
-          <DoodleHeart className="pointer-events-none absolute bottom-16 right-[18%] hidden h-6 w-6 text-wine/50 animate-floaty scroll-parallax [--r:-10deg] lg:block" />
-          <div className="pointer-events-none absolute -right-44 top-6 h-[36rem] w-[36rem] rounded-full border border-ink/[0.06] scroll-parallax-slow" />
-          <div className="pointer-events-none absolute -right-24 top-32 h-[24rem] w-[24rem] rounded-full border border-gold/25 scroll-parallax" />
-          <div className="pointer-events-none absolute -left-32 bottom-0 h-[20rem] w-[20rem] rounded-full border border-wine/10 scroll-parallax-slow" />
+          {/* Ambient motion layer — continuous float / spin / twinkle so the
+              hero never goes still. NOTE: do NOT combine animate-floaty with
+              scroll-parallax on one element (the animation shorthand collides);
+              keep ambient and scroll-driven motion on separate nodes. */}
+          <DoodleStar className="pointer-events-none absolute left-[4%] top-28 hidden h-9 w-9 text-gold animate-floaty [--r:-14deg] md:block" />
+          <DoodleConstellation className="pointer-events-none absolute right-[6%] top-14 hidden h-24 w-32 text-wine/50 animate-floaty-slow [--r:8deg] md:block" />
+          <DoodleAsterisk className="pointer-events-none absolute bottom-32 left-[8%] hidden h-8 w-8 text-ink/30 animate-floaty-fast [--r:18deg] lg:block" />
+          <DoodleHeart className="pointer-events-none absolute bottom-20 right-[16%] hidden h-7 w-7 text-wine/50 animate-floaty [--r:-10deg] lg:block" />
+          <DoodleSquiggle className="pointer-events-none absolute left-[42%] top-16 hidden h-4 w-16 text-gold/50 animate-floaty-slow [--r:-6deg] lg:block" />
+          {/* twinkling star dots — desynced via negative delays */}
+          <span className="pointer-events-none absolute left-[18%] top-40 hidden h-1.5 w-1.5 rounded-full bg-gold animate-twinkle md:block" />
+          <span className="pointer-events-none absolute left-[30%] top-24 hidden h-1 w-1 rounded-full bg-ink/40 animate-twinkle [animation-delay:-1.1s] md:block" />
+          <span className="pointer-events-none absolute right-[22%] top-44 hidden h-1.5 w-1.5 rounded-full bg-wine/60 animate-twinkle-slow md:block" />
+          <span className="pointer-events-none absolute right-[40%] bottom-40 hidden h-1 w-1 rounded-full bg-gold animate-twinkle [animation-delay:-2s] lg:block" />
+          {/* orbiting rings — each ring carries a dot so the rotation is
+              actually visible (a bare spinning circle reads as still).
+              Desynced speeds + one reverse direction = a quiet orrery. */}
+          <div className="pointer-events-none absolute -right-48 top-2 h-[38rem] w-[38rem] rounded-full border border-ink/[0.07] animate-spin-mid">
+            <span className="absolute left-1/2 top-0 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-gold/50" />
+          </div>
+          <div className="pointer-events-none absolute -right-28 top-36 h-[26rem] w-[26rem] rounded-full border border-gold/30 animate-spin-mid2 [animation-direction:reverse]">
+            <span className="absolute left-1/2 top-0 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-gold" />
+          </div>
+          <div className="pointer-events-none absolute -left-36 bottom-0 h-[22rem] w-[22rem] rounded-full border border-wine/12 animate-spin-slow">
+            <span className="absolute left-1/2 top-0 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-wine/60" />
+          </div>
+          {/* scroll-driven depth (kept separate from ambient animations) */}
+          <div className="pointer-events-none absolute -left-24 top-1/3 h-[18rem] w-[18rem] rounded-full border border-ink/[0.04] scroll-parallax" />
 
           <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 pb-16 pt-12 md:grid-cols-[1.05fr_0.95fr] md:gap-14 md:px-8 md:pb-24 md:pt-20">
             {/* copy */}
@@ -94,7 +114,7 @@ export default function HomePage() {
               <div className="mt-8 flex flex-col gap-3 sm:flex-row animate-fadeUp [animation-delay:520ms]">
                 <Link
                   href="/create"
-                  className="group inline-flex items-center justify-center gap-2 rounded-full bg-ink px-7 py-3.5 text-[0.72rem] uppercase tracking-[0.18em] text-cream transition-transform duration-200 hover:scale-[1.03] hover:bg-wine active:scale-100"
+                  className="btn-shimmer group inline-flex items-center justify-center gap-2 rounded-full bg-ink px-7 py-3.5 text-[0.72rem] uppercase tracking-[0.18em] text-cream transition-transform duration-200 hover:scale-[1.03] hover:bg-wine active:scale-100"
                 >
                   Explore your connection
                   <DoodleArrow className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -116,7 +136,7 @@ export default function HomePage() {
               <TiltCard className="relative" max={4}>
                 <div className="absolute -left-5 top-10 hidden h-[90%] w-[92%] rotate-[-4deg] border border-ink/10 bg-paper/50 md:block" />
                 <div className="absolute -right-3 top-4 hidden h-[94%] w-[94%] rotate-[3deg] border border-ink/10 bg-paper/70 md:block" />
-                <div className="relative border border-ink/12 bg-paper p-6 shadow-lift md:p-8">
+                <div className="relative border border-ink/12 bg-paper p-6 shadow-lift animate-pulse-float md:p-8">
                   <div className="flex items-center justify-between border-b border-ink/10 pb-4">
                     <span className="font-serif text-sm tracking-[0.16em]">BETWEEN STARS</span>
                     <span className="rounded-full bg-ink px-2.5 py-1 text-[0.55rem] uppercase tracking-[0.16em] text-cream">Real sample</span>
@@ -157,10 +177,53 @@ export default function HomePage() {
           </div>
         </section>
 
+        {/* ============================================ MARQUEE (constant motion) */}
+        <div className="relative overflow-hidden border-b border-ink/10 bg-paper py-3.5">
+          <div className="flex w-max animate-marquee gap-12 hover:[animation-play-state:paused]">
+            {[
+              "Real ephemeris math",
+              "No subscription",
+              "Instant PDF",
+              "No account needed",
+              "Plain English",
+              "Private by default",
+              "4-page report",
+              "7-day make-it-right",
+            ]
+              .concat([
+                "Real ephemeris math",
+                "No subscription",
+                "Instant PDF",
+                "No account needed",
+                "Plain English",
+                "Private by default",
+                "4-page report",
+                "7-day make-it-right",
+              ])
+              .map((c, i) => (
+                <span
+                  key={i}
+                  className="flex items-center gap-12 whitespace-nowrap text-[0.68rem] uppercase tracking-[0.2em] text-ink/70"
+                >
+                  {c}
+                  <DoodleStar className="h-3 w-3 shrink-0 text-gold" />
+                </span>
+              ))}
+          </div>
+        </div>
+
         {/* ========================================== REAL REPORT SPOTLIGHT (ink) */}
         <section className="relative overflow-hidden bg-ink text-cream" id="sample-spotlight">
-          <DoodleAsterisk className="pointer-events-none absolute right-[8%] top-16 hidden h-10 w-10 text-gold/40 scroll-parallax lg:block" />
-          <DoodleStar className="pointer-events-none absolute left-[6%] bottom-16 hidden h-8 w-8 text-wine/50 scroll-parallax-slow lg:block" />
+          <DoodleAsterisk className="pointer-events-none absolute right-[8%] top-16 hidden h-10 w-10 text-gold/40 animate-floaty-slow [--r:12deg] lg:block" />
+          <DoodleStar className="pointer-events-none absolute left-[6%] bottom-16 hidden h-8 w-8 text-wine/50 animate-floaty [--r:-8deg] lg:block" />
+          <DoodleConstellation className="pointer-events-none absolute right-[14%] bottom-10 hidden h-16 w-24 text-cream/15 animate-floaty-fast [--r:6deg] lg:block" />
+          {/* twinkling field — the dark section reads as a night sky */}
+          <span className="pointer-events-none absolute left-[12%] top-24 hidden h-1 w-1 rounded-full bg-gold animate-twinkle md:block" />
+          <span className="pointer-events-none absolute left-[26%] top-16 hidden h-1.5 w-1.5 rounded-full bg-cream/70 animate-twinkle [animation-delay:-1.4s] md:block" />
+          <span className="pointer-events-none absolute left-[44%] top-32 hidden h-1 w-1 rounded-full bg-gold animate-twinkle-slow lg:block" />
+          <span className="pointer-events-none absolute right-[30%] top-24 hidden h-1.5 w-1.5 rounded-full bg-cream/60 animate-twinkle [animation-delay:-2.2s] lg:block" />
+          <span className="pointer-events-none absolute right-[10%] bottom-32 hidden h-1 w-1 rounded-full bg-wine/70 animate-twinkle md:block" />
+          <span className="pointer-events-none absolute left-[8%] bottom-28 hidden h-1.5 w-1.5 rounded-full bg-gold animate-twinkle [animation-delay:-0.8s] md:block" />
           <div className="mx-auto max-w-6xl px-5 py-20 md:px-8 md:py-28">
             <div className="max-w-2xl">
               <Reveal>
@@ -185,7 +248,7 @@ export default function HomePage() {
             <div className="mt-14 grid gap-5 md:grid-cols-3">
               {dims.slice(0, 3).map((d, i) => (
                 <Reveal key={d.key} delay={i * 110}>
-                  <div className="relative h-full border border-cream/15 bg-cream/[0.03] p-6 transition-colors hover:border-gold/40">
+                  <div className={`relative h-full border border-cream/15 bg-cream/[0.03] p-6 transition-colors hover:border-gold/40 animate-pulse-float [animation-delay:${-i * 2.4}s]`}>
                     <DoodleCircle className="absolute -right-2 -top-2 h-7 w-7 text-gold/30" />
                     <div className="flex items-baseline justify-between">
                       <p className="font-serif text-xl text-cream">{d.label}</p>
@@ -233,7 +296,7 @@ export default function HomePage() {
                 </p>
                 <Link
                   href="/create"
-                  className="mt-8 inline-flex items-center gap-2 rounded-full bg-ink px-7 py-3.5 text-[0.72rem] uppercase tracking-[0.18em] text-cream transition-transform duration-200 hover:scale-[1.03] hover:bg-wine active:scale-100"
+                  className="btn-shimmer mt-8 inline-flex items-center gap-2 rounded-full bg-ink px-7 py-3.5 text-[0.72rem] uppercase tracking-[0.18em] text-cream transition-transform duration-200 hover:scale-[1.03] hover:bg-wine active:scale-100"
                 >
                   Get your free first look
                   <DoodleArrow className="h-3.5 w-3.5" />
@@ -243,7 +306,7 @@ export default function HomePage() {
 
             <div className="grid gap-4">
               <Reveal delay={80}>
-                <div className="flex gap-4 border border-ink/10 bg-paper p-5 shadow-card">
+                <div className="flex gap-4 border border-ink/10 bg-paper p-5 shadow-card animate-pulse-float [animation-delay:-1.3s]">
                   <DoodleStar className="mt-0.5 h-5 w-5 shrink-0 text-gold" />
                   <div>
                     <p className="text-[0.6rem] uppercase tracking-[0.18em] text-wine">The theme</p>
@@ -253,7 +316,7 @@ export default function HomePage() {
                 </div>
               </Reveal>
               <Reveal delay={160}>
-                <div className="flex gap-4 border border-ink/10 bg-paper p-5 shadow-card">
+                <div className="flex gap-4 border border-ink/10 bg-paper p-5 shadow-card animate-pulse-float [animation-delay:-3.1s]">
                   <DoodleHeart className="mt-0.5 h-5 w-5 shrink-0 text-wine/70" />
                   <div>
                     <p className="text-[0.6rem] uppercase tracking-[0.18em] text-wine">A real strength</p>
@@ -262,7 +325,7 @@ export default function HomePage() {
                 </div>
               </Reveal>
               <Reveal delay={240}>
-                <div className="flex gap-4 border border-ink/10 bg-paper p-5 shadow-card">
+                <div className="flex gap-4 border border-ink/10 bg-paper p-5 shadow-card animate-pulse-float [animation-delay:-4.7s]">
                   <DoodleAsterisk className="mt-0.5 h-5 w-5 shrink-0 text-gold" />
                   <div>
                     <p className="text-[0.6rem] uppercase tracking-[0.18em] text-wine">Worth noticing</p>
@@ -343,7 +406,7 @@ export default function HomePage() {
                 </div>
                 <Link
                   href="/create"
-                  className="mt-6 inline-flex items-center gap-2 rounded-full bg-ink px-7 py-3.5 text-[0.72rem] uppercase tracking-[0.18em] text-cream transition-transform duration-200 hover:scale-[1.03] hover:bg-wine active:scale-100"
+                  className="btn-shimmer mt-6 inline-flex items-center gap-2 rounded-full bg-ink px-7 py-3.5 text-[0.72rem] uppercase tracking-[0.18em] text-cream transition-transform duration-200 hover:scale-[1.03] hover:bg-wine active:scale-100"
                 >
                   Start your report
                   <DoodleArrow className="h-3.5 w-3.5" />

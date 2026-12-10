@@ -95,10 +95,10 @@ summary {
 /* Scroll reveal — hidden until [data-revealed="true"] */
 [data-reveal="true"] {
   opacity: 0;
-  transform: translateY(30px);
+  transform: translateY(42px);
   transition:
-    opacity 0.8s ease,
-    transform 0.8s cubic-bezier(0.33, 1.42, 0.05, 0.96);
+    opacity 1s ease,
+    transform 1s cubic-bezier(0.33, 1.42, 0.05, 0.96);
   will-change: opacity, transform;
 }
 [data-reveal="true"][data-variant="fade"] {
@@ -129,12 +129,142 @@ summary {
 }
 /* autoplay (on-load) version — pure CSS, plays for everyone including no-JS */
 .mask-autoplay .mask-word-inner {
-  animation: maskRise 0.9s cubic-bezier(0.33, 1.42, 0.05, 0.96) both;
+  animation: maskRise 1.15s cubic-bezier(0.33, 1.42, 0.05, 0.96) both;
 }
 
-/* Floating accent doodles — rotation set via --r custom property */
+/* After the hero words rise, keep them gently breathing so the headline
+   never feels frozen. Subtle — ±2px, never distracting. */
+.mask-autoplay .mask-word {
+  animation: breathe 6s ease-in-out infinite;
+}
+.mask-autoplay .mask-word:nth-child(odd) {
+  animation-delay: -2s;
+}
+
+/* Floating accent doodles — rotation set via --r custom property.
+   Multiple speeds so the page never has a single uniform pulse. */
 .animate-floaty {
   animation: floaty 6s ease-in-out infinite;
+}
+.animate-floaty-slow {
+  animation: floaty 9s ease-in-out infinite;
+}
+.animate-floaty-fast {
+  animation: floaty 4s ease-in-out infinite;
+}
+
+/* Star-dot twinkle — for the dark spotlight and hero, gives ambient life */
+.animate-twinkle {
+  animation: twinkle 3.2s ease-in-out infinite;
+}
+.animate-twinkle-slow {
+  animation: twinkle 5s ease-in-out infinite;
+}
+
+/* Rotation for decorative rings. A bare circle rotating is invisible, so each
+   ring carries a dot child that orbits — turning dead rings into a quiet
+   orrery. Different speeds per ring keep it from looking mechanical. */
+.animate-spin-slow {
+  animation: spinSlow 42s linear infinite;
+}
+.animate-spin-mid {
+  animation: spinSlow 26s linear infinite;
+}
+.animate-spin-mid2 {
+  animation: spinSlow 34s linear infinite;
+}
+
+/* Premium light-sweep over primary CTAs: a slow diagonal gloss that loops,
+   giving the button quiet life without shouting. Pauses on hover. */
+.btn-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+.btn-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 55%;
+  background: linear-gradient(
+    100deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.32) 50%,
+    transparent 100%
+  );
+  transform: translateX(-150%) skewX(-18deg);
+  animation: shimmerSweep 3.8s ease-in-out infinite;
+  pointer-events: none;
+}
+.btn-shimmer:hover::after {
+  animation-play-state: paused;
+}
+@keyframes shimmerSweep {
+  0%,
+  55% {
+    transform: translateX(-150%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(260%) skewX(-18deg);
+  }
+}
+
+/* Marquee — an infinite horizontal ticker for trust/benefit chips */
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+.animate-marquee {
+  animation: marquee 28s linear infinite;
+}
+
+/* Card hover-lift baseline + a very slow resting float so cards feel alive */
+.animate-pulse-float {
+  animation: pulseFloat 7s ease-in-out infinite;
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+@keyframes spinSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pulseFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
 }
 
 /* Scroll parallax — decorations drift while in view.

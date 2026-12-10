@@ -43,12 +43,12 @@ const config: Config = {
       },
       keyframes: {
         fadeUp: {
-          "0%": { opacity: "0", transform: "translateY(14px)" },
+          "0%": { opacity: "0", transform: "translateY(22px)" },
           "100%": { opacity: "1", transform: "translateY(0)" },
         },
         drift: {
           "0%,100%": { transform: "translateY(0) rotate(0deg)" },
-          "50%": { transform: "translateY(-8px) rotate(1.2deg)" },
+          "50%": { transform: "translateY(-12px) rotate(2deg)" },
         },
         shimmer: {
           "0%": { backgroundPosition: "200% 0" },
@@ -60,7 +60,7 @@ const config: Config = {
         },
         floaty: {
           "0%,100%": { transform: "translateY(0) rotate(var(--r, 0deg))" },
-          "50%": { transform: "translateY(-7px) rotate(var(--r, 0deg))" },
+          "50%": { transform: "translateY(-12px) rotate(calc(var(--r, 0deg) + 4deg))" },
         },
       },
       animation: {

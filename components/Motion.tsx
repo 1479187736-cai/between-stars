@@ -85,7 +85,7 @@ export function Reveal({
 export function MaskedText({
   text,
   delay = 0,
-  stagger = 65,
+  stagger = 85,
   autoplay = false,
   className = "",
 }: {
