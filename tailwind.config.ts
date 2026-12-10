@@ -12,7 +12,7 @@ const config: Config = {
         cream: "#F7F2E7",
         paper: "#FBF7EF",
         ink: "#1E1B18",
-        muted: "#6F675D",
+        muted: "#5B544B",
         line: "#DCD1BF",
         wine: "#6C2B35",
         gold: "#B08A54",
@@ -21,6 +21,13 @@ const config: Config = {
       fontFamily: {
         serif: ["var(--font-serif)", "Georgia", "Cambria", "serif"],
         sans: ["var(--font-sans)", "system-ui", "-apple-system", "sans-serif"],
+      },
+      fontSize: {
+        // Fluid, clamp-based: scales continuously with viewport instead of
+        // jumping at breakpoints. Gives every window size a balanced feel.
+        "fluid-hero": ["clamp(2.75rem, 7.5vw, 5.6rem)", { lineHeight: "0.95", letterSpacing: "-0.025em" }],
+        "fluid-h2": ["clamp(2.1rem, 4.6vw, 3.75rem)", { lineHeight: "1.02" }],
+        "fluid-display": ["clamp(3.2rem, 9vw, 7rem)", { lineHeight: "0.92" }],
       },
       letterSpacing: {
         caps: "0.18em",

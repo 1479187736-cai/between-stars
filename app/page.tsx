@@ -8,7 +8,6 @@ import { Reveal, MaskedText, TiltCard } from "@/components/Motion";
 import {
   DoodleArrow,
   DoodleAsterisk,
-  DoodleCheck,
   DoodleCircle,
   DoodleConstellation,
   DoodleFlourish,
@@ -16,21 +15,6 @@ import {
   DoodleStar,
   DoodleSquiggle,
 } from "@/components/Doodles";
-
-function Check() {
-  return (
-    <DoodleCheck className="mt-1 h-4 w-4 shrink-0 text-wine" />
-  );
-}
-
-const dimensions = [
-  ["Emotional connection", "How safely you can be seen, soothed and read."],
-  ["Communication", "The rhythm of words, silence and repair."],
-  ["Attraction", "What pulls you in — and what keeps it alive."],
-  ["Intimacy", "How close feels good, and when it feels like too much."],
-  ["Conflict repair", "What happens after the spark turns into friction."],
-  ["Long-term rhythm", "The practical weather of a shared future."],
-];
 
 const faqs = [
   {
@@ -66,6 +50,10 @@ const faqs = [
 export default function HomePage() {
   const sample = getSample();
   const report = sample.report;
+  const dims = report.dimensions;
+  const topAspect = report.aspects[0];
+  const watchAspect = report.aspects[1] ?? report.aspects[0];
+  const strengthDim = [...dims].sort((a, b) => b.score - a.score)[0];
 
   return (
     <>
@@ -74,242 +62,241 @@ export default function HomePage() {
       <main className="relative">
         {/* ============================================================ HERO */}
         <section className="relative overflow-hidden border-b border-ink/10">
-          {/* floating accent doodles — decoration only */}
-          <DoodleStar
-            className="pointer-events-none absolute left-[5%] top-28 hidden h-7 w-7 text-gold animate-floaty [--r:-14deg] md:block"
-          />
-          <DoodleConstellation
-            className="pointer-events-none absolute right-[6%] top-16 hidden h-16 w-24 text-wine/30 animate-floaty [--r:9deg] md:block"
-          />
-          <DoodleAsterisk
-            className="pointer-events-none absolute bottom-24 left-[12%] hidden h-6 w-6 text-ink/15 animate-floaty [--r:20deg] lg:block"
-          />
-          <div className="pointer-events-none absolute -right-40 top-10 h-[34rem] w-[34rem] rounded-full border border-ink/[0.06]" />
-          <div className="pointer-events-none absolute -right-24 top-28 h-[22rem] w-[22rem] rounded-full border border-gold/20" />
+          {/* dense floating + parallax decorations */}
+          <DoodleStar className="pointer-events-none absolute left-[4%] top-24 hidden h-8 w-8 text-gold animate-floaty scroll-parallax [--r:-14deg] md:block" />
+          <DoodleConstellation className="pointer-events-none absolute right-[5%] top-12 hidden h-20 w-28 text-wine/50 animate-floaty scroll-parallax-slow [--r:8deg] md:block" />
+          <DoodleAsterisk className="pointer-events-none absolute bottom-28 left-[10%] hidden h-7 w-7 text-ink/25 animate-floaty scroll-parallax [--r:18deg] lg:block" />
+          <DoodleHeart className="pointer-events-none absolute bottom-16 right-[18%] hidden h-6 w-6 text-wine/50 animate-floaty scroll-parallax [--r:-10deg] lg:block" />
+          <div className="pointer-events-none absolute -right-44 top-6 h-[36rem] w-[36rem] rounded-full border border-ink/[0.06] scroll-parallax-slow" />
+          <div className="pointer-events-none absolute -right-24 top-32 h-[24rem] w-[24rem] rounded-full border border-gold/25 scroll-parallax" />
+          <div className="pointer-events-none absolute -left-32 bottom-0 h-[20rem] w-[20rem] rounded-full border border-wine/10 scroll-parallax-slow" />
 
-          <div className="mx-auto grid max-w-6xl items-center gap-14 px-5 pb-20 pt-14 md:grid-cols-[1.05fr_0.95fr] md:px-8 md:pb-28 md:pt-24">
+          <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 pb-16 pt-12 md:grid-cols-[1.05fr_0.95fr] md:gap-14 md:px-8 md:pb-24 md:pt-20">
             {/* copy */}
             <div>
-              <p
-                className="eyebrow text-wine animate-fadeUp [animation-delay:60ms]"
-              >
-                A private reading for two
+              <p className="eyebrow text-wine animate-fadeUp [animation-delay:40ms]">
+                Synastry · Relationship compatibility report
               </p>
-              <h1 className="mt-6 max-w-2xl font-serif text-[3.5rem] leading-[0.95] tracking-[-0.025em] text-ink sm:text-[4.6rem] md:text-[5.4rem]">
+              <h1 className="mt-5 max-w-2xl font-serif font-semibold text-fluid-hero text-ink">
                 <span className="block">
                   <MaskedText autoplay text="Two charts." />
                 </span>
                 <span className="block">
-                  <MaskedText autoplay text="One deeper" delay={140} />
+                  <MaskedText autoplay text="One deeper" delay={130} />
                 </span>
                 <span className="block">
-                  <MaskedText
-                    autoplay
-                    text="connection."
-                    delay={280}
-                    className="doodle-underline italic text-wine"
-                  />
-                  <DoodleSquiggle className="mt-1 h-3 w-28 text-wine/60" />
+                  <MaskedText autoplay text="connection." delay={260} className="doodle-underline italic text-wine" />
                 </span>
               </h1>
-              <p
-                className="mt-8 max-w-lg text-[1.02rem] leading-8 text-muted animate-fadeUp [animation-delay:420ms]"
-              >
-                See how the two of you express affection, where you tend to misread each other, and what to
-                try next — written as a clear, private reading you can keep.
+              <p className="mt-7 max-w-lg text-[1.05rem] leading-8 text-muted animate-fadeUp [animation-delay:400ms]">
+                A private reading of how two birth charts connect — <span className="font-medium text-ink">where you click, where you tend to misread each other, and what to try next.</span> Real chart math, written in plain English, delivered as a PDF you keep.
               </p>
-              <div
-                className="mt-9 flex flex-col gap-3 sm:flex-row animate-fadeUp [animation-delay:540ms]"
-              >
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row animate-fadeUp [animation-delay:520ms]">
                 <Link
                   href="/create"
-                  className="group inline-flex items-center justify-center gap-2 rounded-full bg-ink px-7 py-3.5 text-[0.7rem] uppercase tracking-[0.18em] text-cream transition-colors hover:bg-wine"
+                  className="group inline-flex items-center justify-center gap-2 rounded-full bg-ink px-7 py-3.5 text-[0.72rem] uppercase tracking-[0.18em] text-cream transition-transform duration-200 hover:scale-[1.03] hover:bg-wine active:scale-100"
                 >
                   Explore your connection
                   <DoodleArrow className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </Link>
                 <Link
-                  href="/sample"
-                  className="inline-flex items-center justify-center rounded-full border border-ink/20 px-7 py-3.5 text-[0.7rem] uppercase tracking-[0.18em] text-ink transition-colors hover:border-wine hover:text-wine"
+                  href="#sample-spotlight"
+                  className="inline-flex items-center justify-center rounded-full border border-ink/20 px-7 py-3.5 text-[0.72rem] uppercase tracking-[0.18em] text-ink transition-colors hover:border-wine hover:text-wine"
                 >
-                  View sample report
+                  See a real sample
                 </Link>
               </div>
-              <p
-                className="mt-5 text-[0.68rem] uppercase tracking-[0.16em] text-muted animate-fadeUp [animation-delay:640ms]"
-              >
-                Instant PDF · Launch price {PRODUCT.priceLabel} · No subscription
+              <p className="mt-5 text-[0.68rem] uppercase tracking-[0.16em] text-muted animate-fadeUp [animation-delay:620ms]">
+                Free first look · {PRODUCT.priceLabel} once · No subscription
               </p>
             </div>
 
-            {/* report mock with subdued cursor tilt */}
-            <div className="relative mx-auto w-full max-w-[430px]">
-              <TiltCard className="relative [animation-delay:300ms]">
-                <div className="absolute -left-5 top-8 hidden h-[92%] w-[92%] rotate-[-4deg] border border-ink/10 bg-paper/60 md:block" />
-                <div className="absolute -right-4 top-3 hidden h-[95%] w-[94%] rotate-[3deg] border border-ink/10 bg-paper/80 md:block" />
-                <div className="relative border border-ink/10 bg-paper p-6 shadow-card md:p-8">
+            {/* real excerpt card — genuine engine output, not a mock */}
+            <div className="relative mx-auto w-full max-w-[440px] animate-fadeUp [animation-delay:300ms]">
+              <TiltCard className="relative" max={4}>
+                <div className="absolute -left-5 top-10 hidden h-[90%] w-[92%] rotate-[-4deg] border border-ink/10 bg-paper/50 md:block" />
+                <div className="absolute -right-3 top-4 hidden h-[94%] w-[94%] rotate-[3deg] border border-ink/10 bg-paper/70 md:block" />
+                <div className="relative border border-ink/12 bg-paper p-6 shadow-lift md:p-8">
                   <div className="flex items-center justify-between border-b border-ink/10 pb-4">
                     <span className="font-serif text-sm tracking-[0.16em]">BETWEEN STARS</span>
-                    <span className="text-[0.58rem] uppercase tracking-[0.18em] text-muted">Private report</span>
+                    <span className="rounded-full bg-ink px-2.5 py-1 text-[0.55rem] uppercase tracking-[0.16em] text-cream">Real sample</span>
                   </div>
-                  <p className="mt-7 text-[0.58rem] uppercase tracking-[0.18em] text-wine">
-                    Synastry · {report.scores.overall}/100
+                  <p className="mt-6 text-[0.58rem] uppercase tracking-[0.18em] text-wine">
+                    {report.theme.title} · {report.scores.overall}/100
                   </p>
-                  <p className="mt-3 font-serif text-[2.6rem] leading-none">
+                  <p className="mt-3 font-serif text-[2.4rem] leading-none font-semibold">
                     Maya <span className="italic text-wine">&amp;</span> Theo
                   </p>
-                  <p className="mt-3 font-serif text-xl text-wine">{report.theme.title}</p>
-                  <StarChart
-                    chartA={sample.chartA}
-                    chartB={sample.chartB}
-                    aspects={sample.aspects}
-                    score={report.scores.overall}
-                    className="mx-auto mt-2 w-full max-w-[300px]"
-                  />
-                  <div className="flex items-center justify-between border-t border-ink/10 pt-4 text-[0.58rem] uppercase tracking-[0.16em] text-muted">
-                    <span>4 pages · PDF</span>
-                    <span>Instant delivery</span>
+
+                  {/* real dimension excerpt */}
+                  <div className="mt-6 border-t border-ink/10 pt-5">
+                    <div className="flex items-baseline justify-between">
+                      <p className="text-[0.6rem] uppercase tracking-[0.18em] text-ink/70">{strengthDim.label}</p>
+                      <span className="font-serif text-2xl text-wine">{strengthDim.score}</span>
+                    </div>
+                    <p className="mt-2 text-[0.92rem] leading-7 text-muted">
+                      {strengthDim.explanation}
+                    </p>
+                    <p className="mt-3 text-[0.8rem] leading-6 text-ink">
+                      <span className="mark-gold px-0.5">The gift:</span> {topAspect.gift}
+                    </p>
+                  </div>
+
+                  <div className="mt-5 flex items-center justify-between border-t border-ink/10 pt-4 text-[0.56rem] uppercase tracking-[0.16em] text-muted">
+                    <span>From the same engine · {report.engine.split("·")[0].trim()}</span>
+                    <Link href="/sample" className="text-wine hover:underline">Open full →</Link>
                   </div>
                 </div>
               </TiltCard>
 
-              {/* floating stickers */}
-              <div className="absolute -bottom-5 -right-3 rotate-[-6deg] border border-wine/20 bg-cream px-4 py-2 text-[0.58rem] uppercase tracking-[0.18em] text-wine shadow-sm animate-floaty [--r:-6deg] md:-right-8">
-                Real chart calculations
+              <div className="absolute -bottom-5 -right-2 rotate-[-6deg] border border-wine/25 bg-cream px-4 py-2 text-[0.58rem] uppercase tracking-[0.18em] text-wine shadow-sm animate-floaty [--r:-6deg] md:-right-7">
+                No signup · no blur
               </div>
-              <DoodleHeart className="absolute -left-2 top-6 hidden h-6 w-6 text-wine/50 animate-floaty [--r:12deg] md:block" />
-              <DoodleStar className="absolute -right-1 bottom-16 hidden h-5 w-5 text-gold animate-floaty [--r:-20deg] md:block" />
+              <DoodleStar className="absolute -left-2 top-6 hidden h-6 w-6 text-gold animate-floaty [--r:12deg] md:block" />
             </div>
           </div>
         </section>
 
-        {/* ============================================== MANIFESTO PULL-QUOTE */}
-        <section className="border-b border-ink/10 bg-paper">
-          <div className="mx-auto max-w-5xl px-5 py-20 md:px-8 md:py-28">
-            <Reveal>
-              <div className="relative">
-                <DoodleAsterisk className="absolute -left-3 -top-4 h-8 w-8 text-gold/50 md:-left-10" />
-                <p className="text-center font-serif text-4xl leading-[1.08] tracking-[-0.015em] md:text-6xl">
-                  <MaskedText text="A relationship is not a verdict." />
+        {/* ========================================== REAL REPORT SPOTLIGHT (ink) */}
+        <section className="relative overflow-hidden bg-ink text-cream" id="sample-spotlight">
+          <DoodleAsterisk className="pointer-events-none absolute right-[8%] top-16 hidden h-10 w-10 text-gold/40 scroll-parallax lg:block" />
+          <DoodleStar className="pointer-events-none absolute left-[6%] bottom-16 hidden h-8 w-8 text-wine/50 scroll-parallax-slow lg:block" />
+          <div className="mx-auto max-w-6xl px-5 py-20 md:px-8 md:py-28">
+            <div className="max-w-2xl">
+              <Reveal>
+                <p className="eyebrow text-gold">A real report, opened up</p>
+              </Reveal>
+              <Reveal delay={80}>
+                <h2 className="mt-4 font-serif font-semibold text-fluid-h2">
+                  <MaskedText text="Not a horoscope." />
                   <br />
-                  <span className="italic text-wine">
-                    <MaskedText text="It's a weather system." delay={200} />
+                  <span className="italic text-gold">
+                    <MaskedText text="A reading you can use." delay={120} />
                   </span>
+                </h2>
+              </Reveal>
+              <Reveal delay={160}>
+                <p className="mt-6 max-w-xl text-sm leading-7 text-cream/65">
+                  Every report is built from the actual geometry between two charts — the aspects, the orb, the dimensions. Here is what the sample pair actually got.
                 </p>
-                <div className="mx-auto mt-8 flex max-w-3xl justify-center">
-                  <DoodleSquiggle className="h-3 w-40 text-wine/40" />
-                </div>
+              </Reveal>
+            </div>
+
+            <div className="mt-14 grid gap-5 md:grid-cols-3">
+              {dims.slice(0, 3).map((d, i) => (
+                <Reveal key={d.key} delay={i * 110}>
+                  <div className="relative h-full border border-cream/15 bg-cream/[0.03] p-6 transition-colors hover:border-gold/40">
+                    <DoodleCircle className="absolute -right-2 -top-2 h-7 w-7 text-gold/30" />
+                    <div className="flex items-baseline justify-between">
+                      <p className="font-serif text-xl text-cream">{d.label}</p>
+                      <span className="font-serif text-4xl text-gold">{d.score}</span>
+                    </div>
+                    <p className="mt-4 text-sm leading-6 text-cream/70">{d.explanation}</p>
+                    <p className="mt-4 border-t border-cream/10 pt-3 text-[0.78rem] leading-6 text-cream/55">
+                      <span className="uppercase tracking-[0.14em] text-gold/80">Try →</span> {d.advice}
+                    </p>
+                  </div>
+                </Reveal>
+              ))}
+            </div>
+
+            <Reveal delay={120}>
+              <div className="mt-8 flex flex-col items-start gap-4 border-t border-cream/10 pt-8 sm:flex-row sm:items-center sm:justify-between">
+                <p className="text-sm text-cream/65">
+                  Three dimensions shown — the full report reads all six, plus three defining aspects and three practical actions.
+                </p>
+                <Link
+                  href="/sample"
+                  className="inline-flex shrink-0 items-center gap-2 rounded-full border border-cream/30 px-6 py-3 text-[0.68rem] uppercase tracking-[0.16em] text-cream transition-colors hover:border-gold hover:text-gold"
+                >
+                  Open the full sample
+                  <DoodleArrow className="h-3.5 w-3.5" />
+                </Link>
               </div>
             </Reveal>
-
-            <div className="mx-auto mt-14 grid max-w-4xl gap-6 text-sm leading-7 text-muted sm:grid-cols-3">
-              <Reveal delay={80}>
-                <p>
-                  We look at the actual geometry between your charts — not just sun signs — and translate it
-                  into patterns you can recognize in daily life.
-                </p>
-              </Reveal>
-              <Reveal delay={180}>
-                <p>
-                  The writing is warm but specific. No cosmic threats. No “you will marry this person.”
-                  Just a clearer view of the dynamic.
-                </p>
-              </Reveal>
-              <Reveal delay={280}>
-                <p>
-                  One report, one price, no account. You can read it in ten minutes and come back to it for
-                  months.
-                </p>
-              </Reveal>
-            </div>
           </div>
         </section>
 
-        {/* =========================================================== SAMPLE */}
-        <section className="mx-auto max-w-6xl px-5 py-16 md:px-8 md:py-24" id="sample">
-          <div className="grid gap-12 md:grid-cols-[0.8fr_1.2fr] md:gap-20">
+        {/* ============================================== FREE FIRST LOOK (cream) */}
+        <section className="border-b border-ink/10">
+          <div className="mx-auto grid max-w-6xl gap-12 px-5 py-20 md:grid-cols-[0.9fr_1.1fr] md:items-center md:gap-16 md:px-8 md:py-24">
             <Reveal>
               <div>
-                <p className="eyebrow text-wine">A glimpse</p>
-                <h2 className="mt-4 font-serif text-4xl leading-none md:text-5xl">
-                  <MaskedText text="Read a real sample," />
+                <p className="eyebrow text-wine">See it free, first</p>
+                <h2 className="mt-4 font-serif font-semibold text-fluid-h2">
+                  <MaskedText text="A real first look," />
                   <br />
-                  <MaskedText text="not a teaser." delay={120} />
+                  <MaskedText text="before you pay." delay={120} />
                 </h2>
-                <p className="mt-6 max-w-sm text-sm leading-7 text-muted">
-                  The sample uses the same calculation engine and the same report structure. Open it, read it,
-                  download the PDF — no payment required.
+                <p className="mt-6 max-w-md text-sm leading-7 text-muted">
+                  Enter two birth dates and get the relationship theme, one genuine strength and one pattern worth noticing — instantly. No account, no blurred preview, no email required.
                 </p>
-                <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                  <Link
-                    href="/sample"
-                    className="inline-flex items-center justify-center rounded-full border border-ink/20 px-6 py-3 text-[0.68rem] uppercase tracking-[0.16em] transition-colors hover:border-wine hover:text-wine"
-                  >
-                    Open sample report
-                  </Link>
-                  <a
-                    href="/api/sample/pdf"
-                    className="inline-flex items-center justify-center rounded-full px-6 py-3 text-[0.68rem] uppercase tracking-[0.16em] text-wine underline decoration-wine/30 underline-offset-4 transition-colors hover:decoration-wine"
-                  >
-                    Download sample PDF
-                  </a>
-                </div>
+                <Link
+                  href="/create"
+                  className="mt-8 inline-flex items-center gap-2 rounded-full bg-ink px-7 py-3.5 text-[0.72rem] uppercase tracking-[0.18em] text-cream transition-transform duration-200 hover:scale-[1.03] hover:bg-wine active:scale-100"
+                >
+                  Get your free first look
+                  <DoodleArrow className="h-3.5 w-3.5" />
+                </Link>
               </div>
             </Reveal>
 
-            <Reveal delay={120} variant="fade">
-              <div className="relative border border-ink/10 bg-paper p-7 shadow-card md:p-10">
-                <DoodleFlourish className="absolute -right-3 -top-4 h-8 w-24 text-gold/40" />
-                <div className="flex items-start justify-between gap-6">
+            <div className="grid gap-4">
+              <Reveal delay={80}>
+                <div className="flex gap-4 border border-ink/10 bg-paper p-5 shadow-card">
+                  <DoodleStar className="mt-0.5 h-5 w-5 shrink-0 text-gold" />
                   <div>
-                    <p className="text-[0.6rem] uppercase tracking-[0.18em] text-muted">Sample · Maya &amp; Theo</p>
-                    <p className="mt-3 font-serif text-3xl leading-none">{report.theme.title}</p>
-                  </div>
-                  <span className="font-serif text-5xl leading-none text-wine">{report.scores.overall}</span>
-                </div>
-                <p className="mt-5 text-sm leading-7 text-muted">{report.theme.summary}</p>
-                <div className="mt-7 grid gap-6 border-t border-ink/10 pt-6 sm:grid-cols-2">
-                  <div>
-                    <p className="text-[0.62rem] uppercase tracking-[0.18em] text-wine">A strength</p>
-                    <p className="mt-2 text-sm leading-6">{report.aspects[0]?.gift}</p>
-                  </div>
-                  <div>
-                    <p className="text-[0.62rem] uppercase tracking-[0.18em] text-wine">Worth noticing</p>
-                    <p className="mt-2 text-sm leading-6">{report.aspects[1]?.friction ?? report.aspects[0]?.friction}</p>
+                    <p className="text-[0.6rem] uppercase tracking-[0.18em] text-wine">The theme</p>
+                    <p className="mt-1 font-serif text-xl">{report.theme.title}</p>
+                    <p className="mt-1 text-sm leading-6 text-muted">{report.theme.summary}</p>
                   </div>
                 </div>
-              </div>
-            </Reveal>
+              </Reveal>
+              <Reveal delay={160}>
+                <div className="flex gap-4 border border-ink/10 bg-paper p-5 shadow-card">
+                  <DoodleHeart className="mt-0.5 h-5 w-5 shrink-0 text-wine/70" />
+                  <div>
+                    <p className="text-[0.6rem] uppercase tracking-[0.18em] text-wine">A real strength</p>
+                    <p className="mt-1 text-sm leading-6 text-ink">{topAspect.gift}</p>
+                  </div>
+                </div>
+              </Reveal>
+              <Reveal delay={240}>
+                <div className="flex gap-4 border border-ink/10 bg-paper p-5 shadow-card">
+                  <DoodleAsterisk className="mt-0.5 h-5 w-5 shrink-0 text-gold" />
+                  <div>
+                    <p className="text-[0.6rem] uppercase tracking-[0.18em] text-wine">Worth noticing</p>
+                    <p className="mt-1 text-sm leading-6 text-ink">{watchAspect.friction}</p>
+                  </div>
+                </div>
+              </Reveal>
+            </div>
           </div>
         </section>
 
-        {/* ===================================================== HOW IT WORKS */}
-        <section className="border-y border-ink/10 bg-paper" id="how-it-works">
-          <div className="mx-auto max-w-6xl px-5 py-16 md:px-8 md:py-24">
-            <div className="mb-14 max-w-2xl">
+        {/* =========================================== HOW IT WORKS / WHAT YOU NEED */}
+        <section className="bg-paper" id="how-it-works">
+          <div className="mx-auto max-w-6xl px-5 py-20 md:px-8 md:py-24">
+            <div className="mb-12 max-w-2xl">
               <Reveal>
                 <p className="eyebrow text-wine">How it works</p>
               </Reveal>
               <Reveal delay={80}>
-                <h2 className="mt-4 font-serif text-4xl leading-none md:text-5xl">
+                <h2 className="mt-4 font-serif font-semibold text-fluid-h2">
                   <MaskedText text="Three quiet steps." />
                 </h2>
               </Reveal>
             </div>
             <div className="grid gap-10 md:grid-cols-3 md:gap-8">
               {[
-                ["01", "Two birth moments", "Add a name, date, time and city for each person. If the birth time is unknown, continue — we will say what that changes."],
+                ["01", "Two birth moments", "Add a name, date, time and city for each person. Coordinates and time zones are handled for you."],
                 ["02", "A free first look", "See the relationship theme, one real strength and one pattern worth noticing. No signup, no blur."],
-                ["03", "Unlock the full reading", `Pay ${PRODUCT.priceLabel} once. The full 4-page PDF and private online report appear as soon as generation finishes.`],
+                ["03", "Unlock the full reading", `Pay ${PRODUCT.priceLabel} once. The 4-page PDF and private online report appear the moment generation finishes.`],
               ].map(([num, title, body], i) => (
                 <Reveal key={num} delay={i * 110}>
-                  <div
-                    className={`border-t border-ink/15 pt-5 ${
-                      i === 1 ? "md:translate-y-7" : i === 2 ? "md:translate-y-3" : ""
-                    }`}
-                  >
+                  <div className={`border-t border-ink/15 pt-5 ${i === 1 ? "md:translate-y-7" : i === 2 ? "md:translate-y-3" : ""}`}>
                     <div className="flex items-center gap-3">
-                      <p className="font-serif text-5xl text-wine/80 md:text-6xl">{num}</p>
+                      <p className="font-serif text-5xl font-semibold text-wine md:text-6xl">{num}</p>
                       {i === 0 && <DoodleCircle className="h-8 w-8 text-gold/40" />}
                       {i === 1 && <DoodleStar className="h-6 w-6 text-gold" />}
                       {i === 2 && <DoodleHeart className="h-6 w-6 text-wine/50" />}
@@ -320,36 +307,59 @@ export default function HomePage() {
                 </Reveal>
               ))}
             </div>
+
+            {/* honest boundary — unknown birth time */}
+            <Reveal delay={100}>
+              <div className="mt-14 flex flex-col gap-4 border border-ink/12 bg-cream p-7 md:flex-row md:items-start md:gap-8">
+                <DoodleFlourish className="h-6 w-20 shrink-0 text-wine/40" />
+                <div>
+                  <p className="text-[0.62rem] uppercase tracking-[0.18em] text-wine">Don&apos;t know the birth time?</p>
+                  <p className="mt-2 text-sm leading-7 text-ink">
+                    You can still continue. We use noon as a neutral placeholder and <span className="mark-wine px-0.5">clearly limit anything that depends on an exact minute</span> — rising signs and houses are never presented as fact. The core reading (sun, moon, planets, aspects) stays accurate either way.
+                  </p>
+                </div>
+              </div>
+            </Reveal>
           </div>
         </section>
 
-        {/* ================================================== INSIDE THE REPORT */}
-        <section className="mx-auto max-w-6xl px-5 py-16 md:px-8 md:py-24">
-          <div className="grid gap-12 md:grid-cols-[0.75fr_1.25fr] md:gap-20">
+        {/* ======================================= WHAT YOU GET + PRICE (cream) */}
+        <section className="mx-auto max-w-6xl px-5 py-20 md:px-8 md:py-24">
+          <div className="grid gap-12 md:grid-cols-[0.8fr_1.2fr] md:gap-20">
             <Reveal>
               <div>
-                <p className="eyebrow text-wine">Inside the report</p>
-                <h2 className="mt-4 font-serif text-4xl leading-none md:text-5xl">
-                  <MaskedText text="A full reading," />
+                <p className="eyebrow text-wine">Inside the full report</p>
+                <h2 className="mt-4 font-serif font-semibold text-fluid-h2">
+                  <MaskedText text="Everything you need," />
                   <br />
-                  <MaskedText text="not a horoscope." delay={120} />
+                  <MaskedText text="nothing you don't." delay={120} />
                 </h2>
                 <p className="mt-6 max-w-sm text-sm leading-7 text-muted">
-                  Three clear answers: how you show care, where you might misread each other, and what to try
-                  next. Set in four designed pages.
+                  Four designed pages. Six scored dimensions, three defining aspects, three concrete actions, and a share card that keeps birth data private.
                 </p>
+                <div className="mt-8 flex items-baseline gap-3">
+                  <span className="font-serif font-semibold text-fluid-display text-wine">{PRODUCT.priceLabel}</span>
+                  <span className="text-[0.68rem] uppercase tracking-[0.16em] text-muted">once · no subscription</span>
+                </div>
+                <Link
+                  href="/create"
+                  className="mt-6 inline-flex items-center gap-2 rounded-full bg-ink px-7 py-3.5 text-[0.72rem] uppercase tracking-[0.18em] text-cream transition-transform duration-200 hover:scale-[1.03] hover:bg-wine active:scale-100"
+                >
+                  Start your report
+                  <DoodleArrow className="h-3.5 w-3.5" />
+                </Link>
               </div>
             </Reveal>
+
             <div className="grid gap-x-10 gap-y-7 sm:grid-cols-2">
-              {dimensions.map(([title, body], i) => (
-                <Reveal key={title} delay={(i % 2) * 90 + Math.floor(i / 2) * 60}>
-                  <div
-                    className={`border-t border-ink/15 pt-4 ${
-                      i % 2 === 1 ? "md:translate-y-6" : ""
-                    }`}
-                  >
-                    <h3 className="font-serif text-xl">{title}</h3>
-                    <p className="mt-2 text-sm leading-6 text-muted">{body}</p>
+              {dims.map((d, i) => (
+                <Reveal key={d.key} delay={(i % 2) * 90 + Math.floor(i / 2) * 60}>
+                  <div className={`border-t border-ink/15 pt-4 ${i % 2 === 1 ? "md:translate-y-6" : ""}`}>
+                    <div className="flex items-baseline justify-between">
+                      <h3 className="font-serif text-xl">{d.label}</h3>
+                      <span className="font-serif text-2xl text-wine">{d.score}</span>
+                    </div>
+                    <p className="mt-2 text-sm leading-6 text-muted">{d.explanation}</p>
                   </div>
                 </Reveal>
               ))}
@@ -358,9 +368,9 @@ export default function HomePage() {
 
           <div className="mt-14 grid gap-4 border-t border-ink/15 pt-10 sm:grid-cols-3">
             {[
-              ["Where you might misread each other", "The strongest cross-chart contacts, with the gift and the friction stated plainly."],
-              ["Three things to try together", "Small, concrete prompts for the next few weeks — not vague advice."],
-              ["A share card", "Names, theme and score only. No birth data. Share only if you want to."],
+              ["Three defining aspects", `The strongest cross-chart contacts — like "${topAspect.title}" — with the gift and the friction stated plainly.`],
+              ["Three things to try together", `Small, concrete prompts for the next few weeks. For this pair: "${report.actions[0]}"`],
+              ["A share card", "Names, theme and score only. No birth data on the card. Share only if you want to."],
             ].map(([title, body], i) => (
               <Reveal key={title} delay={i * 100}>
                 <div>
@@ -372,67 +382,55 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* ========================================================== CTA BAND */}
+        {/* ================================================== TRUST CHAIN (ink) */}
         <section className="border-y border-ink/10 bg-ink text-cream">
-          <div className="mx-auto grid max-w-6xl gap-10 px-5 py-16 md:grid-cols-[1fr_0.8fr] md:items-center md:px-8 md:py-24">
+          <div className="mx-auto max-w-5xl px-5 py-20 md:px-8 md:py-24">
             <Reveal>
-              <div>
-                <p className="eyebrow text-gold">One report. One price.</p>
-                <h2 className="mt-4 font-serif text-5xl leading-none md:text-6xl">
-                  <MaskedText text={`${PRODUCT.priceLabel}, once.`} />
-                </h2>
-                <p className="mt-5 max-w-md text-sm leading-7 text-cream/65">
-                  No subscription, no account, no upsell. If the report does not feel useful, contact us within
-                  7 days and we will make it right.
-                </p>
-              </div>
+              <p className="eyebrow text-gold">Straight answers, before you buy</p>
             </Reveal>
-            <Reveal delay={120} variant="fade">
-              <div className="relative border border-cream/15 p-7 md:p-9">
-                <DoodleStar className="absolute -right-2 -top-3 h-6 w-6 text-gold/60" />
-                <ul className="space-y-3.5 text-sm">
-                  {[
-                    "Private online report",
-                    "Designed 4-page PDF",
-                    "Six scored dimensions",
-                    "Three defining aspects",
-                    "Three practical actions",
-                    "Share card (no birth data)",
-                  ].map((item) => (
-                    <li key={item} className="flex gap-3">
-                      <Check />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-                <Link
-                  href="/create"
-                  className="mt-8 flex w-full items-center justify-center gap-2 rounded-full bg-cream px-6 py-3.5 text-[0.68rem] uppercase tracking-[0.18em] text-ink transition-colors hover:bg-gold hover:text-cream"
-                >
-                  Explore your connection
-                  <DoodleArrow className="h-3.5 w-3.5" />
-                </Link>
-                <p className="mt-4 text-center text-[0.6rem] uppercase tracking-[0.16em] text-cream/45">
-                  Instant delivery · No subscription
-                </p>
-              </div>
+            <Reveal delay={80}>
+              <h2 className="mt-4 max-w-2xl font-serif font-semibold text-fluid-h2">
+                <MaskedText text="How this is made," />
+                <br />
+                <span className="italic text-gold">
+                  <MaskedText text="and what it isn't." delay={120} />
+                </span>
+              </h2>
             </Reveal>
+
+            <div className="mt-12 grid gap-px overflow-hidden border border-cream/10 bg-cream/10 sm:grid-cols-2">
+              {[
+                ["Real calculations", "Chart positions and aspects are computed from the Moshier ephemeris — the same math astrologers use. Not sun-sign entertainment."],
+                ["Not written by a human", "No astrologer reads your birth data by hand. The reading is composed automatically from the chart geometry."],
+                ["Not a prediction", "It does not predict marriage, breakups or affairs. It is a symbolic reading for self-reflection and conversation."],
+                ["Private, by default", "Birth details are never shown on the share card. Reports have private, noindex links. You can delete yours anytime."],
+                ["7-day make-it-right", `If the report does not feel useful, email ${PRODUCT.supportEmail} within 7 days and we will make it right.`],
+                ["One price, done", `${PRODUCT.priceLabel} once. No recurring charge, no dashboard, no upsell after checkout.`],
+              ].map(([title, body], i) => (
+                <Reveal key={title} delay={(i % 2) * 80 + Math.floor(i / 2) * 80}>
+                  <div className="h-full bg-ink p-7">
+                    <p className="font-serif text-xl text-gold">{title}</p>
+                    <p className="mt-3 text-sm leading-7 text-cream/70">{body}</p>
+                  </div>
+                </Reveal>
+              ))}
+            </div>
           </div>
         </section>
 
         {/* ============================================================== FAQ */}
-        <section className="mx-auto max-w-4xl px-5 py-16 md:px-8 md:py-24" id="faq">
+        <section className="mx-auto max-w-4xl px-5 py-20 md:px-8 md:py-24" id="faq">
           <Reveal>
             <p className="eyebrow text-wine">FAQ</p>
           </Reveal>
           <Reveal delay={80}>
-            <h2 className="mt-4 font-serif text-4xl leading-none md:text-5xl">
+            <h2 className="mt-4 font-serif font-semibold text-fluid-h2">
               <MaskedText text="Honest answers." />
             </h2>
           </Reveal>
           <div className="mt-10 divide-y divide-ink/10 border-t border-ink/10">
             {faqs.map((item, i) => (
-              <Reveal key={item.q} delay={i * 60} variant="fade">
+              <Reveal key={item.q} delay={i * 55} variant="fade">
                 <details className="group py-5">
                   <summary className="flex cursor-pointer list-none items-center justify-between gap-6 font-serif text-xl md:text-2xl">
                     {item.q}
@@ -446,7 +444,7 @@ export default function HomePage() {
           <Reveal delay={120}>
             <p className="mt-10 text-sm leading-7 text-muted">
               Still unsure? Email{" "}
-              <a className="text-wine underline decoration-wine/30 underline-offset-4" href={`mailto:${PRODUCT.supportEmail}`}>
+              <a className="text-wine underline decoration-wine/30 underline-offset-4 hover:decoration-wine" href={`mailto:${PRODUCT.supportEmail}`}>
                 {PRODUCT.supportEmail}
               </a>
               . We read every message.
