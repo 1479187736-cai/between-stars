@@ -53,6 +53,9 @@ export default function HomePage() {
   const dims = report.dimensions;
   const topAspect = report.aspects[0];
   const watchAspect = report.aspects[1] ?? report.aspects[0];
+  // Hero teases a *different* aspect than the free preview (which uses
+  // topAspect) so the same gift line isn't shown twice down the page.
+  const heroAspect = report.aspects[2] ?? report.aspects[0];
   const strengthDim = [...dims].sort((a, b) => b.score - a.score)[0];
 
   return (
@@ -158,12 +161,12 @@ export default function HomePage() {
                       {strengthDim.explanation}
                     </p>
                     <p className="mt-3 text-[0.8rem] leading-6 text-ink">
-                      <span className="mark-gold px-0.5">The gift:</span> {topAspect.gift}
+                      <span className="mark-gold px-0.5">The gift:</span> {heroAspect.gift}
                     </p>
                   </div>
 
                   <div className="mt-5 flex items-center justify-between border-t border-ink/10 pt-4 text-[0.56rem] uppercase tracking-[0.16em] text-muted">
-                    <span>From the same engine · {report.engine.split("·")[0].trim()}</span>
+                    <span>Real chart math · Moshier ephemeris</span>
                     <Link href="/sample" className="text-wine hover:underline">Open full →</Link>
                   </div>
                 </div>
@@ -246,18 +249,21 @@ export default function HomePage() {
             </div>
 
             <div className="mt-14 grid gap-5 md:grid-cols-3">
-              {dims.slice(0, 3).map((d, i) => (
-                <Reveal key={d.key} delay={i * 110}>
+              {report.aspects.map((a, i) => (
+                <Reveal key={a.title} delay={i * 110}>
                   <div className={`relative h-full border border-cream/15 bg-cream/[0.03] p-6 transition-colors hover:border-gold/40 animate-pulse-float [animation-delay:${-i * 2.4}s]`}>
                     <DoodleCircle className="absolute -right-2 -top-2 h-7 w-7 text-gold/30" />
-                    <div className="flex items-baseline justify-between">
-                      <p className="font-serif text-xl text-cream">{d.label}</p>
-                      <span className="font-serif text-4xl text-gold">{d.score}</span>
+                    <p className="text-[0.6rem] uppercase tracking-[0.16em] text-gold/80">{a.orb}</p>
+                    <p className="mt-2 font-serif text-xl text-cream">{a.title}</p>
+                    <p className="mt-3 text-sm leading-6 text-cream/70">{a.pattern}</p>
+                    <div className="mt-4 space-y-2 border-t border-cream/10 pt-3 text-[0.78rem] leading-6 text-cream/55">
+                      <p>
+                        <span className="uppercase tracking-[0.14em] text-gold/80">Gift →</span> {a.gift}
+                      </p>
+                      <p>
+                        <span className="uppercase tracking-[0.14em] text-wine">Friction →</span> {a.friction}
+                      </p>
                     </div>
-                    <p className="mt-4 text-sm leading-6 text-cream/70">{d.explanation}</p>
-                    <p className="mt-4 border-t border-cream/10 pt-3 text-[0.78rem] leading-6 text-cream/55">
-                      <span className="uppercase tracking-[0.14em] text-gold/80">Try →</span> {d.advice}
-                    </p>
                   </div>
                 </Reveal>
               ))}
@@ -266,7 +272,7 @@ export default function HomePage() {
             <Reveal delay={120}>
               <div className="mt-8 flex flex-col items-start gap-4 border-t border-cream/10 pt-8 sm:flex-row sm:items-center sm:justify-between">
                 <p className="text-sm text-cream/65">
-                  Three dimensions shown — the full report reads all six, plus three defining aspects and three practical actions.
+                  Three aspects shown — the full report reads all six scored dimensions, three defining aspects and three practical actions.
                 </p>
                 <Link
                   href="/sample"
@@ -414,15 +420,12 @@ export default function HomePage() {
               </div>
             </Reveal>
 
-            <div className="grid gap-x-10 gap-y-7 sm:grid-cols-2">
+            <div className="grid gap-x-10 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
               {dims.map((d, i) => (
-                <Reveal key={d.key} delay={(i % 2) * 90 + Math.floor(i / 2) * 60}>
-                  <div className={`border-t border-ink/15 pt-4 ${i % 2 === 1 ? "md:translate-y-6" : ""}`}>
-                    <div className="flex items-baseline justify-between">
-                      <h3 className="font-serif text-xl">{d.label}</h3>
-                      <span className="font-serif text-2xl text-wine">{d.score}</span>
-                    </div>
-                    <p className="mt-2 text-sm leading-6 text-muted">{d.explanation}</p>
+                <Reveal key={d.key} delay={(i % 3) * 70}>
+                  <div className="flex items-baseline justify-between border-t border-ink/15 pt-3">
+                    <h3 className="font-serif text-lg text-ink">{d.label}</h3>
+                    <span className="font-serif text-2xl text-wine">{d.score}</span>
                   </div>
                 </Reveal>
               ))}
@@ -463,7 +466,7 @@ export default function HomePage() {
 
             <div className="mt-12 grid gap-px overflow-hidden border border-cream/10 bg-cream/10 sm:grid-cols-2">
               {[
-                ["Real calculations", "Chart positions and aspects are computed from the Moshier ephemeris — the same math astrologers use. Not sun-sign entertainment."],
+                ["Real calculations", "Chart positions and aspects are computed from the Moshier ephemeris — real planetary positions, not sun-sign entertainment."],
                 ["Not written by a human", "No astrologer reads your birth data by hand. The reading is composed automatically from the chart geometry."],
                 ["Not a prediction", "It does not predict marriage, breakups or affairs. It is a symbolic reading for self-reflection and conversation."],
                 ["Private, by default", "Birth details are never shown on the share card. Reports have private, noindex links. You can delete yours anytime."],
