@@ -28,6 +28,11 @@ const config: Config = {
       boxShadow: {
         soft: "0 24px 70px -30px rgba(30, 27, 24, 0.45)",
         card: "0 1px 0 rgba(30,27,24,0.06), 0 18px 50px -28px rgba(30,27,24,0.45)",
+        lift: "0 2px 0 rgba(30,27,24,0.05), 0 26px 60px -30px rgba(30,27,24,0.5)",
+      },
+      transitionTimingFunction: {
+        // Jitter-style overshoot: the 1.42 y-value gives a subtle bounce / "breathing" settle
+        overshoot: "cubic-bezier(0.33, 1.42, 0.05, 0.96)",
       },
       keyframes: {
         fadeUp: {
@@ -42,11 +47,21 @@ const config: Config = {
           "0%": { backgroundPosition: "200% 0" },
           "100%": { backgroundPosition: "-200% 0" },
         },
+        maskRise: {
+          "0%": { transform: "translateY(112%)" },
+          "100%": { transform: "translateY(0)" },
+        },
+        floaty: {
+          "0%,100%": { transform: "translateY(0) rotate(var(--r, 0deg))" },
+          "50%": { transform: "translateY(-7px) rotate(var(--r, 0deg))" },
+        },
       },
       animation: {
         fadeUp: "fadeUp 700ms cubic-bezier(0.22,1,0.36,1) both",
         drift: "drift 9s ease-in-out infinite",
         shimmer: "shimmer 1.8s linear infinite",
+        maskRise: "maskRise 900ms cubic-bezier(0.33,1.42,0.05,0.96) both",
+        floaty: "floaty 6s ease-in-out infinite",
       },
     },
   },

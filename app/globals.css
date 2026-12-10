@@ -75,6 +75,78 @@ summary {
   line-height: 1.75;
 }
 
+/* ==========================================================================
+   Motion system (landing refresh)
+   - Progressive enhancement: content is visible without JS.
+     Hidden states only apply once a client component sets data-* attrs,
+     so crawlers and no-JS users always see the copy.
+   - Everything is overridden by the prefers-reduced-motion block below.
+   ========================================================================== */
+
+/* Scroll reveal — hidden until [data-revealed="true"] */
+[data-reveal="true"] {
+  opacity: 0;
+  transform: translateY(22px);
+  transition:
+    opacity 0.7s ease,
+    transform 0.7s cubic-bezier(0.33, 1.42, 0.05, 0.96);
+  will-change: opacity, transform;
+}
+[data-reveal="true"][data-variant="fade"] {
+  transform: none;
+}
+[data-reveal="true"][data-revealed="true"] {
+  opacity: 1;
+  transform: none;
+}
+
+/* Word-mask headlines — words rise from behind a clip line */
+.mask-word {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+}
+.mask-word-inner {
+  display: inline-block;
+}
+/* scroll-triggered version */
+[data-mask="true"] .mask-word-inner {
+  transform: translateY(112%);
+  transition: transform 0.85s cubic-bezier(0.33, 1.42, 0.05, 0.96);
+  will-change: transform;
+}
+[data-mask="true"][data-mask-shown="true"] .mask-word-inner {
+  transform: translateY(0);
+}
+/* autoplay (on-load) version — pure CSS, plays for everyone including no-JS */
+.mask-autoplay .mask-word-inner {
+  animation: maskRise 0.9s cubic-bezier(0.33, 1.42, 0.05, 0.96) both;
+}
+
+/* Floating accent doodles — rotation set via --r custom property */
+.animate-floaty {
+  animation: floaty 6s ease-in-out infinite;
+}
+
+/* Subtle full-page grain to fight flat "plastic" feel.
+   pointer-events-none so it never blocks interaction. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.025;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Doodle underline helper: keeps the squiggle hugging the text baseline */
+.doodle-underline {
+  display: inline-block;
+  position: relative;
+}
+
 input[type="date"],
 input[type="time"] {
   min-height: 3rem;
