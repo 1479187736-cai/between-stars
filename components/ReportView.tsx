@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { StarChart } from "./StarChart";
+import { AspectContact, StarChart } from "./StarChart";
 import { CopyLinkButton } from "./CopyLinkButton";
 import { PRODUCT } from "@/lib/config";
 import type { NatalChart, ReportData, SynastryAspect } from "@/lib/types";
@@ -23,6 +23,7 @@ export function ReportView({
   aspects,
   downloadUrl,
   shareUrl,
+  storyUrl,
   sample = false,
   sharePageUrl,
 }: {
@@ -32,13 +33,14 @@ export function ReportView({
   aspects: SynastryAspect[];
   downloadUrl: string;
   shareUrl?: string;
+  storyUrl?: string;
   sample?: boolean;
   sharePageUrl?: string;
 }) {
   return (
     <main className="bg-cream">
       <section className="mx-auto max-w-6xl px-5 pb-16 pt-12 md:px-8 md:pb-24 md:pt-20">
-        <div className="mb-12 flex items-center justify-between gap-4">
+        <div className="mb-12 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
           <div>
             <p className="eyebrow text-wine">{sample ? "Sample report" : "Your private report"}</p>
             <p className="mt-2 text-xs uppercase tracking-[0.16em] text-muted">
@@ -61,13 +63,22 @@ export function ReportView({
                 Share card
               </a>
             ) : null}
+            {storyUrl ? (
+              <a
+                href={storyUrl}
+                download
+                className="rounded-full border border-ink/20 px-5 py-2.5 text-[0.68rem] uppercase tracking-[0.16em] text-ink transition-colors hover:border-wine hover:text-wine"
+              >
+                Story card
+              </a>
+            ) : null}
             {sharePageUrl ? <CopyLinkButton url={sharePageUrl} /> : null}
           </div>
         </div>
 
         <div className="grid items-center gap-10 md:grid-cols-[1.1fr_0.9fr] md:gap-16">
           <div className="animate-fadeUp">
-            <h1 className="font-serif text-[3.4rem] leading-[0.95] tracking-[-0.02em] md:text-[5.2rem]">
+            <h1 className="break-words font-serif text-[3.4rem] leading-[0.95] tracking-[-0.02em] md:text-[5.2rem]">
               {report.people.a.name}
               <span className="mx-2 font-normal italic text-wine">&amp;</span>
               {report.people.b.name}
@@ -98,8 +109,8 @@ export function ReportView({
               <div className="absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-gold/60 to-transparent" />
               <StarChart chartA={chartA} chartB={chartB} aspects={aspects} score={report.scores.overall} className="w-full" />
               <div className="mt-2 flex items-center justify-center gap-6 text-[0.62rem] uppercase tracking-[0.16em] text-muted">
-                <span className="flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-wine" />{report.people.a.name}</span>
-                <span className="flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-gold" />{report.people.b.name}</span>
+                <span className="flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-gold" />Support</span>
+                <span className="flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-wine" />Friction / intensity</span>
               </div>
             </div>
           </div>
@@ -141,7 +152,7 @@ export function ReportView({
             <h2 className="mt-3 font-serif text-4xl leading-none md:text-5xl">Three defining contacts</h2>
           </div>
           <p className="max-w-sm text-sm leading-6 text-muted">
-            The strongest cross-chart connections, with the gift and the growing edge held together.
+            Three cross-chart contacts, each holding a gift and a growing edge together.
           </p>
         </div>
 
@@ -153,7 +164,20 @@ export function ReportView({
                 <h3 className="mt-2 font-serif text-3xl leading-none">{aspect.title}</h3>
                 <p className="mt-3 text-[0.65rem] uppercase tracking-[0.18em] text-muted">
                   {aspect.orb} · {aspect.tone}
+                  {aspect.uncertain ? (
+                    <span className="ml-2 border border-wine/30 px-2 py-0.5 text-[0.55rem] text-wine">
+                      Approximate time
+                    </span>
+                  ) : null}
                 </p>
+                {aspects[index] ? (
+                  <AspectContact
+                    chartA={chartA}
+                    chartB={chartB}
+                    aspect={aspects[index]}
+                    className="mt-5 h-12 w-20"
+                  />
+                ) : null}
               </div>
               <div>
                 <p className="text-sm leading-7 text-ink/85">{aspect.pattern}</p>
@@ -201,17 +225,28 @@ export function ReportView({
             <p className="eyebrow text-wine">04 · Share the feeling</p>
             <h2 className="mt-3 font-serif text-4xl leading-none md:text-5xl">A card for the group chat</h2>
             <p className="mt-5 max-w-md text-sm leading-7 text-muted">
-              Names, theme and score only. No birth dates, birthplaces or contact details. Share it only if you want
-              to.
+              Names, theme, score and your two-chart map. No birth dates, birthplaces or contact details. Share it
+              only if you want to.
             </p>
             {shareUrl ? (
-              <a
-                href={shareUrl}
-                download
-                className="mt-7 inline-flex rounded-full border border-ink/20 px-5 py-2.5 text-[0.68rem] uppercase tracking-[0.16em] transition-colors hover:border-wine hover:text-wine"
-              >
-                Download the card
-              </a>
+              <div className="mt-7 flex flex-wrap gap-3">
+                <a
+                  href={shareUrl}
+                  download
+                  className="inline-flex rounded-full border border-ink/20 px-5 py-2.5 text-[0.68rem] uppercase tracking-[0.16em] transition-colors hover:border-wine hover:text-wine"
+                >
+                  Download square card
+                </a>
+                {storyUrl ? (
+                  <a
+                    href={storyUrl}
+                    download
+                    className="inline-flex rounded-full border border-ink/20 px-5 py-2.5 text-[0.68rem] uppercase tracking-[0.16em] transition-colors hover:border-wine hover:text-wine"
+                  >
+                    Download story card
+                  </a>
+                ) : null}
+              </div>
             ) : null}
             {sample ? (
               <Link
@@ -223,19 +258,16 @@ export function ReportView({
             ) : null}
           </div>
 
-          <div className="relative overflow-hidden bg-ink px-8 py-10 text-cream shadow-soft md:px-12 md:py-14">
-            <div className="absolute -right-16 -top-16 h-56 w-56 rounded-full border border-cream/10" />
-            <div className="absolute -bottom-20 -left-10 h-64 w-64 rounded-full border border-cream/10" />
-            <p className="relative text-[0.65rem] uppercase tracking-[0.24em] text-gold">Between Stars</p>
-            <p className="relative mt-8 font-serif text-4xl leading-none md:text-5xl">{report.share.headline}</p>
-            <p className="relative mt-4 font-serif text-xl italic text-cream/80">{report.theme.title}</p>
-            <div className="relative mt-12 flex items-end justify-between">
-              <p className="font-serif text-6xl leading-none">{report.scores.overall}</p>
-              <p className="text-right text-[0.6rem] uppercase leading-5 tracking-[0.16em] text-cream/50">
-                A private reading for two
-                <br />
-                betweenstars.studio
-              </p>
+          <div className="relative overflow-hidden border border-ink/10 bg-paper px-6 py-8 text-ink shadow-soft md:px-8">
+            <p className="relative text-[0.65rem] uppercase tracking-[0.24em] text-wine">Between Stars</p>
+            <div className="relative mt-5 border-y border-ink/10 py-3">
+              <StarChart chartA={chartA} chartB={chartB} aspects={aspects} score={report.share.score} />
+            </div>
+            <p className="relative mt-6 font-serif text-4xl leading-none md:text-5xl">{report.share.headline}</p>
+            <p className="relative mt-4 font-serif text-xl italic text-wine">{report.theme.title}</p>
+            <div className="relative mt-8 flex items-end justify-between gap-5 text-[0.6rem] uppercase leading-5 tracking-[0.16em] text-muted">
+              <p>A private reading for two</p>
+              <p className="text-right">betweenstars.studio</p>
             </div>
           </div>
         </div>
@@ -243,8 +275,8 @@ export function ReportView({
         <div className="mt-14 border-t border-ink/15 pt-6 text-xs leading-6 text-muted">
           <p>
             {report.timeKnown.a && report.timeKnown.b
-              ? "Both birth times were provided, so rising signs and house-based details are included."
-              : "At least one birth time was not provided. Rising signs and house-based details are intentionally limited; the Moon may also shift slightly. The reading focuses on placements that do not depend on an exact minute."}
+              ? "Both birth times were provided, so rising signs are shown and time-sensitive placements are read as exact. This edition reads planets and aspects; it does not use house overlays."
+              : "At least one birth time was not provided. We calculate the chart at noon, then check 00:00 and 23:59. A planet that changes sign is shown as a range, and contacts that appear at only one end of the day are marked Approximate time and given half weight. The reading focuses on what holds across the day."}
           </p>
           <p className="mt-2">
             Entertainment and self-reflection only. Not a prediction of specific events, and not a

@@ -21,7 +21,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Order not found." }, { status: 404 });
   }
 
-  if (order.paymentMode === "lemon_squeezy" && process.env.NODE_ENV === "production") {
+  const demoAllowed =
+    process.env.NODE_ENV !== "production" || process.env.ALLOW_DEMO_CHECKOUT === "1";
+  if (!demoAllowed) {
     return NextResponse.json({ error: "Demo checkout is disabled for live payments." }, { status: 403 });
   }
 
@@ -31,6 +33,10 @@ export async function POST(request: Request) {
       reportUrl: `${appUrl()}/report/${order.accessToken}`,
       pdfUrl: `${appUrl()}/api/reports/${order.accessToken}/pdf`,
     });
+  }
+
+  if (order.status === "refunded" || order.status === "disputed") {
+    return NextResponse.json({ error: "This order can no longer be completed." }, { status: 409 });
   }
 
   updateOrder(order.id, {

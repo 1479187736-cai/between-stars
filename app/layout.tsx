@@ -19,14 +19,14 @@ const sans = Inter({
 export const metadata: Metadata = {
   metadataBase: new URL(appUrl()),
   title: {
-    default: "Between Stars — Two charts. One deeper connection.",
+    default: "Between Stars — Two charts. The space between them, made readable.",
     template: "%s · Between Stars",
   },
   description:
     "A private, instant synastry report for two people. Real chart calculations, six relationship dimensions, three defining aspects, and a beautiful PDF. One-time $9.90.",
   keywords: ["synastry", "birth chart compatibility", "relationship astrology", "couples report"],
   openGraph: {
-    title: "Between Stars — Two charts. One deeper connection.",
+    title: "Between Stars — Two charts. The space between them, made readable.",
     description:
       "A private, instant synastry report for two people. Real chart calculations, a beautiful PDF, one-time $9.90.",
     type: "website",
@@ -34,7 +34,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Between Stars — Two charts. One deeper connection.",
+    title: "Between Stars — Two charts. The space between them, made readable.",
     description: "A private, instant synastry report for two people. One-time $9.90.",
   },
   robots: { index: true, follow: true },

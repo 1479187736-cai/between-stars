@@ -1,7 +1,9 @@
 import { Horoscope, Origin } from "circular-natal-horoscope-js";
+import { DateTime } from "luxon";
 import type {
   AspectKey,
   BirthInput,
+  ChartUncertainty,
   NatalChart,
   PlanetKey,
   Placement,
@@ -59,9 +61,14 @@ export const SIGN_META: Record<ZodiacKey, { element: "fire" | "earth" | "air" | 
   pisces: { element: "water", modality: "mutable", symbol: "♓" },
 };
 
-function parseDate(date: string) {
-  const [year, month, day] = date.split("-").map(Number);
-  return { year, month, day };
+function birthMomentUtc(input: BirthInput, time: string) {
+  const local = DateTime.fromISO(`${input.date}T${time}`, {
+    zone: input.timezone,
+  });
+  if (!local.isValid) {
+    throw new Error(`Could not resolve that birth time in ${input.timezone || "UTC"}.`);
+  }
+  return local.toUTC();
 }
 
 function toPlacement(item: any, key: Placement["key"]): Placement {
@@ -78,16 +85,15 @@ function toPlacement(item: any, key: Placement["key"]): Placement {
   };
 }
 
-export function computeNatalChart(input: BirthInput): NatalChart {
-  const { year, month, day } = parseDate(input.date);
-  const [hour, minute] = (input.timeKnown ? input.time : "12:00").split(":").map(Number);
+function computeNatalChartAt(input: BirthInput, time: string): NatalChart {
+  const utc = birthMomentUtc(input, time);
 
   const origin = new Origin({
-    year,
-    month: month - 1,
-    date: day,
-    hour,
-    minute,
+    year: utc.year,
+    month: utc.month - 1,
+    date: utc.day,
+    hour: utc.hour,
+    minute: utc.minute,
     latitude: input.latitude,
     longitude: input.longitude,
   });
@@ -124,7 +130,48 @@ export function computeNatalChart(input: BirthInput): NatalChart {
   };
 }
 
-export function computeSynastry(a: NatalChart, b: NatalChart): SynastryAspect[] {
+export function computeNatalChart(input: BirthInput): NatalChart {
+  // With no birth time, noon is the least-wrong single moment. The report
+  // explicitly treats the result as approximate.
+  const noon = computeNatalChartAt(input, input.timeKnown ? input.time : "12:00");
+  if (input.timeKnown) return noon;
+
+  // Check the full local day so the reading can distinguish stable placements
+  // from ones that only exist for part of the day. This is what keeps an
+  // unknown time from being presented as an exact Moon position.
+  const start = computeNatalChartAt(input, "00:00");
+  const end = computeNatalChartAt(input, "23:59");
+
+  const signRange: ChartUncertainty["signRange"] = {};
+  const unstablePlanets: PlanetKey[] = [];
+  for (const key of PLANETS) {
+    const from = start.placements[key]?.sign;
+    const to = end.placements[key]?.sign;
+    if (from && to && from !== to) {
+      signRange[key] = [from, to];
+      unstablePlanets.push(key);
+    }
+  }
+
+  return {
+    ...noon,
+    uncertainty: {
+      signRange,
+      unstablePlanets,
+      moonSigns: Array.from(new Set([start.moonSign, noon.moonSign, end.moonSign])),
+    },
+  };
+}
+
+export function signLabel(chart: NatalChart, key: PlanetKey | "ascendant" | "midheaven") {
+  if (key === "ascendant" || key === "midheaven") {
+    return chart.timeKnown ? chart[key].sign : "Time unknown";
+  }
+  const range = chart.uncertainty?.signRange[key];
+  return range ? `${range[0]}–${range[1]}` : chart.placements[key]?.sign ?? "Unknown";
+}
+
+function computeSynastryRaw(a: NatalChart, b: NatalChart): SynastryAspect[] {
   const results: SynastryAspect[] = [];
 
   for (const aKey of PLANETS) {
@@ -167,6 +214,39 @@ export function computeSynastry(a: NatalChart, b: NatalChart): SynastryAspect[] 
   return results.sort((x, y) => y.strength - x.strength);
 }
 
+function aspectKeyOf(aspect: SynastryAspect) {
+  return `${aspect.aKey}-${aspect.bKey}-${aspect.aspectKey}`;
+}
+
+function chartVariants(chart: NatalChart) {
+  if (chart.timeKnown) return [chart];
+  return [computeNatalChartAt(chart.input, "00:00"), computeNatalChartAt(chart.input, "23:59")];
+}
+
+export function computeSynastry(a: NatalChart, b: NatalChart): SynastryAspect[] {
+  const aspects = computeSynastryRaw(a, b);
+  if (a.timeKnown && b.timeKnown) {
+    return aspects.map((aspect) => ({ ...aspect, stability: 1 }));
+  }
+
+  // An unknown time can move a fast planet in or out of an aspect during the
+  // day. Keep the aspect but mark it as approximate if it is not present at
+  // every corner of the unknown-time window.
+  const variantsA = chartVariants(a);
+  const variantsB = chartVariants(b);
+  const keySets: Set<string>[] = [];
+  for (const variantA of variantsA) {
+    for (const variantB of variantsB) {
+      keySets.push(new Set(computeSynastryRaw(variantA, variantB).map(aspectKeyOf)));
+    }
+  }
+
+  return aspects.map((aspect) => ({
+    ...aspect,
+    stability: keySets.every((keys) => keys.has(aspectKeyOf(aspect))) ? 1 : 0.5,
+  }));
+}
+
 export function topAspects(aspects: SynastryAspect[], limit = 3): SynastryAspect[] {
   const personal = aspects.filter(
     (a) =>
@@ -175,12 +255,20 @@ export function topAspects(aspects: SynastryAspect[], limit = 3): SynastryAspect
   );
   const pool = personal.length >= limit ? personal : aspects;
 
+  const effective = (aspect: SynastryAspect) => aspect.strength * (aspect.stability ?? 1);
+  const stable = pool.filter((aspect) => (aspect.stability ?? 1) >= 1);
+  // Never let an approximate contact displace a stable one unless there are not
+  // enough stable contacts to fill the report.
+  const source = [...(stable.length >= limit ? stable : pool)].sort(
+    (x, y) => effective(y) - effective(x),
+  );
+
   const chosen: SynastryAspect[] = [];
   const used = new Set<string>();
   const keyOf = (a: SynastryAspect) => `${a.aKey}-${a.bKey}-${a.aspectKey}`;
 
   const take = (tone: Tone) => {
-    const item = pool.find((a) => a.tone === tone && !used.has(keyOf(a)));
+    const item = source.find((a) => a.tone === tone && !used.has(keyOf(a)));
     if (item) {
       chosen.push(item);
       used.add(keyOf(item));
@@ -191,7 +279,7 @@ export function topAspects(aspects: SynastryAspect[], limit = 3): SynastryAspect
   take("tension");
   take("intense");
 
-  for (const item of pool) {
+  for (const item of source) {
     if (chosen.length >= limit) break;
     if (!used.has(keyOf(item))) {
       chosen.push(item);

@@ -47,6 +47,14 @@ export type Placement = {
   house?: number;
 };
 
+export type ChartUncertainty = {
+  // Signs that the planet occupies at the start and end of the local day.
+  // Only planets whose sign changes are listed.
+  signRange: Partial<Record<PlanetKey, [string, string]>>;
+  unstablePlanets: PlanetKey[];
+  moonSigns: string[];
+};
+
 export type NatalChart = {
   input: BirthInput;
   placements: Record<string, Placement>;
@@ -56,6 +64,9 @@ export type NatalChart = {
   sunSign: string;
   moonSign: string;
   chartStyle: "tropical-placidus";
+  // Present only when the birth time is unknown. The chart itself is cast at
+  // noon; this records what can change across the full local day.
+  uncertainty?: ChartUncertainty;
 };
 
 export type AspectKey = "conjunction" | "opposition" | "trine" | "square" | "sextile";
@@ -73,6 +84,9 @@ export type SynastryAspect = {
   orb: number;
   tone: Tone;
   strength: number;
+  // 1 = present across the whole unknown-time window; 0.5 = only part of it.
+  // Undefined on older orders and always 1 when both birth times are known.
+  stability?: number;
 };
 
 export type DimensionKey =
@@ -100,6 +114,7 @@ export type ReportAspect = {
   pattern: string;
   gift: string;
   friction: string;
+  uncertain?: boolean;
 };
 
 export type PersonSummary = {
@@ -126,9 +141,17 @@ export type ReportData = {
   engine: string;
 };
 
-export type OrderStatus = "preview" | "pending" | "paid" | "generating" | "ready" | "failed";
+export type OrderStatus =
+  | "preview"
+  | "pending"
+  | "paid"
+  | "generating"
+  | "ready"
+  | "failed"
+  | "refunded"
+  | "disputed";
 
-export type PaymentMode = "demo" | "lemon_squeezy";
+export type PaymentMode = "demo" | "waffo";
 
 export type PreviewData = {
   theme: string;
@@ -137,11 +160,20 @@ export type PreviewData = {
   teaser: string;
 };
 
+export type Consent = {
+  at: string;
+  version: string;
+  thirdParty: boolean;
+  immediateDelivery: boolean;
+};
+
 export type Order = {
   id: string;
   accessToken: string;
   status: OrderStatus;
   paymentMode: PaymentMode;
+  email?: string;
+  consent?: Consent;
   personA: BirthInput;
   personB: BirthInput;
   preview: PreviewData;

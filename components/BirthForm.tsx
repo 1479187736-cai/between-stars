@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import clsx from "clsx";
+import { track } from "@/lib/track";
 
 type City = {
   id: string;
@@ -275,8 +276,8 @@ function PersonFields({
           <span>
             I don&apos;t know the birth time
             <span className="mt-1 block text-xs leading-5 text-muted/80">
-              We&apos;ll use noon as a neutral placeholder. Rising signs and house-based details will be
-              clearly limited.
+              We&apos;ll use noon as a neutral placeholder and check the full day. Rising signs and other
+              time-sensitive details will be clearly limited.
             </span>
           </span>
         </label>
@@ -306,6 +307,7 @@ export function BirthForm() {
   const [serverError, setServerError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [hydrated, setHydrated] = useState(false);
+  const formStarted = useRef(false);
 
   useEffect(() => {
     try {
@@ -394,7 +396,16 @@ export function BirthForm() {
   }
 
   return (
-    <form onSubmit={submit} noValidate>
+    <form
+      onSubmit={submit}
+      onFocusCapture={() => {
+        if (!formStarted.current) {
+          formStarted.current = true;
+          track("form_start");
+        }
+      }}
+      noValidate
+    >
       <div className="grid gap-6 md:grid-cols-2 md:gap-8">
         <PersonFields index={1} person={a} onChange={setA} errors={errors} />
         <PersonFields index={2} person={b} onChange={setB} errors={errors} />

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
-import { StarChart } from "@/components/StarChart";
+import { AspectContact, StarChart } from "@/components/StarChart";
 import { Track } from "@/components/Track";
 import { getSample } from "@/lib/sample";
 import { PRODUCT } from "@/lib/config";
@@ -9,11 +9,9 @@ import {
   DoodleArrow,
   DoodleAsterisk,
   DoodleCircle,
-  DoodleConstellation,
   DoodleFlourish,
   DoodleHeart,
   DoodleStar,
-  DoodleSquiggle,
 } from "@/components/Doodles";
 
 const faqs = [
@@ -31,7 +29,7 @@ const faqs = [
   },
   {
     q: "What if I don't know the birth time?",
-    a: "You can continue. We use noon as a neutral placeholder and clearly limit anything that depends on an exact minute, such as rising signs and houses. We never present a guessed rising sign as fact.",
+    a: "You can continue. We use noon as a neutral placeholder, then check the chart at 00:00 and 23:59. Anything that changes across the day is marked approximate; a guessed rising sign is never presented as fact.",
   },
   {
     q: "Is this a subscription?",
@@ -53,9 +51,6 @@ export default function HomePage() {
   const dims = report.dimensions;
   const topAspect = report.aspects[0];
   const watchAspect = report.aspects[1] ?? report.aspects[0];
-  // Hero teases a *different* aspect than the free preview (which uses
-  // topAspect) so the same gift line isn't shown twice down the page.
-  const heroAspect = report.aspects[2] ?? report.aspects[0];
   const strengthDim = [...dims].sort((a, b) => b.score - a.score)[0];
 
   return (
@@ -65,61 +60,35 @@ export default function HomePage() {
       <main className="relative">
         {/* ============================================================ HERO */}
         <section className="relative overflow-hidden border-b border-ink/10">
-          {/* Ambient motion layer — continuous float / spin / twinkle so the
-              hero never goes still. NOTE: do NOT combine animate-floaty with
-              scroll-parallax on one element (the animation shorthand collides);
-              keep ambient and scroll-driven motion on separate nodes. */}
-          <DoodleStar className="pointer-events-none absolute left-[4%] top-28 hidden h-9 w-9 text-gold animate-floaty [--r:-14deg] md:block" />
-          <DoodleConstellation className="pointer-events-none absolute right-[6%] top-14 hidden h-24 w-32 text-wine/50 animate-floaty-slow [--r:8deg] md:block" />
-          <DoodleAsterisk className="pointer-events-none absolute bottom-32 left-[8%] hidden h-8 w-8 text-ink/30 animate-floaty-fast [--r:18deg] lg:block" />
-          <DoodleHeart className="pointer-events-none absolute bottom-20 right-[16%] hidden h-7 w-7 text-wine/50 animate-floaty [--r:-10deg] lg:block" />
-          <DoodleSquiggle className="pointer-events-none absolute left-[42%] top-16 hidden h-4 w-16 text-gold/50 animate-floaty-slow [--r:-6deg] lg:block" />
-          {/* twinkling star dots — desynced via negative delays */}
-          <span className="pointer-events-none absolute left-[18%] top-40 hidden h-1.5 w-1.5 rounded-full bg-gold animate-twinkle md:block" />
-          <span className="pointer-events-none absolute left-[30%] top-24 hidden h-1 w-1 rounded-full bg-ink/40 animate-twinkle [animation-delay:-1.1s] md:block" />
-          <span className="pointer-events-none absolute right-[22%] top-44 hidden h-1.5 w-1.5 rounded-full bg-wine/60 animate-twinkle-slow md:block" />
-          <span className="pointer-events-none absolute right-[40%] bottom-40 hidden h-1 w-1 rounded-full bg-gold animate-twinkle [animation-delay:-2s] lg:block" />
-          {/* orbiting rings — each ring carries a dot so the rotation is
-              actually visible (a bare spinning circle reads as still).
-              Desynced speeds + one reverse direction = a quiet orrery. */}
-          <div className="pointer-events-none absolute -right-48 top-2 h-[38rem] w-[38rem] rounded-full border border-ink/[0.07] animate-spin-mid">
-            <span className="absolute left-1/2 top-0 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-gold/50" />
-          </div>
-          <div className="pointer-events-none absolute -right-28 top-36 h-[26rem] w-[26rem] rounded-full border border-gold/30 animate-spin-mid2 [animation-direction:reverse]">
-            <span className="absolute left-1/2 top-0 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-gold" />
-          </div>
-          <div className="pointer-events-none absolute -left-36 bottom-0 h-[22rem] w-[22rem] rounded-full border border-wine/12 animate-spin-slow">
-            <span className="absolute left-1/2 top-0 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-wine/60" />
-          </div>
-          {/* scroll-driven depth (kept separate from ambient animations) */}
-          <div className="pointer-events-none absolute -left-24 top-1/3 h-[18rem] w-[18rem] rounded-full border border-ink/[0.04] scroll-parallax" />
+          {/* The real two-chart map is the hero's visual signature. Ambient
+              motion lives on its aspect lines, not on generic zodiac decor. */}
 
           <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 pb-16 pt-12 md:grid-cols-[1.05fr_0.95fr] md:gap-14 md:px-8 md:pb-24 md:pt-20">
             {/* copy */}
             <div>
-              <p className="eyebrow text-wine animate-fadeUp [animation-delay:40ms]">
-                Synastry · Relationship compatibility report
+              <p className="eyebrow text-balance text-wine animate-fadeUp [animation-delay:40ms]">
+                Synastry · two birth charts, read together
               </p>
               <h1 className="mt-5 max-w-2xl font-serif font-semibold text-fluid-hero text-ink">
                 <span className="block">
                   <MaskedText autoplay text="Two charts." />
                 </span>
                 <span className="block">
-                  <MaskedText autoplay text="One deeper" delay={130} />
+                  <MaskedText autoplay text="The space between them," delay={130} />
                 </span>
                 <span className="block">
-                  <MaskedText autoplay text="connection." delay={260} className="doodle-underline italic text-wine" />
+                  <MaskedText autoplay text="made readable." delay={260} className="doodle-underline italic text-wine" />
                 </span>
               </h1>
               <p className="mt-7 max-w-lg text-[1.05rem] leading-8 text-muted animate-fadeUp [animation-delay:400ms]">
-                A private reading of how two birth charts connect — <span className="font-medium text-ink">where you click, where you tend to misread each other, and what to try next.</span> Real chart math, written in plain English, delivered as a PDF you keep.
+                See the actual contacts between two birth charts — <span className="font-medium text-ink">where you support each other, where friction repeats, and what to try next.</span> A private report for two to read together, with a 4-page PDF to keep — specific, measured, and never a verdict.
               </p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row animate-fadeUp [animation-delay:520ms]">
                 <Link
                   href="/create"
                   className="btn-shimmer group inline-flex items-center justify-center gap-2 rounded-full bg-ink px-7 py-3.5 text-[0.72rem] uppercase tracking-[0.18em] text-cream transition-transform duration-200 hover:scale-[1.03] hover:bg-wine active:scale-100"
                 >
-                  Explore your connection
+                  Get your free first look
                   <DoodleArrow className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </Link>
                 <Link
@@ -129,8 +98,12 @@ export default function HomePage() {
                   See a real sample
                 </Link>
               </div>
-              <p className="mt-5 text-[0.68rem] uppercase tracking-[0.16em] text-muted animate-fadeUp [animation-delay:620ms]">
-                Free first look · {PRODUCT.priceLabel} once · No subscription
+              <p className="mt-5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.68rem] uppercase tracking-[0.16em] text-muted animate-fadeUp [animation-delay:620ms]">
+                <span className="whitespace-nowrap">Free first look</span>
+                <span aria-hidden="true" className="opacity-60">·</span>
+                <span className="whitespace-nowrap">{PRODUCT.priceLabel} once</span>
+                <span aria-hidden="true" className="opacity-60">·</span>
+                <span className="whitespace-nowrap">No subscription</span>
               </p>
             </div>
 
@@ -151,17 +124,27 @@ export default function HomePage() {
                     Maya <span className="italic text-wine">&amp;</span> Theo
                   </p>
 
+                  <div className="mt-5">
+                    <StarChart
+                      chartA={sample.chartA}
+                      chartB={sample.chartB}
+                      aspects={sample.aspects}
+                      score={report.scores.overall}
+                    />
+                    <div className="flex flex-wrap justify-center gap-x-5 gap-y-2 text-[0.56rem] uppercase tracking-[0.14em] text-muted">
+                      <span className="flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-gold" />Gold · support</span>
+                      <span className="flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-wine" />Wine · friction</span>
+                    </div>
+                  </div>
+
                   {/* real dimension excerpt */}
-                  <div className="mt-6 border-t border-ink/10 pt-5">
+                  <div className="mt-5 border-t border-ink/10 pt-5">
                     <div className="flex items-baseline justify-between">
                       <p className="text-[0.6rem] uppercase tracking-[0.18em] text-ink/70">{strengthDim.label}</p>
                       <span className="font-serif text-2xl text-wine">{strengthDim.score}</span>
                     </div>
                     <p className="mt-2 text-[0.92rem] leading-7 text-muted">
                       {strengthDim.explanation}
-                    </p>
-                    <p className="mt-3 text-[0.8rem] leading-6 text-ink">
-                      <span className="mark-gold px-0.5">The gift:</span> {heroAspect.gift}
                     </p>
                   </div>
 
@@ -180,53 +163,18 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* ============================================ MARQUEE (constant motion) */}
-        <div className="relative overflow-hidden border-b border-ink/10 bg-paper py-3.5">
-          <div className="flex w-max animate-marquee gap-12 hover:[animation-play-state:paused]">
-            {[
-              "Real ephemeris math",
-              "No subscription",
-              "Instant PDF",
-              "No account needed",
-              "Plain English",
-              "Private by default",
-              "4-page report",
-              "7-day make-it-right",
-            ]
-              .concat([
-                "Real ephemeris math",
-                "No subscription",
-                "Instant PDF",
-                "No account needed",
-                "Plain English",
-                "Private by default",
-                "4-page report",
-                "7-day make-it-right",
-              ])
-              .map((c, i) => (
-                <span
-                  key={i}
-                  className="flex items-center gap-12 whitespace-nowrap text-[0.68rem] uppercase tracking-[0.2em] text-ink/70"
-                >
-                  {c}
-                  <DoodleStar className="h-3 w-3 shrink-0 text-gold" />
-                </span>
-              ))}
+        {/* ============================================ BRAND POINT OF VIEW */}
+        <section className="border-b border-ink/10 bg-paper" aria-label="The Between Stars approach">
+          <div className="mx-auto flex max-w-6xl flex-col gap-3 px-5 py-7 md:flex-row md:items-center md:justify-between md:px-8">
+            <p className="eyebrow text-wine">The space between is the reading</p>
+            <p className="max-w-2xl font-serif text-xl leading-snug text-ink md:text-right md:text-2xl">
+              Two charts. Their real contacts. <span className="italic text-wine">A reading — never a verdict.</span>
+            </p>
           </div>
-        </div>
+        </section>
 
         {/* ========================================== REAL REPORT SPOTLIGHT (ink) */}
         <section className="relative overflow-hidden bg-ink text-cream" id="sample-spotlight">
-          <DoodleAsterisk className="pointer-events-none absolute right-[8%] top-16 hidden h-10 w-10 text-gold/40 animate-floaty-slow [--r:12deg] lg:block" />
-          <DoodleStar className="pointer-events-none absolute left-[6%] bottom-16 hidden h-8 w-8 text-wine/50 animate-floaty [--r:-8deg] lg:block" />
-          <DoodleConstellation className="pointer-events-none absolute right-[14%] bottom-10 hidden h-16 w-24 text-cream/15 animate-floaty-fast [--r:6deg] lg:block" />
-          {/* twinkling field — the dark section reads as a night sky */}
-          <span className="pointer-events-none absolute left-[12%] top-24 hidden h-1 w-1 rounded-full bg-gold animate-twinkle md:block" />
-          <span className="pointer-events-none absolute left-[26%] top-16 hidden h-1.5 w-1.5 rounded-full bg-cream/70 animate-twinkle [animation-delay:-1.4s] md:block" />
-          <span className="pointer-events-none absolute left-[44%] top-32 hidden h-1 w-1 rounded-full bg-gold animate-twinkle-slow lg:block" />
-          <span className="pointer-events-none absolute right-[30%] top-24 hidden h-1.5 w-1.5 rounded-full bg-cream/60 animate-twinkle [animation-delay:-2.2s] lg:block" />
-          <span className="pointer-events-none absolute right-[10%] bottom-32 hidden h-1 w-1 rounded-full bg-wine/70 animate-twinkle md:block" />
-          <span className="pointer-events-none absolute left-[8%] bottom-28 hidden h-1.5 w-1.5 rounded-full bg-gold animate-twinkle [animation-delay:-0.8s] md:block" />
           <div className="mx-auto max-w-6xl px-5 py-20 md:px-8 md:py-28">
             <div className="max-w-2xl">
               <Reveal>
@@ -234,7 +182,7 @@ export default function HomePage() {
               </Reveal>
               <Reveal delay={80}>
                 <h2 className="mt-4 font-serif font-semibold text-fluid-h2">
-                  <MaskedText text="Not a horoscope." />
+                  <MaskedText text="Two charts. Real contacts." />
                   <br />
                   <span className="italic text-gold">
                     <MaskedText text="A reading you can use." delay={120} />
@@ -243,7 +191,7 @@ export default function HomePage() {
               </Reveal>
               <Reveal delay={160}>
                 <p className="mt-6 max-w-xl text-sm leading-7 text-cream/65">
-                  Every report is built from the actual geometry between two charts — the aspects, the orb, the dimensions. Here is what the sample pair actually got.
+                  Every report starts with two separate charts, then reads the actual contacts between them. Gold marks support; wine marks friction or intensity. Here is what the sample pair actually got.
                 </p>
               </Reveal>
             </div>
@@ -252,8 +200,17 @@ export default function HomePage() {
               {report.aspects.map((a, i) => (
                 <Reveal key={a.title} delay={i * 110}>
                   <div className={`relative h-full border border-cream/15 bg-cream/[0.03] p-6 transition-colors hover:border-gold/40 animate-pulse-float [animation-delay:${-i * 2.4}s]`}>
-                    <DoodleCircle className="absolute -right-2 -top-2 h-7 w-7 text-gold/30" />
-                    <p className="text-[0.6rem] uppercase tracking-[0.16em] text-gold/80">{a.orb}</p>
+                    <div className="flex items-start justify-between gap-3">
+                      <p className="pt-2 text-[0.6rem] uppercase tracking-[0.16em] text-gold/80">
+                        {a.orb} · {a.tone === "harmony" ? "support" : a.tone === "tension" ? "friction" : "intensity"}
+                      </p>
+                      <AspectContact
+                        chartA={sample.chartA}
+                        chartB={sample.chartB}
+                        aspect={sample.aspects[i]}
+                        className="-mt-2 h-11 w-[4.5rem] shrink-0 bg-paper px-1.5 py-1"
+                      />
+                    </div>
                     <p className="mt-2 font-serif text-xl text-cream">{a.title}</p>
                     <p className="mt-3 text-sm leading-6 text-cream/70">{a.pattern}</p>
                     <div className="mt-4 space-y-2 border-t border-cream/10 pt-3 text-[0.78rem] leading-6 text-cream/55">
@@ -384,7 +341,7 @@ export default function HomePage() {
                 <div>
                   <p className="text-[0.62rem] uppercase tracking-[0.18em] text-wine">Don&apos;t know the birth time?</p>
                   <p className="mt-2 text-sm leading-7 text-ink">
-                    You can still continue. We use noon as a neutral placeholder and <span className="mark-wine px-0.5">clearly limit anything that depends on an exact minute</span> — rising signs and houses are never presented as fact. The core reading (sun, moon, planets, aspects) stays accurate either way.
+                    You can still continue. We use noon as a neutral placeholder and <span className="mark-wine px-0.5">clearly limit anything that depends on an exact minute</span> — rising signs and time-sensitive contacts are never presented as fact. The core reading stays weighted toward what holds across the day.
                   </p>
                 </div>
               </div>
@@ -403,9 +360,16 @@ export default function HomePage() {
                   <br />
                   <MaskedText text="nothing you don't." delay={120} />
                 </h2>
-                <p className="mt-6 max-w-sm text-sm leading-7 text-muted">
-                  Four designed pages. Six scored dimensions, three defining aspects, three concrete actions, and a share card that keeps birth data private.
-                </p>
+                <div className="mt-6 max-w-md space-y-4 border-t border-ink/15 pt-5">
+                  <div>
+                    <p className="text-[0.62rem] uppercase tracking-[0.18em] text-wine">Free first look</p>
+                    <p className="mt-1 text-sm leading-6 text-muted">The relationship theme, one real strength and one pattern worth noticing. No account or payment.</p>
+                  </div>
+                  <div>
+                    <p className="text-[0.62rem] uppercase tracking-[0.18em] text-wine">Full report</p>
+                    <p className="mt-1 text-sm leading-6 text-muted">Six dimensions, three defining aspects, three concrete actions, a private online report, a 4-page PDF and a share card.</p>
+                  </div>
+                </div>
                 <div className="mt-8 flex items-baseline gap-3">
                   <span className="font-serif font-semibold text-fluid-display text-wine">{PRODUCT.priceLabel}</span>
                   <span className="text-[0.68rem] uppercase tracking-[0.16em] text-muted">once · no subscription</span>
@@ -416,6 +380,9 @@ export default function HomePage() {
                 >
                   Start your report
                   <DoodleArrow className="h-3.5 w-3.5" />
+                </Link>
+                <Link href="/sample" className="mt-4 inline-flex text-[0.68rem] uppercase tracking-[0.16em] text-wine underline decoration-wine/30 underline-offset-4 hover:decoration-wine">
+                  Open the complete sample →
                 </Link>
               </div>
             </Reveal>
@@ -434,9 +401,9 @@ export default function HomePage() {
 
           <div className="mt-14 grid gap-4 border-t border-ink/15 pt-10 sm:grid-cols-3">
             {[
-              ["Three defining aspects", `The strongest cross-chart contacts — like "${topAspect.title}" — with the gift and the friction stated plainly.`],
-              ["Three things to try together", `Small, concrete prompts for the next few weeks. For this pair: "${report.actions[0]}"`],
-              ["A share card", "Names, theme and score only. No birth data on the card. Share only if you want to."],
+              ["Why do we click — or clash?", `Real contacts like "${topAspect.title}", with the gift and the friction stated plainly.`],
+              ["What can we try together?", `Small, concrete prompts for the next few weeks. For this pair: "${report.actions[0]}"`],
+              ["What can we keep or share?", "A 4-page PDF to read together, plus a share card with no birth dates or places. Share only if you want to."],
             ].map(([title, body], i) => (
               <Reveal key={title} delay={i * 100}>
                 <div>
@@ -469,8 +436,8 @@ export default function HomePage() {
                 ["Real calculations", "Chart positions and aspects are computed from the Moshier ephemeris — real planetary positions, not sun-sign entertainment."],
                 ["Not written by a human", "No astrologer reads your birth data by hand. The reading is composed automatically from the chart geometry."],
                 ["Not a prediction", "It does not predict marriage, breakups or affairs. It is a symbolic reading for self-reflection and conversation."],
-                ["Private, by default", "Birth details are never shown on the share card. Reports have private, noindex links. You can delete yours anytime."],
-                ["7-day make-it-right", `If the report does not feel useful, email ${PRODUCT.supportEmail} within 7 days and we will make it right.`],
+                ["Private, by default", "Birth details are never shown on the share card. Reports have private, noindex links, and you can ask us to delete yours anytime."],
+                ["14-day make-it-right", `If the report is not delivered or does not feel useful, email ${PRODUCT.supportEmail} within 14 days and we will make it right.`],
                 ["One price, done", `${PRODUCT.priceLabel} once. No recurring charge, no dashboard, no upsell after checkout.`],
               ].map(([title, body], i) => (
                 <Reveal key={title} delay={(i % 2) * 80 + Math.floor(i / 2) * 80}>

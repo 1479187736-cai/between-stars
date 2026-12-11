@@ -20,6 +20,10 @@ export default async function DemoCheckoutPage({
   searchParams: Promise<{ order?: string; token?: string }>;
 }) {
   const { order: orderId, token } = await searchParams;
+  const demoAllowed =
+    process.env.NODE_ENV !== "production" || process.env.ALLOW_DEMO_CHECKOUT === "1";
+  if (!demoAllowed) notFound();
+
   const order = orderId ? getOrder(orderId) : null;
   if (!order || !tokensMatch(order.accessToken, token)) notFound();
 
@@ -35,7 +39,7 @@ export default async function DemoCheckoutPage({
 
           <div className="mt-8 border border-ink/15 bg-paper p-7 md:p-10">
             <p className="eyebrow text-wine">Checkout</p>
-            <h1 className="mt-4 font-serif text-4xl leading-none md:text-5xl">
+            <h1 className="mt-4 break-words font-serif text-4xl leading-none md:text-5xl">
               {order.chartA.input.name} &amp; {order.chartB.input.name}
             </h1>
             <p className="mt-3 font-serif text-xl text-wine">{order.preview.theme}</p>

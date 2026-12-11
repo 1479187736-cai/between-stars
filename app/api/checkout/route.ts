@@ -1,13 +1,16 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { tokensMatch } from "@/lib/auth";
-import { appUrl } from "@/lib/config";
+import { CONSENT_VERSION, appUrl, waffoConfigured } from "@/lib/config";
 import { createCheckout } from "@/lib/payments";
 import { getOrder, updateOrder } from "@/lib/store";
 
 const Body = z.object({
   orderId: z.string().uuid(),
   token: z.string().min(16),
+  email: z.union([z.literal(""), z.string().trim().max(254).email()]).optional(),
+  thirdPartyConsent: z.literal(true),
+  immediateDeliveryConsent: z.literal(true),
 });
 
 export async function POST(request: Request) {
@@ -25,9 +28,45 @@ export async function POST(request: Request) {
     return NextResponse.json({ url: `${appUrl()}/report/${order.accessToken}`, mode: order.paymentMode });
   }
 
+  // A second click after payment must not open a second payment session.
+  // A disputed order stays on the status page until the case is resolved.
+  if (order.status === "paid" || order.status === "generating" || order.status === "disputed") {
+    return NextResponse.json({
+      url: `${appUrl()}/success/${order.id}?token=${order.accessToken}`,
+      mode: order.paymentMode,
+    });
+  }
+
+  if (order.status === "refunded") {
+    return NextResponse.json(
+      { error: "This order was refunded. Please start a new reading." },
+      { status: 409 },
+    );
+  }
+
+  const demoAllowed =
+    process.env.NODE_ENV !== "production" || process.env.ALLOW_DEMO_CHECKOUT === "1";
+  if (!waffoConfigured() && !demoAllowed) {
+    return NextResponse.json(
+      { error: "Checkout is not available right now. Please try again later." },
+      { status: 503 },
+    );
+  }
+
   try {
     const checkout = await createCheckout(order);
-    updateOrder(order.id, { paymentMode: checkout.mode, status: "pending" });
+    const email = parsed.data.email?.trim().toLowerCase();
+    updateOrder(order.id, {
+      paymentMode: checkout.mode,
+      status: "pending",
+      ...(email ? { email } : {}),
+      consent: {
+        at: new Date().toISOString(),
+        version: CONSENT_VERSION,
+        thirdParty: parsed.data.thirdPartyConsent,
+        immediateDelivery: parsed.data.immediateDeliveryConsent,
+      },
+    });
     return NextResponse.json(checkout);
   } catch {
     return NextResponse.json(

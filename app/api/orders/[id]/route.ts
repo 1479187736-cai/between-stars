@@ -1,6 +1,7 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { tokensMatch } from "@/lib/auth";
 import { appUrl } from "@/lib/config";
+import { generateReport } from "@/lib/report";
 import { getOrder } from "@/lib/store";
 
 export async function GET(request: Request, context: { params: Promise<{ id: string }> }) {
@@ -12,15 +13,24 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
     return NextResponse.json({ error: "Order not found." }, { status: 404 });
   }
 
+  // Self-heal: if a paid order was left behind by a restart between the webhook
+  // and report generation, restart generation while the client polls.
+  const paidTooLong =
+    order.status === "paid" && Date.now() - Date.parse(order.updatedAt) > 15_000;
+  if (paidTooLong) {
+    after(async () => {
+      await generateReport(order.id);
+    });
+  }
+
   const ready = order.status === "ready" && Boolean(order.report);
+  // Only delivery state is exposed here; scores and report copy stay behind the paywall.
   return NextResponse.json({
     status: order.status,
-    paymentMode: order.paymentMode,
-    preview: order.preview,
-    scores: order.scores,
     error: order.error ?? null,
     reportUrl: ready ? `${appUrl()}/report/${order.accessToken}` : null,
     pdfUrl: ready ? `${appUrl()}/api/reports/${order.accessToken}/pdf` : null,
     shareUrl: ready ? `${appUrl()}/api/reports/${order.accessToken}/share` : null,
+    storyUrl: ready ? `${appUrl()}/api/reports/${order.accessToken}/share?format=story` : null,
   });
 }

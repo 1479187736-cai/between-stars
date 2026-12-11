@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import { NextResponse } from "next/server";
 import { computeNatalChart, computeSynastry, topAspects } from "@/lib/astrology";
-import { lemonSqueezyConfigured, PRODUCT } from "@/lib/config";
+import { activePaymentMode, PRODUCT } from "@/lib/config";
 import { buildPreview } from "@/lib/interpretation";
 import { CreateOrderSchema } from "@/lib/schemas";
 import { scoreDimensions } from "@/lib/scoring";
@@ -78,7 +78,7 @@ export async function POST(request: Request) {
       id: crypto.randomUUID(),
       accessToken: crypto.randomBytes(24).toString("base64url"),
       status: "preview",
-      paymentMode: lemonSqueezyConfigured() ? "lemon_squeezy" : "demo",
+      paymentMode: activePaymentMode(),
       personA,
       personB,
       preview,

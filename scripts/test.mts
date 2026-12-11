@@ -40,3 +40,41 @@ const report = buildTemplateReport(ca, cb, topAspects(aspects, 5), scores);
 console.log("theme", report.theme);
 console.log("dimensions", report.dimensions.map((d) => `${d.label}: ${d.score}`));
 console.log("actions", report.actions);
+
+// Unknown birth time: both charts should expose a day range, and aspects that
+// only exist for part of the day must be marked as approximate.
+const unknownA = computeNatalChart({ ...a, time: "12:00", timeKnown: false });
+const unknownB = computeNatalChart({ ...b, time: "12:00", timeKnown: false });
+const unknownAspects = computeSynastry(unknownA, unknownB);
+const unknownTop = topAspects(unknownAspects, 3);
+const stability = new Set(unknownAspects.map((item) => item.stability));
+
+console.log("unknown A moon", unknownA.moonSign, unknownA.uncertainty);
+console.log("unknown B moon", unknownB.moonSign, unknownB.uncertainty);
+console.log("unknown aspects", unknownAspects.length, "stability values", [...stability]);
+console.log("unknown top", unknownTop.map((x) => `${x.aLabel} ${x.aspectLabel} ${x.bLabel} stability ${x.stability}`));
+
+const unknownScores = scoreDimensions(unknownAspects);
+const unknownReport = buildTemplateReport(unknownA, unknownB, unknownTop, unknownScores);
+console.log("unknown moon labels", unknownReport.people.a.moon, unknownReport.people.b.moon);
+console.log("unknown scores", unknownScores);
+
+if (!unknownA.uncertainty || !unknownB.uncertainty) {
+  throw new Error("Unknown birth time must produce a day-range uncertainty record.");
+}
+if (unknownA.uncertainty.unstablePlanets.length === 0) {
+  throw new Error("Expected the Moon to change sign across this test day.");
+}
+if ([...stability].some((value) => value !== 1 && value !== 0.5)) {
+  throw new Error("Aspect stability must be 1 or 0.5.");
+}
+if (!unknownAspects.some((item) => item.stability === 0.5)) {
+  throw new Error("Expected at least one approximate aspect for an unknown time.");
+}
+if (unknownTop.some((item) => item.stability !== 1)) {
+  throw new Error("Top aspects should prefer stable contacts when enough exist.");
+}
+if (!unknownReport.people.a.moon.includes("–")) {
+  throw new Error("Unknown-time report should show the Moon as a sign range.");
+}
+console.log("unknown-time assertions passed");

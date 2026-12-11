@@ -4,6 +4,7 @@ import { recordEvent } from "@/lib/store";
 const ALLOWED = new Set([
   "landing_view",
   "create_view",
+  "form_start",
   "preview_view",
   "checkout_click",
   "payment_paid",

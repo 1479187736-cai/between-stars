@@ -38,7 +38,7 @@ export default async function PreviewPage({
           <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div>
               <p className="eyebrow text-wine">Your free preview</p>
-              <h1 className="mt-5 font-serif text-5xl leading-[0.95] tracking-[-0.02em] md:text-7xl">
+              <h1 className="mt-5 break-words font-serif text-5xl leading-[0.95] tracking-[-0.02em] md:text-7xl">
                 {order.chartA.input.name}
                 <span className="mx-2 italic text-wine">&amp;</span>
                 {order.chartB.input.name}
@@ -96,12 +96,20 @@ export default async function PreviewPage({
                   </div>
                   <CheckoutButton orderId={order.id} token={order.accessToken} priceLabel={PRODUCT.priceLabel} />
                 </div>
+                <p className="mt-5 border-t border-ink/10 pt-4 text-[0.68rem] leading-5 text-muted">
+                  Secure checkout by Waffo. By continuing you agree to the{" "}
+                  <Link href="/terms" className="underline decoration-ink/20 underline-offset-4 hover:text-wine">
+                    Terms
+                  </Link>{" "}
+                  and ask us to start delivery immediately, acknowledging that the 14-day withdrawal right
+                  ends once the report is available. Refunds are covered in the Terms.
+                </p>
               </div>
 
               <p className="mt-5 text-xs leading-6 text-muted">
                 {order.chartA.timeKnown && order.chartB.timeKnown
-                  ? "Both birth times were provided. Rising signs and house-based details will be included."
-                  : "At least one birth time was not provided. Rising signs and house-based details will be limited; the reading focuses on placements that do not depend on an exact minute."}
+                  ? "Both birth times were provided, so rising signs are shown and time-sensitive placements are read as exact."
+                  : "At least one birth time was not provided. The chart is calculated at noon and checked across the full day; time-sensitive contacts are marked approximate in the report."}
               </p>
             </div>
 
@@ -119,8 +127,8 @@ export default async function PreviewPage({
                   className="mx-auto mt-3 w-full max-w-[330px]"
                 />
                 <div className="mt-2 flex items-center justify-center gap-6 text-[0.6rem] uppercase tracking-[0.14em] text-muted">
-                  <span className="flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-wine" />{order.chartA.input.name}</span>
-                  <span className="flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-gold" />{order.chartB.input.name}</span>
+                  <span>Two separate charts</span>
+                  <span>Contacts in the full report</span>
                 </div>
                 <p className="mt-5 border-t border-ink/10 pt-4 text-xs leading-6 text-muted">
                   The preview chart shows the two charts and the overall indicator. The full report draws the

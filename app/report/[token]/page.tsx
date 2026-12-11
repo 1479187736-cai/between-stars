@@ -26,7 +26,7 @@ export default async function ReportPage({ params }: { params: Promise<{ token: 
         <main className="bg-cream">
           <section className="mx-auto max-w-2xl px-5 py-16 md:px-8 md:py-24">
             <p className="eyebrow text-wine">Almost there</p>
-            <h1 className="mt-5 font-serif text-5xl leading-none md:text-6xl">
+            <h1 className="mt-5 break-words font-serif text-5xl leading-none md:text-6xl">
               {order.chartA.input.name} &amp; {order.chartB.input.name}
             </h1>
             <div className="mt-9 border border-ink/15 bg-paper p-7 md:p-9">
@@ -50,6 +50,7 @@ export default async function ReportPage({ params }: { params: Promise<{ token: 
         aspects={order.topAspects}
         downloadUrl={`/api/reports/${token}/pdf`}
         shareUrl={`/api/reports/${token}/share`}
+        storyUrl={`/api/reports/${token}/share?format=story`}
         sharePageUrl={`${appUrl()}/report/${token}`}
       />
       <SiteFooter />

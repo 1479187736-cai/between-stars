@@ -311,8 +311,8 @@ export function ReportPdf({
 
         <Text style={styles.disclaimer}>
           {report.timeKnown.a && report.timeKnown.b
-            ? "Both birth times were provided. Rising signs and house-based details are included."
-            : "At least one birth time was not provided. Rising signs and house-based details are intentionally limited; the Moon may also shift slightly. The reading focuses on planets and aspects that do not depend on an exact minute."}
+            ? "Both birth times were provided. Rising signs are shown and time-sensitive placements are read as exact. This edition reads planets and aspects; it does not use house overlays."
+            : "At least one birth time was not provided. The chart is calculated at noon, then checked at 00:00 and 23:59. A planet that changes sign is shown as a range; contacts that appear at only one end of the day are marked approximate and given half weight."}
         </Text>
 
         <View style={styles.insideStrip}>
@@ -322,7 +322,7 @@ export function ReportPdf({
           </View>
           <View style={styles.insideItem}>
             <Text style={styles.insideTitle}>Three aspects</Text>
-            <Text style={styles.insideText}>The strongest cross-chart contacts, each with a gift and a growing edge.</Text>
+            <Text style={styles.insideText}>Three cross-chart contacts, each with a gift and a growing edge.</Text>
           </View>
           <View style={styles.insideItem}>
             <Text style={styles.insideTitle}>Three things to try</Text>
@@ -376,14 +376,16 @@ export function ReportPdf({
         <Topbar />
         <Text style={styles.pageTitle}>Three defining aspects</Text>
         <Text style={styles.pageIntro}>
-          These are the strongest cross-chart contacts in your synastry. Each one carries a gift and a
-          growing edge.
+          Three cross-chart contacts, each with a gift and a growing edge.
         </Text>
         {report.aspects.map((aspect, index) => (
           <View key={`${aspect.title}-${index}`} style={styles.aspectBlock}>
             <View style={styles.aspectHead}>
               <Text style={styles.aspectTitle}>{aspect.title}</Text>
-              <Text style={styles.aspectOrb}>{aspect.orb} · {aspect.tone}</Text>
+              <Text style={styles.aspectOrb}>
+                {aspect.orb} · {aspect.tone}
+                {aspect.uncertain ? " · approximate time" : ""}
+              </Text>
             </View>
             <Text style={styles.aspectPattern}>{truncate(aspect.pattern, 360)}</Text>
             <View style={styles.aspectCols}>

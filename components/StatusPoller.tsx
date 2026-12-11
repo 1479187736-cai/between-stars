@@ -7,6 +7,7 @@ type StatusResponse = {
   reportUrl: string | null;
   pdfUrl: string | null;
   shareUrl: string | null;
+  storyUrl?: string | null;
   error?: string | null;
 };
 
@@ -17,6 +18,8 @@ const LABELS: Record<string, string> = {
   generating: "Writing your report…",
   ready: "Your report is ready",
   failed: "Something went wrong",
+  refunded: "This order was refunded",
+  disputed: "This payment is under dispute",
 };
 
 export function StatusPoller({
@@ -49,6 +52,9 @@ export function StatusPoller({
       const json = (await response.json()) as StatusResponse;
       if (json.reportUrl) {
         setData({ ...json, status: "ready" });
+      } else if (json.status === "generating" || json.status === "paid") {
+        // Generation is already running elsewhere; keep polling instead of showing a failure.
+        setData((current) => ({ ...current, status: "generating", error: null }));
       } else {
         setData((current) => ({ ...current, status: "failed", error: json.error }));
       }
@@ -60,7 +66,7 @@ export function StatusPoller({
   }
 
   useEffect(() => {
-    if (data.status === "ready" || data.status === "failed") return;
+    if (data.status === "ready" || data.status === "failed" || data.status === "refunded" || data.status === "disputed") return;
 
     const controller = new AbortController();
     const timer = window.setInterval(async () => {
@@ -86,6 +92,9 @@ export function StatusPoller({
 
   const ready = data.status === "ready" && data.reportUrl;
   const failed = data.status === "failed";
+  const refunded = data.status === "refunded";
+  const disputed = data.status === "disputed";
+  const paused = failed || refunded || disputed;
 
   return (
     <div>
@@ -94,7 +103,7 @@ export function StatusPoller({
           className={
             ready
               ? "h-2.5 w-2.5 rounded-full bg-wine"
-              : failed
+              : paused
                 ? "h-2.5 w-2.5 rounded-full bg-ink/30"
                 : "h-2.5 w-2.5 animate-pulse rounded-full bg-gold"
           }
@@ -102,10 +111,24 @@ export function StatusPoller({
         <p className="text-sm text-ink">{LABELS[data.status] ?? "Working on it…"}</p>
       </div>
 
-      {!ready && !failed ? (
+      {!ready && !paused ? (
         <p className="mt-4 text-xs leading-6 text-muted">
-          This usually takes under a minute. Keep this page open; it updates automatically. If you completed
-          payment elsewhere, you can also use the link in your receipt.
+          This usually takes under a minute. Keep this page open; it updates automatically. If you paid in
+          another tab, this page will catch up.
+        </p>
+      ) : null}
+
+      {refunded ? (
+        <p className="mt-4 text-xs leading-6 text-muted">
+          This order was refunded, so the report is no longer available. If you think this is a mistake,
+          reply to your receipt email and we will take a look.
+        </p>
+      ) : null}
+
+      {disputed ? (
+        <p className="mt-4 text-xs leading-6 text-muted">
+          A payment dispute was opened with the card issuer, so access is paused while the case is reviewed.
+          If you believe this is a mistake, reply to your receipt email and we will help.
         </p>
       ) : null}
 
@@ -147,6 +170,15 @@ export function StatusPoller({
                 Share card
               </a>
             ) : null}
+            {data.storyUrl ? (
+              <a
+                href={data.storyUrl}
+                download
+                className="inline-flex items-center justify-center rounded-full border border-ink/20 px-7 py-3.5 text-[0.68rem] uppercase tracking-[0.18em] transition-colors hover:border-wine hover:text-wine"
+              >
+                Story card
+              </a>
+            ) : null}
           </div>
           <p className="mt-4 text-xs leading-6 text-muted">
             Your report is ready above. Use the links to view it, download the PDF, or save the share card.
@@ -154,7 +186,7 @@ export function StatusPoller({
         </div>
       ) : null}
 
-      {!ready && !failed && attempts > 45 ? (
+      {!ready && !paused && attempts > 45 ? (
         <p className="mt-4 text-xs leading-6 text-wine">
           This is taking longer than usual. Contact us with your order reference and we will finish it
           manually.

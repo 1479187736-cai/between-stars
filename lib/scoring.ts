@@ -87,7 +87,9 @@ export function scoreDimensions(aspects: SynastryAspect[]): Scores {
       for (const aspect of aspects) {
         if (!pairMatches(rule, aspect)) continue;
         const value = ASPECT_VALUE[aspect.aspectKey][dimension];
-        total += value * rule[2] * aspect.strength;
+        // When a birth time is unknown, an aspect that only exists for part of
+        // the day contributes half weight instead of being treated as exact.
+        total += value * rule[2] * aspect.strength * (aspect.stability ?? 1);
       }
     }
     scores[dimension] = Math.max(35, Math.min(95, Math.round(62 + total * 5)));

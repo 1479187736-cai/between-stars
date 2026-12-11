@@ -1,3 +1,4 @@
+import { signLabel } from "./astrology";
 import type {
   Dimension,
   DimensionKey,
@@ -84,16 +85,19 @@ function band(score: number): "high" | "mid" | "low" {
 }
 
 function aspectSentence(aspect: SynastryAspect) {
-  return `Your ${aspect.aLabel} ${ASPECT_VERB[aspect.aspectKey] ?? "meets"} his ${aspect.bLabel}`;
+  return `Your ${aspect.aLabel} ${ASPECT_VERB[aspect.aspectKey] ?? "meets"} their ${aspect.bLabel}`;
 }
 
 function dimensionAspect(aspects: SynastryAspect[], dimension: DimensionKey) {
-  return aspects.find((aspect) =>
+  const matches = aspects.filter((aspect) =>
     DIMENSION_PAIRS[dimension].some(
       ([a, b]) =>
         (aspect.aKey === a && aspect.bKey === b) || (aspect.aKey === b && aspect.bKey === a),
     ),
   );
+  // Prefer a contact that exists across the whole unknown-time window. If the
+  // only match is approximate, leave it out rather than stating it as fact.
+  return matches.find((aspect) => (aspect.stability ?? 1) >= 1);
 }
 
 const EXPLANATIONS: Record<DimensionKey, Record<"high" | "mid" | "low", string>> = {
@@ -373,6 +377,7 @@ export function buildReportAspects(aspects: SynastryAspect[]): ReportAspect[] {
       pattern: pair.pattern,
       gift: pair.gift || toneGift(aspect.tone),
       friction: pair.friction || toneFriction(aspect.tone),
+      uncertain: (aspect.stability ?? 1) < 1,
     };
   });
 }
@@ -388,7 +393,7 @@ export function buildActions(scores: Scores, dimensions: Dimension[]): string[] 
 }
 
 export function buildTheme(scores: Scores, aspects: SynastryAspect[]) {
-  const top = aspects[0];
+  const top = aspects.find((aspect) => (aspect.stability ?? 1) >= 1) ?? aspects[0];
   const highest = [...Object.entries(scores)]
     .filter(([key]) => key !== "overall")
     .sort((a, b) => b[1] - a[1])[0];
@@ -413,15 +418,16 @@ export function buildPreview(
   aspects: SynastryAspect[],
   scores: Scores,
 ): PreviewData {
-  const harmony = aspects.find((a) => a.tone === "harmony") ?? aspects[0];
-  const tension = aspects.find((a) => a.tone === "tension") ?? aspects[1] ?? aspects[0];
+  const stable = aspects.filter((aspect) => (aspect.stability ?? 1) >= 1);
+  const harmony = stable.find((a) => a.tone === "harmony");
+  const tension = stable.find((a) => a.tone === "tension");
   const theme = buildTheme(scores, aspects);
 
   return {
     theme: theme.title,
     strength: harmony
       ? `${aspectSentence(harmony)}. ${pairTheme(harmony).gift}`
-      : `${chartA.sunSign} and ${chartB.sunSign} bring different instincts to the same room.`,
+      : `${signLabel(chartA, "sun")} and ${signLabel(chartB, "sun")} bring different instincts to the same room.`,
     watch: tension
       ? `${aspectSentence(tension)}. ${pairTheme(tension).friction}`
       : "The relationship asks for translation, not assumption.",
@@ -445,19 +451,19 @@ export function buildTemplateReport(
     people: {
       a: {
         name: chartA.input.name,
-        sun: chartA.sunSign,
-        moon: chartA.moonSign,
-        ascendant: chartA.timeKnown ? chartA.ascendant.sign : "Time unknown",
-        venus: chartA.placements.venus?.sign ?? "",
-        mars: chartA.placements.mars?.sign ?? "",
+        sun: signLabel(chartA, "sun"),
+        moon: signLabel(chartA, "moon"),
+        ascendant: signLabel(chartA, "ascendant"),
+        venus: chartA.placements.venus ? signLabel(chartA, "venus") : "",
+        mars: chartA.placements.mars ? signLabel(chartA, "mars") : "",
       },
       b: {
         name: chartB.input.name,
-        sun: chartB.sunSign,
-        moon: chartB.moonSign,
-        ascendant: chartB.timeKnown ? chartB.ascendant.sign : "Time unknown",
-        venus: chartB.placements.venus?.sign ?? "",
-        mars: chartB.placements.mars?.sign ?? "",
+        sun: signLabel(chartB, "sun"),
+        moon: signLabel(chartB, "moon"),
+        ascendant: signLabel(chartB, "ascendant"),
+        venus: chartB.placements.venus ? signLabel(chartB, "venus") : "",
+        mars: chartB.placements.mars ? signLabel(chartB, "mars") : "",
       },
     },
     scores,

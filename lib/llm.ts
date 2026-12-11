@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { NatalChart, ReportData, Scores, SynastryAspect } from "./types";
+import { signLabel } from "./astrology";
 import { DIMENSION_LABELS, DIMENSION_ORDER, buildDimensions } from "./interpretation";
 
 const DimensionText = z.object({
@@ -34,6 +35,7 @@ function compactAspect(aspect: SynastryAspect) {
     orb: aspect.orb,
     tone: aspect.tone,
     strength: aspect.strength,
+    stability: aspect.stability ?? 1,
   };
 }
 
@@ -51,13 +53,27 @@ export async function writeInterpretation(
   const model = process.env.OPENAI_MODEL || "gpt-4o-mini";
 
   const prompt = {
-    task: "Write warm, specific relationship-report copy from real astrology calculations. Do not change scores. Do not predict breakups, affairs, marriage, pregnancy, or any certain event. No medical, legal, or financial advice. Keep the tone elegant, grounded, and non-deterministic.",
+    task: "Write warm, specific relationship-report copy from real astrology calculations. Do not change scores. Do not predict breakups, affairs, marriage, pregnancy, or any certain event. No medical, legal, or financial advice. Keep the tone elegant, grounded, and non-deterministic. If an aspect has stability below 1, describe it as approximate rather than certain.",
     brand: "Between Stars",
     voice: "Premium magazine meets a perceptive friend. Short sentences. Concrete images. No generic filler. No 'soulmate' or 'twin flame' language.",
     // Names are intentionally replaced with neutral labels: the model only needs the chart data.
     people: {
-      a: { name: "Person A", sun: chartA.sunSign, moon: chartA.moonSign, ascendant: chartA.timeKnown ? chartA.ascendant.sign : null, venus: chartA.placements.venus?.sign, mars: chartA.placements.mars?.sign },
-      b: { name: "Person B", sun: chartB.sunSign, moon: chartB.moonSign, ascendant: chartB.timeKnown ? chartB.ascendant.sign : null, venus: chartB.placements.venus?.sign, mars: chartB.placements.mars?.sign },
+      a: {
+        name: "Person A",
+        sun: signLabel(chartA, "sun"),
+        moon: signLabel(chartA, "moon"),
+        ascendant: chartA.timeKnown ? chartA.ascendant.sign : null,
+        venus: signLabel(chartA, "venus"),
+        mars: signLabel(chartA, "mars"),
+      },
+      b: {
+        name: "Person B",
+        sun: signLabel(chartB, "sun"),
+        moon: signLabel(chartB, "moon"),
+        ascendant: chartB.timeKnown ? chartB.ascendant.sign : null,
+        venus: signLabel(chartB, "venus"),
+        mars: signLabel(chartB, "mars"),
+      },
     },
     scores,
     dimensions: dimensions.map((d) => ({ key: d.key, label: d.label, score: d.score, baseline: d.explanation, baselineAdvice: d.advice })),
@@ -70,6 +86,7 @@ export async function writeInterpretation(
       share: "One 1-2 sentence shareable summary. No birth data.",
     },
     labels: DIMENSION_LABELS,
+    timeNote: "A sign range such as Cancer–Leo means the planet changed sign during the unknown birth day. Describe that placement as approximate, not exact.",
   };
 
   const controller = new AbortController();

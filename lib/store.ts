@@ -1,4 +1,4 @@
-import { mkdirSync } from "node:fs";
+import { mkdirSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import type { Order } from "./types";
@@ -15,10 +15,14 @@ type OrderRow = {
 
 const globalForDb = globalThis as unknown as { __betweenStarsDb?: DatabaseSync };
 
+export function databasePath() {
+  return process.env.DATABASE_PATH || join(process.cwd(), ".data", "between-stars.db");
+}
+
 function db() {
   if (globalForDb.__betweenStarsDb) return globalForDb.__betweenStarsDb;
 
-  const file = process.env.DATABASE_PATH || join(process.cwd(), ".data", "between-stars.db");
+  const file = databasePath();
   mkdirSync(dirname(file), { recursive: true });
   const database = new DatabaseSync(file);
   database.exec("PRAGMA journal_mode = WAL;");
@@ -38,6 +42,12 @@ function db() {
       day TEXT NOT NULL,
       count INTEGER NOT NULL DEFAULT 0,
       PRIMARY KEY (name, day)
+    );
+    CREATE TABLE IF NOT EXISTS webhook_events (
+      event_type TEXT NOT NULL,
+      event_id TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      PRIMARY KEY (event_type, event_id)
     );
   `);
   globalForDb.__betweenStarsDb = database;
@@ -84,6 +94,16 @@ export function getOrderByToken(token: string): Order | null {
   return parse(row);
 }
 
+// Used by the operator-only lookup script when a buyer loses their link.
+export function findOrdersByEmail(email: string): Order[] {
+  const needle = email.trim().toLowerCase();
+  if (!needle) return [];
+  const rows = db().prepare("SELECT * FROM orders ORDER BY created_at DESC").all() as OrderRow[];
+  return rows
+    .map(parse)
+    .filter((order): order is Order => Boolean(order?.email && order.email.toLowerCase() === needle));
+}
+
 export function updateOrder(id: string, patch: Partial<Order>): Order | null {
   const current = getOrder(id);
   if (!current) return null;
@@ -115,4 +135,153 @@ export function eventCounts(): { name: string; day: string; count: number }[] {
   return db()
     .prepare(`SELECT name, day, count FROM events ORDER BY day DESC, name ASC`)
     .all() as { name: string; day: string; count: number }[];
+}
+
+// Webhook deliveries can repeat. Returns false when this event was already processed.
+export function claimWebhookEvent(eventType: string, eventId: string) {
+  const result = db()
+    .prepare(
+      `INSERT OR IGNORE INTO webhook_events (event_type, event_id, created_at) VALUES (?, ?, ?)`,
+    )
+    .run(eventType, eventId, new Date().toISOString());
+  return Number(result.changes) > 0;
+}
+
+export function dbHealthy() {
+  try {
+    db().prepare("SELECT 1 AS ok").get();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function databaseSizeBytes() {
+  try {
+    return statSync(databasePath()).size;
+  } catch {
+    return 0;
+  }
+}
+
+export function orderStatusCounts(): { status: string; count: number }[] {
+  return db()
+    .prepare("SELECT status, COUNT(*) AS count FROM orders GROUP BY status")
+    .all() as { status: string; count: number }[];
+}
+
+export function activePaidCount(paymentMode: "waffo" | "demo") {
+  const row = db()
+    .prepare(
+      `SELECT COUNT(*) AS count FROM orders
+       WHERE payment_mode = ? AND status IN ('paid', 'generating', 'ready')`,
+    )
+    .get(paymentMode) as { count: number };
+  return row.count;
+}
+
+export function recentOrders(limit = 10): Order[] {
+  const rows = db()
+    .prepare("SELECT * FROM orders ORDER BY created_at DESC LIMIT ?")
+    .all(limit) as OrderRow[];
+  return rows.map(parse).filter((order): order is Order => Boolean(order));
+}
+
+export function searchOrders(query: string, status = "", limit = 100): Order[] {
+  const q = query.trim().toLowerCase();
+  const like = `%${q}%`;
+  const rows = db()
+    .prepare(
+      `SELECT * FROM orders
+       WHERE (? = '' OR lower(id) LIKE ? OR lower(access_token) LIKE ? OR lower(data) LIKE ?)
+         AND (? = '' OR status = ?)
+       ORDER BY created_at DESC
+       LIMIT ?`,
+    )
+    .all(q, like, like, like, status, status, limit) as OrderRow[];
+  return rows.map(parse).filter((order): order is Order => Boolean(order));
+}
+
+export function failedOrdersSince(days = 7) {
+  const cutoff = new Date(Date.now() - days * 86_400_000).toISOString();
+  const row = db()
+    .prepare("SELECT COUNT(*) AS count FROM orders WHERE status = 'failed' AND updated_at >= ?")
+    .get(cutoff) as { count: number };
+  return row.count;
+}
+
+export function stuckPaidCount(minutes = 5) {
+  const cutoff = new Date(Date.now() - minutes * 60_000).toISOString();
+  const row = db()
+    .prepare("SELECT COUNT(*) AS count FROM orders WHERE status = 'paid' AND updated_at < ?")
+    .get(cutoff) as { count: number };
+  return row.count;
+}
+
+export function lastWebhookEvent() {
+  return db()
+    .prepare(
+      "SELECT event_type, event_id, created_at FROM webhook_events ORDER BY created_at DESC LIMIT 1",
+    )
+    .get() as { event_type: string; event_id: string; created_at: string } | undefined;
+}
+
+export function webhookEventCount() {
+  const row = db().prepare("SELECT COUNT(*) AS count FROM webhook_events").get() as {
+    count: number;
+  };
+  return row.count;
+}
+
+export function deleteOrder(id: string) {
+  const result = db().prepare("DELETE FROM orders WHERE id = ?").run(id);
+  return Number(result.changes) > 0;
+}
+
+// Retention policy. `paidDays` covers terminal records; active paid/generating
+// orders are never deleted automatically, so a stuck order stays visible.
+export function countExpiredOrders(previewDays: number, paidDays: number) {
+  const previewCutoff = new Date(Date.now() - previewDays * 86_400_000).toISOString();
+  const paidCutoff = new Date(Date.now() - paidDays * 86_400_000).toISOString();
+  const row = db()
+    .prepare(
+      `SELECT COUNT(*) AS count FROM orders
+       WHERE (status IN ('preview', 'pending') AND created_at < ?)
+          OR (status IN ('ready', 'refunded', 'disputed', 'failed') AND updated_at < ?)`,
+    )
+    .get(previewCutoff, paidCutoff) as { count: number };
+  return row.count;
+}
+
+export function purgeExpiredOrders(previewDays: number, paidDays: number) {
+  const previewCutoff = new Date(Date.now() - previewDays * 86_400_000).toISOString();
+  const paidCutoff = new Date(Date.now() - paidDays * 86_400_000).toISOString();
+  const result = db()
+    .prepare(
+      `DELETE FROM orders
+       WHERE (status IN ('preview', 'pending') AND created_at < ?)
+          OR (status IN ('ready', 'refunded', 'disputed', 'failed') AND updated_at < ?)`,
+    )
+    .run(previewCutoff, paidCutoff);
+  return Number(result.changes);
+}
+
+export function countWebhookEventsOlderThan(days: number) {
+  const cutoff = new Date(Date.now() - days * 86_400_000).toISOString();
+  const row = db()
+    .prepare("SELECT COUNT(*) AS count FROM webhook_events WHERE created_at < ?")
+    .get(cutoff) as { count: number };
+  return row.count;
+}
+
+export function purgeWebhookEvents(days: number) {
+  const cutoff = new Date(Date.now() - days * 86_400_000).toISOString();
+  const result = db().prepare("DELETE FROM webhook_events WHERE created_at < ?").run(cutoff);
+  return Number(result.changes);
+}
+
+export function purgeEventCounters(days: number) {
+  const cutoff = new Date(Date.now() - days * 86_400_000).toISOString().slice(0, 10);
+  const result = db().prepare("DELETE FROM events WHERE day < ?").run(cutoff);
+  return Number(result.changes);
 }
