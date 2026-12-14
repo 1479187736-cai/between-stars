@@ -8,7 +8,7 @@ export function SiteHeader() {
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 md:h-[72px] md:px-8">
         <Link href="/" className="group flex items-center gap-2.5 text-ink">
           <BrandMark className="h-8 w-8 shrink-0 transition-transform duration-300 group-hover:rotate-6 md:h-9 md:w-9" />
-          <span className="whitespace-nowrap font-serif text-[0.98rem] tracking-[0.12em] sm:text-[1.15rem] sm:tracking-[0.16em] md:text-xl">
+          <span className="whitespace-nowrap font-serif text-[0.98rem] tracking-[0.16em] sm:text-[1.15rem] md:text-xl">
             BETWEEN STARS
           </span>
         </Link>
@@ -25,24 +25,24 @@ export function SiteHeader() {
         </nav>
         <div className="flex items-center gap-2 sm:gap-3">
           <details className="group relative md:hidden">
-            <summary className="flex cursor-pointer list-none items-center gap-1.5 rounded-full border border-ink/15 px-3 py-2 text-[0.6rem] uppercase tracking-[0.14em] text-muted [&::-webkit-details-marker]:hidden">
+            <summary className="flex cursor-pointer list-none items-center gap-1.5 rounded-full border border-ink/15 px-3 py-2 text-[0.68rem] uppercase tracking-[0.18em] text-muted [&::-webkit-details-marker]:hidden">
               Menu
             </summary>
             <div className="absolute right-0 top-full z-50 mt-2 w-48 border border-ink/15 bg-paper p-4 shadow-card">
-              <a className="block py-2 text-[0.68rem] uppercase tracking-[0.16em] text-ink/80 hover:text-wine" href="/#how-it-works">
+              <a className="block py-2 text-[0.68rem] uppercase tracking-[0.18em] text-ink/80 hover:text-wine" href="/#how-it-works">
                 How it works
               </a>
-              <Link className="block py-2 text-[0.68rem] uppercase tracking-[0.16em] text-ink/80 hover:text-wine" href="/sample">
+              <Link className="block py-2 text-[0.68rem] uppercase tracking-[0.18em] text-ink/80 hover:text-wine" href="/sample">
                 Sample report
               </Link>
-              <a className="block py-2 text-[0.68rem] uppercase tracking-[0.16em] text-ink/80 hover:text-wine" href="/#faq">
+              <a className="block py-2 text-[0.68rem] uppercase tracking-[0.18em] text-ink/80 hover:text-wine" href="/#faq">
                 FAQ
               </a>
             </div>
           </details>
           <Link
             href="/create"
-            className="whitespace-nowrap rounded-full border border-ink/20 px-3 py-2 text-[0.6rem] uppercase tracking-[0.14em] text-ink transition-colors hover:border-wine hover:text-wine sm:px-4 sm:py-2.5 sm:text-[0.68rem] sm:tracking-[0.16em] md:px-5"
+            className="whitespace-nowrap rounded-full border border-ink/20 px-3 py-2 text-[0.68rem] uppercase tracking-[0.18em] text-ink transition-colors hover:border-wine hover:text-wine sm:px-4 sm:py-2.5 md:px-5"
           >
             <span className="hidden sm:inline">Create your report</span>
             <span className="sm:hidden">Create</span>
@@ -70,7 +70,7 @@ export function SiteFooter() {
           </div>
           <div className="grid grid-cols-2 gap-10 text-sm sm:grid-cols-3">
             <div>
-              <p className="mb-4 text-[0.65rem] uppercase tracking-[0.18em] text-muted">Product</p>
+              <p className="mb-4 text-[0.68rem] uppercase tracking-[0.18em] text-muted">Product</p>
               <ul className="space-y-2.5">
                 <li><Link className="hover:text-wine" href="/create">Create a report</Link></li>
                 <li><Link className="hover:text-wine" href="/sample">Sample report</Link></li>
@@ -78,7 +78,7 @@ export function SiteFooter() {
               </ul>
             </div>
             <div>
-              <p className="mb-4 text-[0.65rem] uppercase tracking-[0.18em] text-muted">Fine print</p>
+              <p className="mb-4 text-[0.68rem] uppercase tracking-[0.18em] text-muted">Fine print</p>
               <ul className="space-y-2.5">
                 <li><Link className="hover:text-wine" href="/privacy">Privacy</Link></li>
                 <li><Link className="hover:text-wine" href="/terms">Terms</Link></li>
@@ -86,7 +86,7 @@ export function SiteFooter() {
               </ul>
             </div>
             <div className="col-span-2 sm:col-span-1">
-              <p className="mb-4 text-[0.65rem] uppercase tracking-[0.18em] text-muted">A note</p>
+              <p className="mb-4 text-[0.68rem] uppercase tracking-[0.18em] text-muted">A note</p>
               <p className="text-sm leading-6 text-muted">
                 Astrology is a symbolic language, not a prediction machine. Use this report for
                 entertainment and self-reflection.
@@ -94,7 +94,7 @@ export function SiteFooter() {
             </div>
           </div>
         </div>
-        <div className="mt-12 flex flex-col justify-between gap-3 border-t border-ink/10 pt-5 text-[0.7rem] uppercase tracking-[0.14em] text-muted md:flex-row">
+        <div className="mt-12 flex flex-col justify-between gap-3 border-t border-ink/10 pt-5 text-[0.68rem] uppercase tracking-[0.18em] text-muted md:flex-row">
           <p>© {new Date().getFullYear()} Between Stars. Independent studio.</p>
           <p>Made for curious pairs, everywhere.</p>
         </div>

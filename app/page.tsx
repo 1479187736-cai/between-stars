@@ -351,16 +351,21 @@ export default function HomePage() {
 
         {/* ======================================= WHAT YOU GET + PRICE (cream) */}
         <section className="mx-auto max-w-6xl px-5 py-20 md:px-8 md:py-24">
-          <div className="grid gap-12 md:grid-cols-[0.8fr_1.2fr] md:gap-20">
+          <Reveal>
+            <div className="max-w-2xl">
+              <p className="eyebrow text-wine">Inside the full report</p>
+              <h2 className="mt-4 font-serif font-semibold text-fluid-h2">
+                <MaskedText text="Everything you need," />
+                <br />
+                <MaskedText text="nothing you don't." delay={120} />
+              </h2>
+            </div>
+          </Reveal>
+
+          <div className="mt-12 grid gap-12 border-t border-ink/15 pt-10 md:grid-cols-[0.9fr_1.1fr] md:items-start md:gap-16">
             <Reveal>
               <div>
-                <p className="eyebrow text-wine">Inside the full report</p>
-                <h2 className="mt-4 font-serif font-semibold text-fluid-h2">
-                  <MaskedText text="Everything you need," />
-                  <br />
-                  <MaskedText text="nothing you don't." delay={120} />
-                </h2>
-                <div className="mt-6 max-w-md space-y-4 border-t border-ink/15 pt-5">
+                <div className="space-y-4">
                   <div>
                     <p className="text-[0.62rem] uppercase tracking-[0.18em] text-wine">Free first look</p>
                     <p className="mt-1 text-sm leading-6 text-muted">The relationship theme, one real strength and one pattern worth noticing. No account or payment.</p>
@@ -381,16 +386,18 @@ export default function HomePage() {
                   Start your report
                   <DoodleArrow className="h-3.5 w-3.5" />
                 </Link>
-                <Link href="/sample" className="mt-4 inline-flex text-[0.68rem] uppercase tracking-[0.16em] text-wine underline decoration-wine/30 underline-offset-4 hover:decoration-wine">
-                  Open the complete sample →
-                </Link>
+                <div>
+                  <Link href="/sample" className="mt-4 inline-flex text-[0.68rem] uppercase tracking-[0.16em] text-wine underline decoration-wine/30 underline-offset-4 hover:decoration-wine">
+                    Open the complete sample →
+                  </Link>
+                </div>
               </div>
             </Reveal>
 
-            <div className="grid gap-x-10 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid content-start gap-x-10 gap-y-4 sm:grid-cols-2">
               {dims.map((d, i) => (
-                <Reveal key={d.key} delay={(i % 3) * 70}>
-                  <div className="flex items-baseline justify-between border-t border-ink/15 pt-3">
+                <Reveal key={d.key} delay={(i % 2) * 70}>
+                  <div className="flex items-baseline justify-between gap-4 border-t border-ink/15 pt-3">
                     <h3 className="font-serif text-lg text-ink">{d.label}</h3>
                     <span className="font-serif text-2xl text-wine">{d.score}</span>
                   </div>
