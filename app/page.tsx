@@ -67,7 +67,7 @@ export default function HomePage() {
             {/* copy */}
             <div>
               <p className="eyebrow text-balance text-wine animate-fadeUp [animation-delay:40ms]">
-                Synastry · two birth charts, read together
+                A compatibility report for two · real birth charts, read together
               </p>
               <h1 className="mt-5 max-w-2xl font-serif font-semibold text-fluid-hero text-ink">
                 <span className="block">
@@ -80,10 +80,17 @@ export default function HomePage() {
                   <MaskedText autoplay text="made readable." delay={260} className="doodle-underline italic text-wine" />
                 </span>
               </h1>
-              <p className="mt-7 max-w-lg text-[1.05rem] leading-8 text-muted animate-fadeUp [animation-delay:400ms]">
-                See the actual contacts between two birth charts — <span className="font-medium text-ink">where you support each other, where friction repeats, and what to try next.</span> A private report for two to read together, with a 4-page PDF to keep — specific, measured, and never a verdict.
+              <p className="mt-6 max-w-lg text-[1.02rem] leading-8 text-muted animate-fadeUp [animation-delay:400ms]">
+                The real contacts between two charts: <span className="font-medium text-ink">where you support each other, where friction repeats, and what to try next.</span> A private reading for two, with a 4-page PDF to keep — specific, measured, never a verdict.
               </p>
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row animate-fadeUp [animation-delay:520ms]">
+              <p className="mt-5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.68rem] uppercase tracking-[0.16em] text-muted animate-fadeUp [animation-delay:460ms]">
+                <span className="whitespace-nowrap">Free first look</span>
+                <span aria-hidden="true" className="opacity-60">·</span>
+                <span className="whitespace-nowrap">{PRODUCT.priceLabel} once</span>
+                <span aria-hidden="true" className="opacity-60">·</span>
+                <span className="whitespace-nowrap">No subscription</span>
+              </p>
+              <div className="mt-6 flex flex-col gap-3 sm:flex-row animate-fadeUp [animation-delay:520ms]">
                 <Link
                   href="/create"
                   className="btn-shimmer group inline-flex items-center justify-center gap-2 rounded-full bg-ink px-7 py-3.5 text-[0.72rem] uppercase tracking-[0.18em] text-cream transition-transform duration-200 hover:scale-[1.03] hover:bg-wine active:scale-100"
@@ -98,13 +105,6 @@ export default function HomePage() {
                   See a real sample
                 </Link>
               </div>
-              <p className="mt-5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.68rem] uppercase tracking-[0.16em] text-muted animate-fadeUp [animation-delay:620ms]">
-                <span className="whitespace-nowrap">Free first look</span>
-                <span aria-hidden="true" className="opacity-60">·</span>
-                <span className="whitespace-nowrap">{PRODUCT.priceLabel} once</span>
-                <span aria-hidden="true" className="opacity-60">·</span>
-                <span className="whitespace-nowrap">No subscription</span>
-              </p>
             </div>
 
             {/* real excerpt card — genuine engine output, not a mock */}
@@ -163,13 +163,33 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* ============================================ BRAND POINT OF VIEW */}
-        <section className="border-b border-ink/10 bg-paper" aria-label="The Between Stars approach">
-          <div className="mx-auto flex max-w-6xl flex-col gap-3 px-5 py-7 md:flex-row md:items-center md:justify-between md:px-8">
-            <p className="eyebrow text-wine">The space between is the reading</p>
-            <p className="max-w-2xl font-serif text-xl leading-snug text-ink md:text-right md:text-2xl">
-              Two charts. Their real contacts. <span className="italic text-wine">A reading — never a verdict.</span>
-            </p>
+        {/* ============================================ WHAT YOU GET (strip) */}
+        <section className="border-b border-ink/10 bg-paper" aria-label="What the report includes">
+          <div className="mx-auto grid max-w-6xl gap-7 px-5 py-8 md:grid-cols-[1fr_1fr_1fr_auto] md:items-center md:gap-10 md:px-8 md:py-10">
+            <div>
+              <p className="text-[0.62rem] uppercase tracking-[0.18em] text-wine">What you bring</p>
+              <p className="mt-2 text-sm leading-6 text-ink">
+                Two names, birth dates, times and cities. No account, no card to see the preview.
+              </p>
+            </div>
+            <div>
+              <p className="text-[0.62rem] uppercase tracking-[0.18em] text-wine">What you get</p>
+              <p className="mt-2 text-sm leading-6 text-ink">
+                A private online reading, a designed 4-page PDF and a share card.
+              </p>
+            </div>
+            <div>
+              <p className="text-[0.62rem] uppercase tracking-[0.18em] text-wine">How it works</p>
+              <p className="mt-2 text-sm leading-6 text-ink">
+                Charts calculated from real ephemeris data, written up in about a minute. {PRODUCT.priceLabel} once.
+              </p>
+            </div>
+            <Link
+              href="/create"
+              className="inline-flex items-center justify-center rounded-full border border-ink/25 px-6 py-3 text-[0.68rem] uppercase tracking-[0.18em] text-ink transition-colors hover:border-wine hover:text-wine"
+            >
+              Start the free preview
+            </Link>
           </div>
         </section>
 
@@ -193,6 +213,22 @@ export default function HomePage() {
                 <p className="mt-6 max-w-xl text-sm leading-7 text-cream/65">
                   Every report starts with two separate charts, then reads the actual contacts between them. Gold marks support; wine marks friction or intensity. Here is what the sample pair actually got.
                 </p>
+              </Reveal>
+              <Reveal delay={220}>
+                <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+                  <Link
+                    href="/create"
+                    className="inline-flex items-center justify-center rounded-full bg-cream px-6 py-3 text-[0.68rem] uppercase tracking-[0.18em] text-ink transition-colors hover:bg-gold"
+                  >
+                    Get the free preview
+                  </Link>
+                  <Link
+                    href="/sample"
+                    className="inline-flex items-center justify-center rounded-full border border-cream/30 px-6 py-3 text-[0.68rem] uppercase tracking-[0.18em] text-cream transition-colors hover:border-gold hover:text-gold"
+                  >
+                    Read the full sample
+                  </Link>
+                </div>
               </Reveal>
             </div>
 

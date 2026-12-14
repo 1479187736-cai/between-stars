@@ -35,6 +35,26 @@ const emptyPerson: PersonForm = {
 const inputClass =
   "w-full border-0 border-b border-ink/20 bg-transparent px-0 py-3 font-sans text-base text-ink placeholder:text-muted/50 focus:border-wine focus:outline-none focus:ring-0";
 
+// A plain text field keeps the placeholder in English on every browser: a
+// native date input renders "年/月/日" for visitors whose browser is Chinese.
+function formatDateInput(raw: string) {
+  const digits = raw.replace(/\D/g, "").slice(0, 8);
+  return [digits.slice(0, 4), digits.slice(4, 6), digits.slice(6, 8)].filter(Boolean).join("-");
+}
+
+function isRealDate(value: string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [year, month, day] = value.split("-").map(Number);
+  const parsed = new Date(Date.UTC(year, month - 1, day));
+  return (
+    parsed.getUTCFullYear() === year &&
+    parsed.getUTCMonth() === month - 1 &&
+    parsed.getUTCDate() === day &&
+    year >= 1900 &&
+    parsed.getTime() <= Date.now()
+  );
+}
+
 function CityField({
   id,
   label,
@@ -240,12 +260,15 @@ function PersonFields({
             </label>
             <input
               id={`${prefix}-date`}
-              type="date"
+              type="text"
+              inputMode="numeric"
+              autoComplete="off"
+              placeholder="YYYY-MM-DD"
+              maxLength={10}
               className={inputClass}
               value={person.date}
-              max={new Date().toISOString().slice(0, 10)}
-              min="1900-01-01"
-              onChange={(event) => onChange({ ...person, date: event.target.value })}
+              aria-invalid={Boolean(errors[`${prefix}Date`])}
+              onChange={(event) => onChange({ ...person, date: formatDateInput(event.target.value) })}
             />
             {errors[`${prefix}Date`] ? <p className="mt-1.5 text-xs text-wine">{errors[`${prefix}Date`]}</p> : null}
           </div>
@@ -341,6 +364,7 @@ export function BirthForm() {
     ] as const) {
       if (!person.name.trim()) next[`${prefix}Name`] = "Add a name or nickname.";
       if (!person.date) next[`${prefix}Date`] = "Add a birth date.";
+      else if (!isRealDate(person.date)) next[`${prefix}Date`] = "Use a real date between 1900 and today.";
       if (person.timeKnown && !person.time) next[`${prefix}Time`] = "Add a birth time, or check the box below.";
       if (!person.city) next[`${prefix}City`] = "Select a birth city from the list.";
     }
