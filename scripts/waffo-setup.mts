@@ -13,10 +13,16 @@ if (envFile) {
 
 const storeId = process.env.WAFFO_STORE_ID || "STO_6HC2tdHPwtBIPBVmEE7p2N";
 const merchantId = process.env.WAFFO_MERCHANT_ID;
-const privateKey = process.env.WAFFO_PRIVATE_KEY?.replace(/\\n/g, "\n");
+const privateKey = process.env.WAFFO_PRIVATE_KEY
+  ? process.env.WAFFO_PRIVATE_KEY.replace(/\\n/g, "\n")
+  : process.env.WAFFO_PRIVATE_KEY_BASE64
+    ? Buffer.from(process.env.WAFFO_PRIVATE_KEY_BASE64, "base64").toString("utf8")
+    : undefined;
 
 if (!merchantId || !privateKey) {
-  console.error("Set WAFFO_MERCHANT_ID and WAFFO_PRIVATE_KEY (PEM) before running this script.");
+  console.error(
+    "Set WAFFO_MERCHANT_ID and either WAFFO_PRIVATE_KEY (PEM) or WAFFO_PRIVATE_KEY_BASE64 before running this script.",
+  );
   process.exit(1);
 }
 
