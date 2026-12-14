@@ -41,7 +41,7 @@ export default async function AdminOrderPage({
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Link href="/admin/orders" className="text-[0.6rem] uppercase tracking-[0.16em] text-wine">
+        <Link href="/admin/orders" className="text-micro uppercase tracking-[0.18em] text-wine">
           ← Orders
         </Link>
         <StatusBadge status={order.status} />
@@ -114,7 +114,7 @@ export default async function AdminOrderPage({
             {shareUrl ? <CopyLinkButton url={shareUrl} label="Copy share card" /> : null}
             {storyUrl ? <CopyLinkButton url={storyUrl} label="Copy story card" /> : null}
           </div>
-          <div className="mt-4 flex flex-wrap gap-4 text-[0.65rem] uppercase tracking-[0.14em] text-wine">
+          <div className="mt-4 flex flex-wrap gap-4 text-micro uppercase tracking-[0.18em] text-wine">
             {reportUrl ? <a href={reportUrl} target="_blank" rel="noreferrer">Open report</a> : null}
             {pdfUrl ? <a href={pdfUrl} target="_blank" rel="noreferrer">Open PDF</a> : null}
             {emailHref ? <a href={emailHref}>Email the link</a> : null}
@@ -157,7 +157,7 @@ export default async function AdminOrderPage({
             the buyer asks.
           </p>
           <details className="mt-3">
-            <summary className="cursor-pointer text-[0.65rem] uppercase tracking-[0.14em] text-wine">
+            <summary className="cursor-pointer text-micro uppercase tracking-[0.18em] text-wine">
               Show entered details
             </summary>
             <div className="mt-4 grid gap-4 text-sm sm:grid-cols-2">
@@ -166,7 +166,7 @@ export default async function AdminOrderPage({
                 { label: "Person B", input: order.chartB.input },
               ].map(({ label, input }) => (
                 <div key={label}>
-                  <p className="text-[0.6rem] uppercase tracking-[0.14em] text-muted">{label}</p>
+                  <p className="text-micro uppercase tracking-[0.18em] text-muted">{label}</p>
                   <p className="mt-1">{input.name}</p>
                   <p className="text-xs text-muted">
                     {input.date} · {input.timeKnown ? input.time : "time unknown"}
@@ -187,7 +187,7 @@ export default async function AdminOrderPage({
             <input type="hidden" name="orderId" value={order.id} />
             <button
               type="submit"
-              className="rounded-full bg-ink px-5 py-2 text-[0.6rem] uppercase tracking-[0.14em] text-cream hover:bg-wine"
+              className="rounded-full bg-ink px-5 py-2 text-micro uppercase tracking-[0.18em] text-cream hover:bg-wine"
             >
               Regenerate report
             </button>
@@ -202,7 +202,7 @@ export default async function AdminOrderPage({
           href="https://pancake.waffo.ai"
           target="_blank"
           rel="noreferrer"
-          className="text-[0.6rem] uppercase tracking-[0.14em] text-wine"
+          className="text-micro uppercase tracking-[0.18em] text-wine"
         >
           Refund in Waffo
         </a>

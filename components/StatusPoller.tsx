@@ -140,7 +140,7 @@ export function StatusPoller({
             type="button"
             onClick={retry}
             disabled={retrying}
-            className="mt-3 rounded-full border border-wine/40 px-5 py-2 text-[0.62rem] uppercase tracking-[0.16em] text-wine transition-colors hover:bg-wine hover:text-cream disabled:opacity-60"
+            className="mt-3 rounded-full border border-wine/40 px-5 py-2 text-micro uppercase tracking-[0.18em] text-wine transition-colors hover:bg-wine hover:text-cream disabled:opacity-60"
           >
             {retrying ? "Trying again…" : "Try generation again"}
           </button>
@@ -157,7 +157,7 @@ export function StatusPoller({
             type="button"
             onClick={retry}
             disabled={retrying}
-            className="mt-3 rounded-full border border-wine/40 px-5 py-2 text-[0.62rem] uppercase tracking-[0.16em] text-wine transition-colors hover:bg-wine hover:text-cream disabled:opacity-60"
+            className="mt-3 rounded-full border border-wine/40 px-5 py-2 text-micro uppercase tracking-[0.18em] text-wine transition-colors hover:bg-wine hover:text-cream disabled:opacity-60"
           >
             {retrying ? "Trying again…" : "Try generation again"}
           </button>
@@ -169,13 +169,13 @@ export function StatusPoller({
           <div className="flex flex-col gap-3 sm:flex-row">
             <a
               href={data.reportUrl!}
-              className="inline-flex items-center justify-center rounded-full bg-ink px-7 py-3.5 text-[0.68rem] uppercase tracking-[0.18em] text-cream transition-colors hover:bg-wine"
+              className="inline-flex items-center justify-center rounded-full bg-ink px-7 py-3.5 text-micro uppercase tracking-[0.18em] text-cream transition-colors hover:bg-wine"
             >
               Open your report
             </a>
             <a
               href={data.pdfUrl!}
-              className="inline-flex items-center justify-center rounded-full border border-ink/20 px-7 py-3.5 text-[0.68rem] uppercase tracking-[0.18em] transition-colors hover:border-wine hover:text-wine"
+              className="inline-flex items-center justify-center rounded-full border border-ink/20 px-7 py-3.5 text-micro uppercase tracking-[0.18em] transition-colors hover:border-wine hover:text-wine"
             >
               Download PDF
             </a>
@@ -183,7 +183,7 @@ export function StatusPoller({
               <a
                 href={data.shareUrl}
                 download
-                className="inline-flex items-center justify-center rounded-full border border-ink/20 px-7 py-3.5 text-[0.68rem] uppercase tracking-[0.18em] transition-colors hover:border-wine hover:text-wine"
+                className="inline-flex items-center justify-center rounded-full border border-ink/20 px-7 py-3.5 text-micro uppercase tracking-[0.18em] transition-colors hover:border-wine hover:text-wine"
               >
                 Share card
               </a>
@@ -192,7 +192,7 @@ export function StatusPoller({
               <a
                 href={data.storyUrl}
                 download
-                className="inline-flex items-center justify-center rounded-full border border-ink/20 px-7 py-3.5 text-[0.68rem] uppercase tracking-[0.18em] transition-colors hover:border-wine hover:text-wine"
+                className="inline-flex items-center justify-center rounded-full border border-ink/20 px-7 py-3.5 text-micro uppercase tracking-[0.18em] transition-colors hover:border-wine hover:text-wine"
               >
                 Story card
               </a>

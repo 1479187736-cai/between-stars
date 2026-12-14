@@ -61,7 +61,7 @@ export function CheckoutButton({
     <div className="w-full sm:w-80">
       <label
         htmlFor={`checkout-email-${orderId}`}
-        className="text-[0.6rem] uppercase tracking-[0.18em] text-muted"
+        className="text-micro uppercase tracking-[0.18em] text-muted"
       >
         Email (optional)
       </label>
@@ -78,11 +78,11 @@ export function CheckoutButton({
         placeholder="you@example.com"
         className="mt-2 w-full border border-ink/20 bg-cream px-4 py-3 text-sm text-ink outline-none transition-colors placeholder:text-muted/50 focus:border-wine"
       />
-      <p id={`checkout-email-hint-${orderId}`} className="mt-1.5 text-[0.65rem] leading-5 text-muted">
+      <p id={`checkout-email-hint-${orderId}`} className="mt-1.5 text-micro leading-5 text-muted">
         Only used if you need help recovering your link. You can leave it blank; we do not email the
         report automatically.
       </p>
-      <div className="mt-4 space-y-3 text-[0.65rem] leading-5 text-ink/75">
+      <div className="mt-4 space-y-3 text-micro leading-5 text-ink/75">
         <label className="flex cursor-pointer items-start gap-2.5">
           <input
             type="checkbox"
@@ -131,7 +131,7 @@ export function CheckoutButton({
         type="button"
         onClick={startCheckout}
         disabled={loading || !thirdParty || !immediate}
-        className="mt-4 inline-flex w-full items-center justify-center rounded-full bg-ink px-7 py-4 text-[0.7rem] uppercase tracking-[0.18em] text-cream transition-colors hover:bg-wine disabled:cursor-not-allowed disabled:opacity-60"
+        className="mt-4 inline-flex w-full items-center justify-center rounded-full bg-ink px-7 py-4 text-micro uppercase tracking-[0.18em] text-cream transition-colors hover:bg-wine disabled:cursor-not-allowed disabled:opacity-60"
       >
         {loading ? "Opening checkout…" : `Get the full report — ${priceLabel}`}
       </button>

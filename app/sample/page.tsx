@@ -16,7 +16,7 @@ export default function SamplePage() {
     <>
       <SiteHeader />
       <div className="border-b border-ink/10 bg-paper">
-        <div className="mx-auto max-w-6xl px-5 py-4 text-center text-[0.65rem] uppercase tracking-[0.18em] text-muted md:px-8">
+        <div className="mx-auto max-w-6xl px-5 py-4 text-center text-micro uppercase tracking-[0.18em] text-muted md:px-8">
           This is a complete sample. Same engine, same structure, no payment required.
         </div>
       </div>

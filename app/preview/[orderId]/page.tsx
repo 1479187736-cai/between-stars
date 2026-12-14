@@ -46,7 +46,7 @@ export default async function PreviewPage({
             </div>
             <Link
               href="/create"
-              className="text-[0.66rem] uppercase tracking-[0.16em] text-muted underline decoration-ink/20 underline-offset-4 transition-colors hover:text-wine"
+              className="text-micro uppercase tracking-[0.18em] text-muted underline decoration-ink/20 underline-offset-4 transition-colors hover:text-wine"
             >
               Edit details
             </Link>
@@ -55,7 +55,7 @@ export default async function PreviewPage({
           <div className="mt-12 grid gap-10 md:grid-cols-[1fr_0.85fr] md:gap-16">
             <div>
               <div className="border-t border-ink/15 pt-6">
-                <p className="text-[0.62rem] uppercase tracking-[0.18em] text-muted">The relationship theme</p>
+                <p className="text-micro uppercase tracking-[0.18em] text-muted">The relationship theme</p>
                 <p className="mt-3 font-serif text-4xl leading-none text-wine md:text-5xl">
                   {order.preview.theme}
                 </p>
@@ -63,12 +63,12 @@ export default async function PreviewPage({
               </div>
 
               <div className="mt-8 border-t border-ink/15 pt-6">
-                <p className="text-[0.62rem] uppercase tracking-[0.18em] text-muted">Worth noticing</p>
+                <p className="text-micro uppercase tracking-[0.18em] text-muted">Worth noticing</p>
                 <p className="mt-3 max-w-xl text-[0.98rem] leading-8 text-ink/80">{order.preview.watch}</p>
               </div>
 
               <div className="mt-8 border-t border-ink/15 pt-6">
-                <p className="text-[0.62rem] uppercase tracking-[0.18em] text-muted">The full report adds</p>
+                <p className="text-micro uppercase tracking-[0.18em] text-muted">The full report adds</p>
                 <ul className="mt-4 grid gap-3 text-sm text-ink/80 sm:grid-cols-2">
                   {[
                     "How you each show care, in plain English",
@@ -96,7 +96,7 @@ export default async function PreviewPage({
                   </div>
                   <CheckoutButton orderId={order.id} token={order.accessToken} priceLabel={PRODUCT.priceLabel} />
                 </div>
-                <p className="mt-5 border-t border-ink/10 pt-4 text-[0.68rem] leading-5 text-muted">
+                <p className="mt-5 border-t border-ink/10 pt-4 text-micro leading-5 text-muted">
                   Secure checkout by Waffo. By continuing you agree to the{" "}
                   <Link href="/terms" className="underline decoration-ink/20 underline-offset-4 hover:text-wine">
                     Terms
@@ -115,7 +115,7 @@ export default async function PreviewPage({
 
             <div className="md:pt-4">
               <div className="border border-ink/10 bg-paper p-5 shadow-card md:p-7">
-                <div className="flex items-center justify-between border-b border-ink/10 pb-4 text-[0.58rem] uppercase tracking-[0.16em] text-muted">
+                <div className="flex items-center justify-between border-b border-ink/10 pb-4 text-micro uppercase tracking-[0.18em] text-muted">
                   <span>Preview chart</span>
                   <span>{order.scores.overall}/100</span>
                 </div>
@@ -126,7 +126,7 @@ export default async function PreviewPage({
                   score={order.scores.overall}
                   className="mx-auto mt-3 w-full max-w-[330px]"
                 />
-                <div className="mt-2 flex items-center justify-center gap-6 text-[0.6rem] uppercase tracking-[0.14em] text-muted">
+                <div className="mt-2 flex items-center justify-center gap-6 text-micro uppercase tracking-[0.18em] text-muted">
                   <span>Two separate charts</span>
                   <span>Contacts in the full report</span>
                 </div>
@@ -137,7 +137,7 @@ export default async function PreviewPage({
               </div>
 
               <div className="mt-6 border border-ink/10 p-5 text-xs leading-6 text-muted">
-                <p className="text-[0.6rem] uppercase tracking-[0.16em] text-wine">Private by default</p>
+                <p className="text-micro uppercase tracking-[0.18em] text-wine">Private by default</p>
                 <p className="mt-2">
                   Your report link is unguessable. We do not include birth dates, birthplaces or contact
                   details on the share card.

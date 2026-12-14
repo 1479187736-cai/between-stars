@@ -19,7 +19,7 @@ export default function PrivacyPage() {
         <section className="mx-auto max-w-3xl px-5 py-16 md:px-8 md:py-24">
           <p className="eyebrow text-wine">Privacy</p>
           <h1 className="mt-5 font-serif text-5xl leading-none md:text-6xl">A short, honest policy.</h1>
-          <p className="mt-5 text-xs uppercase tracking-[0.16em] text-muted">Last updated 11 December 2026</p>
+          <p className="mt-5 text-xs uppercase tracking-[0.18em] text-muted">Last updated 11 December 2026</p>
 
           <div className="report-prose mt-10 text-sm leading-7 text-ink/80">
             <h2 className="mt-8 font-serif text-2xl leading-tight text-ink">Who is responsible</h2>

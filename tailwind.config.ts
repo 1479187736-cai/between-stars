@@ -28,6 +28,10 @@ const config: Config = {
         "fluid-hero": ["clamp(2.75rem, 7.5vw, 5.6rem)", { lineHeight: "0.95", letterSpacing: "-0.025em" }],
         "fluid-h2": ["clamp(2.1rem, 4.6vw, 3.75rem)", { lineHeight: "1.02" }],
         "fluid-display": ["clamp(3.2rem, 9vw, 7rem)", { lineHeight: "0.92" }],
+        // One small-label size for the whole site. Previously every component
+        // picked its own value between 9px and 11.5px, which read as inconsistent.
+        micro: ["0.7rem", { lineHeight: "1.35", letterSpacing: "0.18em" }],
+        xs: ["0.8rem", { lineHeight: "1.6" }],
       },
       letterSpacing: {
         caps: "0.18em",

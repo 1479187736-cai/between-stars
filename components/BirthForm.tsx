@@ -148,7 +148,7 @@ function CityField({
 
   return (
     <div ref={boxRef} className="relative">
-      <label htmlFor={id} className="text-[0.62rem] uppercase tracking-[0.18em] text-muted">
+      <label htmlFor={id} className="text-micro uppercase tracking-[0.18em] text-muted">
         {label}
       </label>
       <input
@@ -172,7 +172,7 @@ function CityField({
         onKeyDown={onKeyDown}
       />
       {value ? (
-        <p className="mt-2 text-[0.65rem] uppercase tracking-[0.12em] text-wine">
+        <p className="mt-2 text-micro uppercase tracking-[0.18em] text-wine">
           {value.timezone.replace("_", " ")}
         </p>
       ) : null}
@@ -200,7 +200,7 @@ function CityField({
                 )}
               >
                 <span className="block">{city.city}</span>
-                <span className="block text-[0.65rem] uppercase tracking-[0.12em] text-muted">
+                <span className="block text-micro uppercase tracking-[0.18em] text-muted">
                   {[city.province, city.country].filter(Boolean).join(" · ")}
                 </span>
               </button>
@@ -232,13 +232,13 @@ function PersonFields({
 
   return (
     <fieldset className="border border-ink/15 bg-paper p-6 md:p-8">
-      <legend className="px-2 text-[0.62rem] uppercase tracking-[0.18em] text-wine">
+      <legend className="px-2 text-micro uppercase tracking-[0.18em] text-wine">
         0{index} · {label}
       </legend>
 
       <div className="space-y-6">
         <div>
-          <label htmlFor={`${prefix}-name`} className="text-[0.62rem] uppercase tracking-[0.18em] text-muted">
+          <label htmlFor={`${prefix}-name`} className="text-micro uppercase tracking-[0.18em] text-muted">
             Name or nickname
           </label>
           <input
@@ -255,7 +255,7 @@ function PersonFields({
 
         <div className="grid gap-6 sm:grid-cols-2">
           <div>
-            <label htmlFor={`${prefix}-date`} className="text-[0.62rem] uppercase tracking-[0.18em] text-muted">
+            <label htmlFor={`${prefix}-date`} className="text-micro uppercase tracking-[0.18em] text-muted">
               Birth date
             </label>
             <input
@@ -274,7 +274,7 @@ function PersonFields({
           </div>
 
           <div>
-            <label htmlFor={`${prefix}-time`} className="text-[0.62rem] uppercase tracking-[0.18em] text-muted">
+            <label htmlFor={`${prefix}-time`} className="text-micro uppercase tracking-[0.18em] text-muted">
               Birth time
             </label>
             <input
@@ -313,7 +313,7 @@ function PersonFields({
             onChange={(city) => onChange({ ...person, city })}
           />
           {errors[`${prefix}City`] ? <p className="mt-1.5 text-xs text-wine">{errors[`${prefix}City`]}</p> : null}
-          <p className="mt-2 text-[0.65rem] leading-5 text-muted/80">
+          <p className="mt-2 text-micro leading-5 text-muted/80">
             Search and select a city. We calculate the coordinates and the historical time zone for you.
           </p>
         </div>
@@ -448,7 +448,7 @@ export function BirthForm() {
         <button
           type="submit"
           disabled={submitting}
-          className="inline-flex w-full items-center justify-center rounded-full bg-ink px-7 py-3.5 text-[0.7rem] uppercase tracking-[0.18em] text-cream transition-colors hover:bg-wine disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+          className="inline-flex w-full items-center justify-center rounded-full bg-ink px-7 py-3.5 text-micro uppercase tracking-[0.18em] text-cream transition-colors hover:bg-wine disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
         >
           {submitting ? "Reading the charts…" : "See your free preview"}
         </button>

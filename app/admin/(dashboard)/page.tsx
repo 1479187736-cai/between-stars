@@ -69,7 +69,7 @@ export default function AdminOverviewPage() {
 
   return (
     <div>
-      <p className="text-[0.6rem] uppercase tracking-[0.24em] text-wine">Overview</p>
+      <p className="text-micro uppercase tracking-[0.24em] text-wine">Overview</p>
       <h1 className="mt-2 font-serif text-4xl leading-none md:text-5xl">The operational picture.</h1>
       <p className="mt-4 max-w-2xl text-sm leading-7 text-muted">
         Orders, delivery health and the settings that affect payment and report quality. This page is
@@ -84,7 +84,7 @@ export default function AdminOverviewPage() {
           { label: "Demo paid (not revenue)", value: demoActive },
         ].map((card) => (
           <div key={card.label} className="border border-ink/12 bg-paper p-5">
-            <p className="text-[0.6rem] uppercase tracking-[0.16em] text-muted">{card.label}</p>
+            <p className="text-micro uppercase tracking-[0.18em] text-muted">{card.label}</p>
             <p className="mt-2 font-serif text-4xl leading-none">{card.value}</p>
           </div>
         ))}
@@ -94,7 +94,7 @@ export default function AdminOverviewPage() {
         <section className="border border-ink/12 bg-paper p-5">
           <div className="flex items-center justify-between">
             <h2 className="font-serif text-2xl">Needs attention</h2>
-            <Link href="/admin/system" className="text-[0.6rem] uppercase tracking-[0.16em] text-wine">
+            <Link href="/admin/system" className="text-micro uppercase tracking-[0.18em] text-wine">
               System
             </Link>
           </div>
@@ -111,7 +111,7 @@ export default function AdminOverviewPage() {
                   {item.href ? (
                     <Link
                       href={item.href}
-                      className="mt-1 inline-block text-[0.6rem] uppercase tracking-[0.14em] text-wine"
+                      className="mt-1 inline-block text-micro uppercase tracking-[0.18em] text-wine"
                     >
                       Open
                     </Link>
@@ -154,7 +154,7 @@ export default function AdminOverviewPage() {
       <section className="mt-8 border border-ink/12 bg-paper">
         <div className="flex items-center justify-between border-b border-ink/10 px-5 py-4">
           <h2 className="font-serif text-2xl">Recent orders</h2>
-          <Link href="/admin/orders" className="text-[0.6rem] uppercase tracking-[0.16em] text-wine">
+          <Link href="/admin/orders" className="text-micro uppercase tracking-[0.18em] text-wine">
             All orders
           </Link>
         </div>
@@ -163,7 +163,7 @@ export default function AdminOverviewPage() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="text-[0.55rem] uppercase tracking-[0.16em] text-muted">
+              <thead className="text-micro uppercase tracking-[0.18em] text-muted">
                 <tr className="border-b border-ink/10">
                   <th className="px-5 py-3 font-normal">Created</th>
                   <th className="px-5 py-3 font-normal">People</th>
@@ -190,7 +190,7 @@ export default function AdminOverviewPage() {
                     <td className="px-5 py-3 text-right">
                       <Link
                         href={`/admin/orders/${order.id}`}
-                        className="text-[0.6rem] uppercase tracking-[0.14em] text-wine"
+                        className="text-micro uppercase tracking-[0.18em] text-wine"
                       >
                         View
                       </Link>

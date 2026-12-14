@@ -43,14 +43,14 @@ export function ReportView({
         <div className="mb-12 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
           <div>
             <p className="eyebrow text-wine">{sample ? "Sample report" : "Your private report"}</p>
-            <p className="mt-2 text-xs uppercase tracking-[0.16em] text-muted">
+            <p className="mt-2 text-xs uppercase tracking-[0.18em] text-muted">
               Synastry · {report.scores.overall}/100
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <a
               href={downloadUrl}
-              className="rounded-full bg-ink px-5 py-2.5 text-[0.68rem] uppercase tracking-[0.16em] text-cream transition-colors hover:bg-wine"
+              className="rounded-full bg-ink px-5 py-2.5 text-micro uppercase tracking-[0.18em] text-cream transition-colors hover:bg-wine"
             >
               Download PDF
             </a>
@@ -58,7 +58,7 @@ export function ReportView({
               <a
                 href={shareUrl}
                 download
-                className="rounded-full border border-ink/20 px-5 py-2.5 text-[0.68rem] uppercase tracking-[0.16em] text-ink transition-colors hover:border-wine hover:text-wine"
+                className="rounded-full border border-ink/20 px-5 py-2.5 text-micro uppercase tracking-[0.18em] text-ink transition-colors hover:border-wine hover:text-wine"
               >
                 Share card
               </a>
@@ -67,7 +67,7 @@ export function ReportView({
               <a
                 href={storyUrl}
                 download
-                className="rounded-full border border-ink/20 px-5 py-2.5 text-[0.68rem] uppercase tracking-[0.16em] text-ink transition-colors hover:border-wine hover:text-wine"
+                className="rounded-full border border-ink/20 px-5 py-2.5 text-micro uppercase tracking-[0.18em] text-ink transition-colors hover:border-wine hover:text-wine"
               >
                 Story card
               </a>
@@ -96,7 +96,7 @@ export function ReportView({
                 ["Venus", report.people.a.venus, report.people.b.venus],
               ].map(([label, a, b]) => (
                 <div key={label}>
-                  <p className="text-[0.62rem] uppercase tracking-[0.18em] text-muted">{label}</p>
+                  <p className="text-micro uppercase tracking-[0.18em] text-muted">{label}</p>
                   <p className="mt-1.5 font-serif text-lg">{a}</p>
                   <p className="font-serif text-lg text-wine">{b}</p>
                 </div>
@@ -108,7 +108,7 @@ export function ReportView({
             <div className="relative rounded-[2rem] border border-ink/10 bg-paper p-5 shadow-card md:p-7">
               <div className="absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-gold/60 to-transparent" />
               <StarChart chartA={chartA} chartB={chartB} aspects={aspects} score={report.scores.overall} className="w-full" />
-              <div className="mt-2 flex items-center justify-center gap-6 text-[0.62rem] uppercase tracking-[0.16em] text-muted">
+              <div className="mt-2 flex items-center justify-center gap-6 text-micro uppercase tracking-[0.18em] text-muted">
                 <span className="flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-gold" />Support</span>
                 <span className="flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-wine" />Friction / intensity</span>
               </div>
@@ -133,7 +133,7 @@ export function ReportView({
             {report.dimensions.map((dimension) => (
               <article key={dimension.key} className="border-t border-ink/15 pt-5">
                 <div className="flex items-baseline justify-between">
-                  <h3 className="text-[0.68rem] uppercase tracking-[0.18em] text-wine">{dimension.label}</h3>
+                  <h3 className="text-micro uppercase tracking-[0.18em] text-wine">{dimension.label}</h3>
                   <span className="font-serif text-3xl">{dimension.score}</span>
                 </div>
                 <ScoreBar score={dimension.score} />
@@ -162,10 +162,10 @@ export function ReportView({
               <div>
                 <p className="font-serif text-4xl text-ink/20">0{index + 1}</p>
                 <h3 className="mt-2 font-serif text-3xl leading-none">{aspect.title}</h3>
-                <p className="mt-3 text-[0.65rem] uppercase tracking-[0.18em] text-muted">
+                <p className="mt-3 text-micro uppercase tracking-[0.18em] text-muted">
                   {aspect.orb} · {aspect.tone}
                   {aspect.uncertain ? (
-                    <span className="ml-2 border border-wine/30 px-2 py-0.5 text-[0.55rem] text-wine">
+                    <span className="ml-2 border border-wine/30 px-2 py-0.5 text-micro text-wine">
                       Approximate time
                     </span>
                   ) : null}
@@ -183,11 +183,11 @@ export function ReportView({
                 <p className="text-sm leading-7 text-ink/85">{aspect.pattern}</p>
                 <div className="mt-5 grid gap-5 sm:grid-cols-2">
                   <div>
-                    <p className="text-[0.62rem] uppercase tracking-[0.18em] text-wine">The gift</p>
+                    <p className="text-micro uppercase tracking-[0.18em] text-wine">The gift</p>
                     <p className="mt-2 text-sm leading-6 text-muted">{aspect.gift}</p>
                   </div>
                   <div>
-                    <p className="text-[0.62rem] uppercase tracking-[0.18em] text-wine">The friction</p>
+                    <p className="text-micro uppercase tracking-[0.18em] text-wine">The friction</p>
                     <p className="mt-2 text-sm leading-6 text-muted">{aspect.friction}</p>
                   </div>
                 </div>
@@ -233,7 +233,7 @@ export function ReportView({
                 <a
                   href={shareUrl}
                   download
-                  className="inline-flex rounded-full border border-ink/20 px-5 py-2.5 text-[0.68rem] uppercase tracking-[0.16em] transition-colors hover:border-wine hover:text-wine"
+                  className="inline-flex rounded-full border border-ink/20 px-5 py-2.5 text-micro uppercase tracking-[0.18em] transition-colors hover:border-wine hover:text-wine"
                 >
                   Download square card
                 </a>
@@ -241,7 +241,7 @@ export function ReportView({
                   <a
                     href={storyUrl}
                     download
-                    className="inline-flex rounded-full border border-ink/20 px-5 py-2.5 text-[0.68rem] uppercase tracking-[0.16em] transition-colors hover:border-wine hover:text-wine"
+                    className="inline-flex rounded-full border border-ink/20 px-5 py-2.5 text-micro uppercase tracking-[0.18em] transition-colors hover:border-wine hover:text-wine"
                   >
                     Download story card
                   </a>
@@ -251,7 +251,7 @@ export function ReportView({
             {sample ? (
               <Link
                 href="/create"
-                className="mt-7 inline-flex rounded-full bg-wine px-6 py-3 text-[0.68rem] uppercase tracking-[0.16em] text-cream transition-colors hover:bg-ink"
+                className="mt-7 inline-flex rounded-full bg-wine px-6 py-3 text-micro uppercase tracking-[0.18em] text-cream transition-colors hover:bg-ink"
               >
                 Create your own — launch price {PRODUCT.priceLabel}
               </Link>
@@ -259,13 +259,13 @@ export function ReportView({
           </div>
 
           <div className="relative overflow-hidden border border-ink/10 bg-paper px-6 py-8 text-ink shadow-soft md:px-8">
-            <p className="relative text-[0.65rem] uppercase tracking-[0.24em] text-wine">Between Stars</p>
+            <p className="relative text-micro uppercase tracking-[0.24em] text-wine">Between Stars</p>
             <div className="relative mt-5 border-y border-ink/10 py-3">
               <StarChart chartA={chartA} chartB={chartB} aspects={aspects} score={report.share.score} />
             </div>
             <p className="relative mt-6 font-serif text-4xl leading-none md:text-5xl">{report.share.headline}</p>
             <p className="relative mt-4 font-serif text-xl italic text-wine">{report.theme.title}</p>
-            <div className="relative mt-8 flex items-end justify-between gap-5 text-[0.6rem] uppercase leading-5 tracking-[0.16em] text-muted">
+            <div className="relative mt-8 flex items-end justify-between gap-5 text-micro uppercase leading-5 tracking-[0.18em] text-muted">
               <p>A private reading for two</p>
               <p className="text-right">betweenstars.studio</p>
             </div>

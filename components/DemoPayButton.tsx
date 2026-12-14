@@ -34,7 +34,7 @@ export function DemoPayButton({ orderId, token }: { orderId: string; token: stri
         type="button"
         onClick={pay}
         disabled={loading}
-        className="inline-flex w-full items-center justify-center rounded-full bg-ink px-7 py-4 text-[0.7rem] uppercase tracking-[0.18em] text-cream transition-colors hover:bg-wine disabled:cursor-not-allowed disabled:opacity-60"
+        className="inline-flex w-full items-center justify-center rounded-full bg-ink px-7 py-4 text-micro uppercase tracking-[0.18em] text-cream transition-colors hover:bg-wine disabled:cursor-not-allowed disabled:opacity-60"
       >
         {loading ? "Generating your report…" : "Complete demo payment — no charge"}
       </button>

@@ -33,7 +33,7 @@ export default async function AdminLoginPage({
         <div className="flex items-center gap-3">
           <BrandMark className="h-8 w-8" />
           <div>
-            <p className="text-[0.6rem] uppercase tracking-[0.24em] text-wine">Between Stars</p>
+            <p className="text-micro uppercase tracking-[0.24em] text-wine">Between Stars</p>
             <p className="font-serif text-xl leading-none">Operator</p>
           </div>
         </div>
@@ -47,7 +47,7 @@ export default async function AdminLoginPage({
           <form action={loginAction} className="mt-6">
             <label
               htmlFor="admin-password"
-              className="text-[0.6rem] uppercase tracking-[0.18em] text-muted"
+              className="text-micro uppercase tracking-[0.18em] text-muted"
             >
               Password
             </label>
@@ -61,7 +61,7 @@ export default async function AdminLoginPage({
             />
             <button
               type="submit"
-              className="mt-4 w-full rounded-full bg-ink px-6 py-3 text-[0.7rem] uppercase tracking-[0.18em] text-cream transition-colors hover:bg-wine"
+              className="mt-4 w-full rounded-full bg-ink px-6 py-3 text-micro uppercase tracking-[0.18em] text-cream transition-colors hover:bg-wine"
             >
               Sign in
             </button>
@@ -81,7 +81,7 @@ export default async function AdminLoginPage({
 
         <Link
           href="/"
-          className="mt-6 inline-block text-[0.65rem] uppercase tracking-[0.16em] text-muted underline decoration-ink/20 underline-offset-4 hover:text-wine"
+          className="mt-6 inline-block text-micro uppercase tracking-[0.18em] text-muted underline decoration-ink/20 underline-offset-4 hover:text-wine"
         >
           Back to the site
         </Link>

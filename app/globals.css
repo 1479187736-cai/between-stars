@@ -23,13 +23,12 @@ body {
   overflow-x: clip;
 }
 
-/* Serif headings default to 500 (Cormorant ships 400/500/600). 400 on the
-   warm cream background reads thin/washed-out at large sizes, so we lift the
-   base weight. Individual headlines can opt into 600 with font-semibold. */
+/* Serif headings default to 600 (Cormorant ships 400/500/600). 400/500 on the
+   warm cream background reads thin at large sizes, especially on Windows. */
 h1,
 h2,
 h3 {
-  font-weight: 500;
+  font-weight: 600;
 }
 
 ::selection {
@@ -73,10 +72,10 @@ summary {
 }
 
 .eyebrow {
-  font-size: 0.68rem;
-  letter-spacing: 0.22em;
+  font-size: 0.7rem;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .report-prose p {

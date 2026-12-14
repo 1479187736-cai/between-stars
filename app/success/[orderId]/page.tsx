@@ -59,7 +59,7 @@ export default async function SuccessPage({
             </p>
             <div className="mt-4 flex flex-wrap items-center gap-3">
               <CopyLinkButton url={successUrl} label="Copy private link" />
-              <span className="text-[0.68rem] leading-5 text-muted">
+              <span className="text-micro leading-5 text-muted">
                 Anyone with this link can open the report.
               </span>
             </div>

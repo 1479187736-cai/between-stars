@@ -16,7 +16,7 @@ export default async function AdminOrdersPage({
 
   return (
     <div>
-      <p className="text-[0.6rem] uppercase tracking-[0.24em] text-wine">Orders</p>
+      <p className="text-micro uppercase tracking-[0.24em] text-wine">Orders</p>
       <h1 className="mt-2 font-serif text-4xl leading-none md:text-5xl">Every order.</h1>
       <p className="mt-4 max-w-2xl text-sm leading-7 text-muted">
         Search by order ID, email, or name. Only the operator can see this list.
@@ -24,7 +24,7 @@ export default async function AdminOrdersPage({
 
       <form className="mt-6 flex flex-col gap-3 border border-ink/12 bg-paper p-4 sm:flex-row sm:items-end">
         <div className="flex-1">
-          <label htmlFor="order-search" className="text-[0.6rem] uppercase tracking-[0.16em] text-muted">
+          <label htmlFor="order-search" className="text-micro uppercase tracking-[0.18em] text-muted">
             Search
           </label>
           <input
@@ -36,7 +36,7 @@ export default async function AdminOrdersPage({
           />
         </div>
         <div className="sm:w-44">
-          <label htmlFor="order-status" className="text-[0.6rem] uppercase tracking-[0.16em] text-muted">
+          <label htmlFor="order-status" className="text-micro uppercase tracking-[0.18em] text-muted">
             Status
           </label>
           <select
@@ -54,7 +54,7 @@ export default async function AdminOrdersPage({
         </div>
         <button
           type="submit"
-          className="rounded-full bg-ink px-6 py-2.5 text-[0.65rem] uppercase tracking-[0.16em] text-cream hover:bg-wine"
+          className="rounded-full bg-ink px-6 py-2.5 text-micro uppercase tracking-[0.18em] text-cream hover:bg-wine"
         >
           Filter
         </button>
@@ -66,7 +66,7 @@ export default async function AdminOrdersPage({
 
       <div className="mt-3 overflow-x-auto border border-ink/12 bg-paper">
         <table className="w-full text-left text-sm">
-          <thead className="text-[0.55rem] uppercase tracking-[0.16em] text-muted">
+          <thead className="text-micro uppercase tracking-[0.18em] text-muted">
             <tr className="border-b border-ink/10">
               <th className="px-4 py-3 font-normal">Created</th>
               <th className="px-4 py-3 font-normal">People</th>
@@ -93,13 +93,13 @@ export default async function AdminOrdersPage({
                 <td className="max-w-[220px] truncate px-4 py-3 text-xs text-muted">
                   {order.email ?? "—"}
                 </td>
-                <td className="whitespace-nowrap px-4 py-3 font-mono text-[0.65rem] text-muted">
+                <td className="whitespace-nowrap px-4 py-3 font-mono text-micro text-muted">
                   {order.id.slice(0, 8)}
                 </td>
                 <td className="px-4 py-3 text-right">
                   <Link
                     href={`/admin/orders/${order.id}`}
-                    className="text-[0.6rem] uppercase tracking-[0.14em] text-wine"
+                    className="text-micro uppercase tracking-[0.18em] text-wine"
                   >
                     View
                   </Link>

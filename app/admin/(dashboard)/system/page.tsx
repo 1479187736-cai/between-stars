@@ -33,7 +33,7 @@ function Check({ ok, label }: { ok: boolean; label: string }) {
     <div className="flex items-center justify-between gap-4 border-b border-ink/10 py-3 last:border-0">
       <span className="text-sm text-muted">{label}</span>
       <span
-        className={`border px-2 py-0.5 text-[0.55rem] uppercase tracking-[0.12em] ${
+        className={`border px-2 py-0.5 text-micro uppercase tracking-[0.18em] ${
           ok ? "border-green-700/30 bg-green-700/10 text-green-800" : "border-wine/30 bg-wine/10 text-wine"
         }`}
       >
@@ -57,7 +57,7 @@ export default async function AdminSystemPage({
 
   return (
     <div>
-      <p className="text-[0.6rem] uppercase tracking-[0.24em] text-wine">System</p>
+      <p className="text-micro uppercase tracking-[0.24em] text-wine">System</p>
       <h1 className="mt-2 font-serif text-4xl leading-none md:text-5xl">Health, retention and alerts.</h1>
       <p className="mt-4 max-w-2xl text-sm leading-7 text-muted">
         This page shows what the app can see. Uptime alerting belongs outside the app, because this page

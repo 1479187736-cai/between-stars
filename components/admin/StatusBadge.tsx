@@ -6,7 +6,7 @@ export function StatusBadge({ status }: { status: string }) {
   else if (status === "paid" || status === "generating") className = "border-gold/50 bg-gold/10 text-ink";
 
   return (
-    <span className={`inline-block border px-2 py-0.5 text-[0.55rem] uppercase tracking-[0.12em] ${className}`}>
+    <span className={`inline-block border px-2 py-0.5 text-micro uppercase tracking-[0.18em] ${className}`}>
       {status}
     </span>
   );

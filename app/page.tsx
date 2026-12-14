@@ -83,7 +83,7 @@ export default function HomePage() {
               <p className="mt-6 max-w-lg text-[1.02rem] leading-8 text-muted animate-fadeUp [animation-delay:400ms]">
                 The real contacts between two charts: <span className="font-medium text-ink">where you support each other, where friction repeats, and what to try next.</span> A private reading for two, with a 4-page PDF to keep — specific, measured, never a verdict.
               </p>
-              <p className="mt-5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.68rem] uppercase tracking-[0.16em] text-muted animate-fadeUp [animation-delay:460ms]">
+              <p className="mt-5 flex flex-wrap items-center gap-x-2 gap-y-1 text-micro uppercase tracking-[0.18em] text-muted animate-fadeUp [animation-delay:460ms]">
                 <span className="whitespace-nowrap">Free first look</span>
                 <span aria-hidden="true" className="opacity-60">·</span>
                 <span className="whitespace-nowrap">{PRODUCT.priceLabel} once</span>
@@ -93,14 +93,14 @@ export default function HomePage() {
               <div className="mt-6 flex flex-col gap-3 sm:flex-row animate-fadeUp [animation-delay:520ms]">
                 <Link
                   href="/create"
-                  className="btn-shimmer group inline-flex items-center justify-center gap-2 rounded-full bg-ink px-7 py-3.5 text-[0.72rem] uppercase tracking-[0.18em] text-cream transition-transform duration-200 hover:scale-[1.03] hover:bg-wine active:scale-100"
+                  className="btn-shimmer group inline-flex items-center justify-center gap-2 rounded-full bg-ink px-7 py-3.5 text-micro uppercase tracking-[0.18em] text-cream transition-transform duration-200 hover:scale-[1.03] hover:bg-wine active:scale-100"
                 >
                   Get your free first look
                   <DoodleArrow className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </Link>
                 <Link
                   href="#sample-spotlight"
-                  className="inline-flex items-center justify-center rounded-full border border-ink/20 px-7 py-3.5 text-[0.72rem] uppercase tracking-[0.18em] text-ink transition-colors hover:border-wine hover:text-wine"
+                  className="inline-flex items-center justify-center rounded-full border border-ink/20 px-7 py-3.5 text-micro uppercase tracking-[0.18em] text-ink transition-colors hover:border-wine hover:text-wine"
                 >
                   See a real sample
                 </Link>
@@ -114,10 +114,10 @@ export default function HomePage() {
                 <div className="absolute -right-3 top-4 hidden h-[94%] w-[94%] rotate-[3deg] border border-ink/10 bg-paper/70 md:block" />
                 <div className="relative border border-ink/12 bg-paper p-6 shadow-lift animate-pulse-float md:p-8">
                   <div className="flex items-center justify-between border-b border-ink/10 pb-4">
-                    <span className="font-serif text-sm tracking-[0.16em]">BETWEEN STARS</span>
-                    <span className="rounded-full bg-ink px-2.5 py-1 text-[0.55rem] uppercase tracking-[0.16em] text-cream">Real sample</span>
+                    <span className="font-serif text-sm tracking-[0.18em]">BETWEEN STARS</span>
+                    <span className="rounded-full bg-ink px-2.5 py-1 text-micro uppercase tracking-[0.18em] text-cream">Real sample</span>
                   </div>
-                  <p className="mt-6 text-[0.58rem] uppercase tracking-[0.18em] text-wine">
+                  <p className="mt-6 text-micro uppercase tracking-[0.18em] text-wine">
                     {report.theme.title} · {report.scores.overall}/100
                   </p>
                   <p className="mt-3 font-serif text-[2.4rem] leading-none font-semibold">
@@ -131,7 +131,7 @@ export default function HomePage() {
                       aspects={sample.aspects}
                       score={report.scores.overall}
                     />
-                    <div className="flex flex-wrap justify-center gap-x-5 gap-y-2 text-[0.56rem] uppercase tracking-[0.14em] text-muted">
+                    <div className="flex flex-wrap justify-center gap-x-5 gap-y-2 text-micro uppercase tracking-[0.18em] text-muted">
                       <span className="flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-gold" />Gold · support</span>
                       <span className="flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-wine" />Wine · friction</span>
                     </div>
@@ -140,22 +140,22 @@ export default function HomePage() {
                   {/* real dimension excerpt */}
                   <div className="mt-5 border-t border-ink/10 pt-5">
                     <div className="flex items-baseline justify-between">
-                      <p className="text-[0.6rem] uppercase tracking-[0.18em] text-ink/70">{strengthDim.label}</p>
+                      <p className="text-micro uppercase tracking-[0.18em] text-ink/70">{strengthDim.label}</p>
                       <span className="font-serif text-2xl text-wine">{strengthDim.score}</span>
                     </div>
-                    <p className="mt-2 text-[0.92rem] leading-7 text-muted">
+                    <p className="mt-2 text-base leading-7 text-muted">
                       {strengthDim.explanation}
                     </p>
                   </div>
 
-                  <div className="mt-5 flex items-center justify-between border-t border-ink/10 pt-4 text-[0.56rem] uppercase tracking-[0.16em] text-muted">
+                  <div className="mt-5 flex items-center justify-between border-t border-ink/10 pt-4 text-micro uppercase tracking-[0.18em] text-muted">
                     <span>Real chart math · Moshier ephemeris</span>
                     <Link href="/sample" className="text-wine hover:underline">Open full →</Link>
                   </div>
                 </div>
               </TiltCard>
 
-              <div className="absolute -bottom-5 -right-2 rotate-[-6deg] border border-wine/25 bg-cream px-4 py-2 text-[0.58rem] uppercase tracking-[0.18em] text-wine shadow-sm animate-floaty [--r:-6deg] md:-right-7">
+              <div className="absolute -bottom-5 -right-2 rotate-[-6deg] border border-wine/25 bg-cream px-4 py-2 text-micro uppercase tracking-[0.18em] text-wine shadow-sm animate-floaty [--r:-6deg] md:-right-7">
                 No signup · no blur
               </div>
               <DoodleStar className="absolute -left-2 top-6 hidden h-6 w-6 text-gold animate-floaty [--r:12deg] md:block" />
@@ -167,26 +167,26 @@ export default function HomePage() {
         <section className="border-b border-ink/10 bg-paper" aria-label="What the report includes">
           <div className="mx-auto grid max-w-6xl gap-7 px-5 py-8 md:grid-cols-[1fr_1fr_1fr_auto] md:items-center md:gap-10 md:px-8 md:py-10">
             <div>
-              <p className="text-[0.62rem] uppercase tracking-[0.18em] text-wine">What you bring</p>
+              <p className="text-micro uppercase tracking-[0.18em] text-wine">What you bring</p>
               <p className="mt-2 text-sm leading-6 text-ink">
                 Two names, birth dates, times and cities. No account, no card to see the preview.
               </p>
             </div>
             <div>
-              <p className="text-[0.62rem] uppercase tracking-[0.18em] text-wine">What you get</p>
+              <p className="text-micro uppercase tracking-[0.18em] text-wine">What you get</p>
               <p className="mt-2 text-sm leading-6 text-ink">
                 A private online reading, a designed 4-page PDF and a share card.
               </p>
             </div>
             <div>
-              <p className="text-[0.62rem] uppercase tracking-[0.18em] text-wine">How it works</p>
+              <p className="text-micro uppercase tracking-[0.18em] text-wine">How it works</p>
               <p className="mt-2 text-sm leading-6 text-ink">
                 Charts calculated from real ephemeris data, written up in about a minute. {PRODUCT.priceLabel} once.
               </p>
             </div>
             <Link
               href="/create"
-              className="inline-flex items-center justify-center rounded-full border border-ink/25 px-6 py-3 text-[0.68rem] uppercase tracking-[0.18em] text-ink transition-colors hover:border-wine hover:text-wine"
+              className="inline-flex items-center justify-center rounded-full border border-ink/25 px-6 py-3 text-micro uppercase tracking-[0.18em] text-ink transition-colors hover:border-wine hover:text-wine"
             >
               Start the free preview
             </Link>
@@ -218,13 +218,13 @@ export default function HomePage() {
                 <div className="mt-7 flex flex-col gap-3 sm:flex-row">
                   <Link
                     href="/create"
-                    className="inline-flex items-center justify-center rounded-full bg-cream px-6 py-3 text-[0.68rem] uppercase tracking-[0.18em] text-ink transition-colors hover:bg-gold"
+                    className="inline-flex items-center justify-center rounded-full bg-cream px-6 py-3 text-micro uppercase tracking-[0.18em] text-ink transition-colors hover:bg-gold"
                   >
                     Get the free preview
                   </Link>
                   <Link
                     href="/sample"
-                    className="inline-flex items-center justify-center rounded-full border border-cream/30 px-6 py-3 text-[0.68rem] uppercase tracking-[0.18em] text-cream transition-colors hover:border-gold hover:text-gold"
+                    className="inline-flex items-center justify-center rounded-full border border-cream/30 px-6 py-3 text-micro uppercase tracking-[0.18em] text-cream transition-colors hover:border-gold hover:text-gold"
                   >
                     Read the full sample
                   </Link>
@@ -237,7 +237,7 @@ export default function HomePage() {
                 <Reveal key={a.title} delay={i * 110}>
                   <div className={`relative h-full border border-cream/15 bg-cream/[0.03] p-6 transition-colors hover:border-gold/40 animate-pulse-float [animation-delay:${-i * 2.4}s]`}>
                     <div className="flex items-start justify-between gap-3">
-                      <p className="pt-2 text-[0.6rem] uppercase tracking-[0.16em] text-gold/80">
+                      <p className="pt-2 text-micro uppercase tracking-[0.18em] text-gold/80">
                         {a.orb} · {a.tone === "harmony" ? "support" : a.tone === "tension" ? "friction" : "intensity"}
                       </p>
                       <AspectContact
@@ -249,12 +249,12 @@ export default function HomePage() {
                     </div>
                     <p className="mt-2 font-serif text-xl text-cream">{a.title}</p>
                     <p className="mt-3 text-sm leading-6 text-cream/70">{a.pattern}</p>
-                    <div className="mt-4 space-y-2 border-t border-cream/10 pt-3 text-[0.78rem] leading-6 text-cream/55">
+                    <div className="mt-4 space-y-2 border-t border-cream/10 pt-3 text-sm leading-6 text-cream/55">
                       <p>
-                        <span className="uppercase tracking-[0.14em] text-gold/80">Gift →</span> {a.gift}
+                        <span className="uppercase tracking-[0.18em] text-gold/80">Gift →</span> {a.gift}
                       </p>
                       <p>
-                        <span className="uppercase tracking-[0.14em] text-wine">Friction →</span> {a.friction}
+                        <span className="uppercase tracking-[0.18em] text-wine">Friction →</span> {a.friction}
                       </p>
                     </div>
                   </div>
@@ -269,7 +269,7 @@ export default function HomePage() {
                 </p>
                 <Link
                   href="/sample"
-                  className="inline-flex shrink-0 items-center gap-2 rounded-full border border-cream/30 px-6 py-3 text-[0.68rem] uppercase tracking-[0.16em] text-cream transition-colors hover:border-gold hover:text-gold"
+                  className="inline-flex shrink-0 items-center gap-2 rounded-full border border-cream/30 px-6 py-3 text-micro uppercase tracking-[0.18em] text-cream transition-colors hover:border-gold hover:text-gold"
                 >
                   Open the full sample
                   <DoodleArrow className="h-3.5 w-3.5" />
@@ -295,7 +295,7 @@ export default function HomePage() {
                 </p>
                 <Link
                   href="/create"
-                  className="btn-shimmer mt-8 inline-flex items-center gap-2 rounded-full bg-ink px-7 py-3.5 text-[0.72rem] uppercase tracking-[0.18em] text-cream transition-transform duration-200 hover:scale-[1.03] hover:bg-wine active:scale-100"
+                  className="btn-shimmer mt-8 inline-flex items-center gap-2 rounded-full bg-ink px-7 py-3.5 text-micro uppercase tracking-[0.18em] text-cream transition-transform duration-200 hover:scale-[1.03] hover:bg-wine active:scale-100"
                 >
                   Get your free first look
                   <DoodleArrow className="h-3.5 w-3.5" />
@@ -308,7 +308,7 @@ export default function HomePage() {
                 <div className="flex gap-4 border border-ink/10 bg-paper p-5 shadow-card animate-pulse-float [animation-delay:-1.3s]">
                   <DoodleStar className="mt-0.5 h-5 w-5 shrink-0 text-gold" />
                   <div>
-                    <p className="text-[0.6rem] uppercase tracking-[0.18em] text-wine">The theme</p>
+                    <p className="text-micro uppercase tracking-[0.18em] text-wine">The theme</p>
                     <p className="mt-1 font-serif text-xl">{report.theme.title}</p>
                     <p className="mt-1 text-sm leading-6 text-muted">{report.theme.summary}</p>
                   </div>
@@ -318,7 +318,7 @@ export default function HomePage() {
                 <div className="flex gap-4 border border-ink/10 bg-paper p-5 shadow-card animate-pulse-float [animation-delay:-3.1s]">
                   <DoodleHeart className="mt-0.5 h-5 w-5 shrink-0 text-wine/70" />
                   <div>
-                    <p className="text-[0.6rem] uppercase tracking-[0.18em] text-wine">A real strength</p>
+                    <p className="text-micro uppercase tracking-[0.18em] text-wine">A real strength</p>
                     <p className="mt-1 text-sm leading-6 text-ink">{topAspect.gift}</p>
                   </div>
                 </div>
@@ -327,7 +327,7 @@ export default function HomePage() {
                 <div className="flex gap-4 border border-ink/10 bg-paper p-5 shadow-card animate-pulse-float [animation-delay:-4.7s]">
                   <DoodleAsterisk className="mt-0.5 h-5 w-5 shrink-0 text-gold" />
                   <div>
-                    <p className="text-[0.6rem] uppercase tracking-[0.18em] text-wine">Worth noticing</p>
+                    <p className="text-micro uppercase tracking-[0.18em] text-wine">Worth noticing</p>
                     <p className="mt-1 text-sm leading-6 text-ink">{watchAspect.friction}</p>
                   </div>
                 </div>
@@ -375,7 +375,7 @@ export default function HomePage() {
               <div className="mt-14 flex flex-col gap-4 border border-ink/12 bg-cream p-7 md:flex-row md:items-start md:gap-8">
                 <DoodleFlourish className="h-6 w-20 shrink-0 text-wine/40" />
                 <div>
-                  <p className="text-[0.62rem] uppercase tracking-[0.18em] text-wine">Don&apos;t know the birth time?</p>
+                  <p className="text-micro uppercase tracking-[0.18em] text-wine">Don&apos;t know the birth time?</p>
                   <p className="mt-2 text-sm leading-7 text-ink">
                     You can still continue. We use noon as a neutral placeholder and <span className="mark-wine px-0.5">clearly limit anything that depends on an exact minute</span> — rising signs and time-sensitive contacts are never presented as fact. The core reading stays weighted toward what holds across the day.
                   </p>
@@ -403,27 +403,27 @@ export default function HomePage() {
               <div>
                 <div className="space-y-4">
                   <div>
-                    <p className="text-[0.62rem] uppercase tracking-[0.18em] text-wine">Free first look</p>
+                    <p className="text-micro uppercase tracking-[0.18em] text-wine">Free first look</p>
                     <p className="mt-1 text-sm leading-6 text-muted">The relationship theme, one real strength and one pattern worth noticing. No account or payment.</p>
                   </div>
                   <div>
-                    <p className="text-[0.62rem] uppercase tracking-[0.18em] text-wine">Full report</p>
+                    <p className="text-micro uppercase tracking-[0.18em] text-wine">Full report</p>
                     <p className="mt-1 text-sm leading-6 text-muted">Six dimensions, three defining aspects, three concrete actions, a private online report, a 4-page PDF and a share card.</p>
                   </div>
                 </div>
                 <div className="mt-8 flex items-baseline gap-3">
                   <span className="font-serif font-semibold text-fluid-display text-wine">{PRODUCT.priceLabel}</span>
-                  <span className="text-[0.68rem] uppercase tracking-[0.16em] text-muted">once · no subscription</span>
+                  <span className="text-micro uppercase tracking-[0.18em] text-muted">once · no subscription</span>
                 </div>
                 <Link
                   href="/create"
-                  className="btn-shimmer mt-6 inline-flex items-center gap-2 rounded-full bg-ink px-7 py-3.5 text-[0.72rem] uppercase tracking-[0.18em] text-cream transition-transform duration-200 hover:scale-[1.03] hover:bg-wine active:scale-100"
+                  className="btn-shimmer mt-6 inline-flex items-center gap-2 rounded-full bg-ink px-7 py-3.5 text-micro uppercase tracking-[0.18em] text-cream transition-transform duration-200 hover:scale-[1.03] hover:bg-wine active:scale-100"
                 >
                   Start your report
                   <DoodleArrow className="h-3.5 w-3.5" />
                 </Link>
                 <div>
-                  <Link href="/sample" className="mt-4 inline-flex text-[0.68rem] uppercase tracking-[0.16em] text-wine underline decoration-wine/30 underline-offset-4 hover:decoration-wine">
+                  <Link href="/sample" className="mt-4 inline-flex text-micro uppercase tracking-[0.18em] text-wine underline decoration-wine/30 underline-offset-4 hover:decoration-wine">
                     Open the complete sample →
                   </Link>
                 </div>
@@ -450,7 +450,7 @@ export default function HomePage() {
             ].map(([title, body], i) => (
               <Reveal key={title} delay={i * 100}>
                 <div>
-                  <p className="text-[0.62rem] uppercase tracking-[0.18em] text-wine">{title}</p>
+                  <p className="text-micro uppercase tracking-[0.18em] text-wine">{title}</p>
                   <p className="mt-2 text-sm leading-6 text-muted">{body}</p>
                 </div>
               </Reveal>

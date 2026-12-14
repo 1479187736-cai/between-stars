@@ -27,12 +27,12 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           <Link href="/admin" className="flex items-center gap-3">
             <BrandMark className="h-7 w-7" />
             <div>
-              <p className="text-[0.55rem] uppercase tracking-[0.24em] text-wine">Between Stars</p>
+              <p className="text-micro uppercase tracking-[0.24em] text-wine">Between Stars</p>
               <p className="font-serif text-lg leading-none">Operator</p>
             </div>
           </Link>
 
-          <nav className="flex flex-wrap items-center gap-5 text-[0.65rem] uppercase tracking-[0.16em] text-muted">
+          <nav className="flex flex-wrap items-center gap-5 text-micro uppercase tracking-[0.18em] text-muted">
             {NAV.map((item) => (
               <Link key={item.href} href={item.href} className="hover:text-wine">
                 {item.label}
@@ -42,7 +42,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
               View site
             </Link>
             <form action={logoutAction}>
-              <button type="submit" className="uppercase tracking-[0.16em] hover:text-wine">
+              <button type="submit" className="uppercase tracking-[0.18em] hover:text-wine">
                 Log out
               </button>
             </form>

@@ -13,7 +13,7 @@ export default function ErrorPage({ reset }: { error: Error & { digest?: string 
         <button
           type="button"
           onClick={reset}
-          className="mt-7 rounded-full bg-ink px-7 py-3.5 text-[0.68rem] uppercase tracking-[0.18em] text-cream hover:bg-wine"
+          className="mt-7 rounded-full bg-ink px-7 py-3.5 text-micro uppercase tracking-[0.18em] text-cream hover:bg-wine"
         >
           Try again
         </button>

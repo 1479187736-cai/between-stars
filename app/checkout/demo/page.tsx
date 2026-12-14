@@ -58,7 +58,7 @@ export default async function DemoCheckoutPage({
               <DemoPayButton orderId={order.id} token={order.accessToken} />
             </div>
 
-            <p className="mt-4 text-center text-[0.6rem] uppercase tracking-[0.16em] text-muted">
+            <p className="mt-4 text-center text-micro uppercase tracking-[0.18em] text-muted">
               Simulated payment · No subscription
             </p>
           </div>
