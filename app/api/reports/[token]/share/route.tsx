@@ -1,8 +1,16 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { ImageStarChart } from "@/components/StarChart";
 import { getOrderByToken, recordEvent } from "@/lib/store";
 
 export const runtime = "nodejs";
+
+// satori cannot nest <svg>, so the header mark is shipped as a small PNG and
+// inlined as a data URI. public/brand-mark.png is generated from BrandMark.tsx.
+const MARK_SRC = `data:image/png;base64,${readFileSync(
+  join(process.cwd(), "public", "brand-mark.png"),
+).toString("base64")}`;
 
 function clamp(text: string, limit: number) {
   return text.length > limit ? `${text.slice(0, limit).replace(/\s+\S*$/, "")}...` : text;
@@ -58,7 +66,10 @@ export async function GET(request: Request, context: { params: Promise<{ token: 
       }}
     >
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <div style={{ display: "flex", fontSize: 22, letterSpacing: 8, color: "#6C2B35" }}>BETWEEN STARS</div>
+        <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+          <img src={MARK_SRC} width={40} height={40} alt="" />
+          <div style={{ display: "flex", fontSize: 22, letterSpacing: 8, color: "#6C2B35" }}>BETWEEN STARS</div>
+        </div>
         <div style={{ display: "flex", fontSize: 14, letterSpacing: 4, color: "#6F675D" }}>SYNASTRY</div>
       </div>
 
@@ -113,7 +124,10 @@ export async function GET(request: Request, context: { params: Promise<{ token: 
       }}
     >
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <div style={{ display: "flex", fontSize: 20, letterSpacing: 8, color: "#6C2B35" }}>BETWEEN STARS</div>
+        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+          <img src={MARK_SRC} width={34} height={34} alt="" />
+          <div style={{ display: "flex", fontSize: 20, letterSpacing: 8, color: "#6C2B35" }}>BETWEEN STARS</div>
+        </div>
         <div style={{ display: "flex", fontSize: 14, letterSpacing: 4, color: "#6F675D" }}>THE SPACE BETWEEN, MADE READABLE</div>
       </div>
 
