@@ -398,9 +398,9 @@ export default function HomePage() {
             </div>
           </Reveal>
 
-          <div className="mt-12 grid gap-12 border-t border-ink/15 pt-10 md:grid-cols-[0.9fr_1.1fr] md:items-start md:gap-16">
-            <Reveal>
-              <div>
+          <div className="mt-12 border-t border-ink/15 pt-10">
+            <div className="grid gap-10 md:grid-cols-2 md:gap-16">
+              <Reveal>
                 <div className="space-y-4">
                   <div>
                     <p className="text-micro uppercase tracking-[0.18em] text-wine">Free first look</p>
@@ -411,34 +411,37 @@ export default function HomePage() {
                     <p className="mt-1 text-sm leading-6 text-muted">Six dimensions, three defining aspects, three concrete actions, a private online report, a 4-page PDF and a share card.</p>
                   </div>
                 </div>
-                <div className="mt-8 flex items-baseline gap-3">
-                  <span className="font-serif font-semibold text-fluid-display text-wine">{PRODUCT.priceLabel}</span>
-                  <span className="text-micro uppercase tracking-[0.18em] text-muted">once · no subscription</span>
-                </div>
+              </Reveal>
+
+              <div className="grid content-start gap-x-10 gap-y-4 sm:grid-cols-2">
+                {dims.map((d, i) => (
+                  <Reveal key={d.key} delay={(i % 2) * 70}>
+                    <div className="flex items-baseline justify-between gap-4 border-t border-ink/15 pt-3">
+                      <h3 className="font-serif text-lg text-ink">{d.label}</h3>
+                      <span className="font-serif text-2xl text-wine">{d.score}</span>
+                    </div>
+                  </Reveal>
+                ))}
+              </div>
+            </div>
+
+            <div className="mt-10 flex flex-col gap-6 border-t border-ink/15 pt-8 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-baseline gap-3">
+                <span className="font-serif font-semibold text-fluid-display text-wine">{PRODUCT.priceLabel}</span>
+                <span className="text-micro uppercase tracking-[0.18em] text-muted">once · no subscription</span>
+              </div>
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
                 <Link
                   href="/create"
-                  className="btn-shimmer mt-6 inline-flex items-center gap-2 rounded-full bg-ink px-7 py-3.5 text-micro uppercase tracking-[0.18em] text-cream transition-transform duration-200 hover:scale-[1.03] hover:bg-wine active:scale-100"
+                  className="btn-shimmer inline-flex items-center gap-2 rounded-full bg-ink px-7 py-3.5 text-micro uppercase tracking-[0.18em] text-cream transition-transform duration-200 hover:scale-[1.03] hover:bg-wine active:scale-100"
                 >
                   Start your report
                   <DoodleArrow className="h-3.5 w-3.5" />
                 </Link>
-                <div>
-                  <Link href="/sample" className="mt-4 inline-flex text-micro uppercase tracking-[0.18em] text-wine underline decoration-wine/30 underline-offset-4 hover:decoration-wine">
-                    Open the complete sample →
-                  </Link>
-                </div>
+                <Link href="/sample" className="text-micro uppercase tracking-[0.18em] text-wine underline decoration-wine/30 underline-offset-4 hover:decoration-wine">
+                  Open the complete sample →
+                </Link>
               </div>
-            </Reveal>
-
-            <div className="grid content-start gap-x-10 gap-y-4 sm:grid-cols-2">
-              {dims.map((d, i) => (
-                <Reveal key={d.key} delay={(i % 2) * 70}>
-                  <div className="flex items-baseline justify-between gap-4 border-t border-ink/15 pt-3">
-                    <h3 className="font-serif text-lg text-ink">{d.label}</h3>
-                    <span className="font-serif text-2xl text-wine">{d.score}</span>
-                  </div>
-                </Reveal>
-              ))}
             </div>
           </div>
 
