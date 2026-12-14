@@ -6,11 +6,17 @@ const BirthSchema = z.object({
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/, "Use a YYYY-MM-DD date")
     .refine((value) => {
-      const year = Number(value.slice(0, 4));
-      const time = new Date(`${value}T12:00:00Z`).getTime();
-      return year >= 1900 && time <= Date.now();
-    }, "Choose a birth date between 1900 and today"),
-  time: z.string().regex(/^\d{2}:\d{2}$/, "Use a HH:MM time"),
+      // `new Date("2024-02-30")` silently rolls over to 1 March, so compare the
+      // parsed parts back to the input to reject impossible calendar dates.
+      const [year, month, day] = value.split("-").map(Number);
+      const parsed = new Date(Date.UTC(year, month - 1, day));
+      const realDate =
+        parsed.getUTCFullYear() === year &&
+        parsed.getUTCMonth() === month - 1 &&
+        parsed.getUTCDate() === day;
+      return realDate && year >= 1900 && parsed.getTime() <= Date.now();
+    }, "Choose a real birth date between 1900 and today"),
+  time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Use a HH:MM time"),
   timeKnown: z.boolean(),
   city: z.string().trim().min(1).max(120),
   country: z.string().trim().min(1).max(120),

@@ -212,8 +212,12 @@ export function failedOrdersSince(days = 7) {
 
 export function stuckPaidCount(minutes = 5) {
   const cutoff = new Date(Date.now() - minutes * 60_000).toISOString();
+  // `generating` counts too: a process that dies mid-report would otherwise
+  // leave an order that never appears in this list.
   const row = db()
-    .prepare("SELECT COUNT(*) AS count FROM orders WHERE status = 'paid' AND updated_at < ?")
+    .prepare(
+      "SELECT COUNT(*) AS count FROM orders WHERE status IN ('paid', 'generating') AND updated_at < ?",
+    )
     .get(cutoff) as { count: number };
   return row.count;
 }

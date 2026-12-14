@@ -10,7 +10,10 @@ const DimensionText = z.object({
 });
 
 const AspectText = z.object({
-  title: z.string().min(3).max(120),
+  // The model may echo the aspect title back, but it is never used: the title
+  // is derived from the calculated chart so a renamed aspect cannot contradict
+  // the angle and strength shown next to it.
+  title: z.string().max(120).optional(),
   pattern: z.string().min(30).max(600),
   gift: z.string().min(20).max(500),
   friction: z.string().min(20).max(500),
@@ -81,7 +84,8 @@ export async function writeInterpretation(
     requirements: {
       theme: "Return a 2-6 word title and a 2-3 sentence summary. The summary must mention the strongest dimension and the growing edge.",
       dimensions: `Return exactly 6 items in this key order: ${DIMENSION_ORDER.join(", ")}. Each explanation 2-3 sentences. Each advice 1-2 sentences. Use the baseline as raw material but rewrite it so it feels specific to these two people and these aspects.`,
-      aspects: "Return exactly 3 items in the same order as the provided aspects. Each has title, pattern, gift, friction. Title should look like 'Moon Trine Sun'. Pattern 2-3 sentences. Gift and friction 1-2 sentences each.",
+      aspects:
+        "Return exactly 3 items in the same order as the provided aspects. Each has pattern, gift, friction. Never rename an aspect: the title is calculated and must stay exactly as given. Pattern 2-3 sentences. Gift and friction 1-2 sentences each.",
       actions: "Return exactly 3 concrete actions. Each 1-2 sentences. No vague advice like 'communicate better'.",
       share: "One 1-2 sentence shareable summary. No birth data.",
     },
@@ -140,10 +144,17 @@ export async function writeInterpretation(
       ...base,
       theme: parsed.data.theme,
       dimensions: mergedDimensions,
-      aspects: base.aspects.map((aspect, index) => ({
-        ...aspect,
-        ...(parsed.data.aspects[index] ?? {}),
-      })),
+      aspects: base.aspects.map((aspect, index) => {
+        const generated = parsed.data.aspects[index];
+        if (!generated) return aspect;
+        // Keep the calculated title, angle and strength; the model only writes prose.
+        return {
+          ...aspect,
+          pattern: generated.pattern,
+          gift: generated.gift,
+          friction: generated.friction,
+        };
+      }),
       actions: parsed.data.actions,
       share: { ...base.share, summary: parsed.data.share.summary },
       interpretationMode: "llm",

@@ -61,14 +61,17 @@ export const SIGN_META: Record<ZodiacKey, { element: "fire" | "earth" | "air" | 
   pisces: { element: "water", modality: "mutable", symbol: "♓" },
 };
 
-function birthMomentUtc(input: BirthInput, time: string) {
+// The chart library takes the local wall-clock time and converts it to UTC
+// itself, using the time zone derived from the birth coordinates. Converting
+// to UTC first would apply the offset twice and move the Moon and Ascendant.
+function birthMomentLocal(input: BirthInput, time: string) {
   const local = DateTime.fromISO(`${input.date}T${time}`, {
     zone: input.timezone,
   });
   if (!local.isValid) {
     throw new Error(`Could not resolve that birth time in ${input.timezone || "UTC"}.`);
   }
-  return local.toUTC();
+  return local;
 }
 
 function toPlacement(item: any, key: Placement["key"]): Placement {
@@ -86,14 +89,14 @@ function toPlacement(item: any, key: Placement["key"]): Placement {
 }
 
 function computeNatalChartAt(input: BirthInput, time: string): NatalChart {
-  const utc = birthMomentUtc(input, time);
+  const local = birthMomentLocal(input, time);
 
   const origin = new Origin({
-    year: utc.year,
-    month: utc.month - 1,
-    date: utc.day,
-    hour: utc.hour,
-    minute: utc.minute,
+    year: local.year,
+    month: local.month - 1,
+    date: local.day,
+    hour: local.hour,
+    minute: local.minute,
     latitude: input.latitude,
     longitude: input.longitude,
   });

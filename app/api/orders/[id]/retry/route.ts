@@ -27,7 +27,15 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     });
   }
 
-  if (!["failed", "paid"].includes(order.status)) {
+  // A report that has been `generating` for a few minutes means the process died
+  // mid-write. Treat it as retryable instead of blocking the buyer forever.
+  const stale = Date.now() - Date.parse(order.updatedAt) > 5 * 60_000;
+
+  if (order.status === "generating" && !stale) {
+    return NextResponse.json({ error: "This order is already being processed." }, { status: 409 });
+  }
+
+  if (!["failed", "paid", "generating"].includes(order.status)) {
     return NextResponse.json({ error: "This order is already being processed." }, { status: 409 });
   }
 

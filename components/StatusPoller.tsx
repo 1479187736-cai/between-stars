@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 
 type StatusResponse = {
   status: string;
+  stalled?: boolean;
   reportUrl: string | null;
   pdfUrl: string | null;
   shareUrl: string | null;
@@ -135,6 +136,23 @@ export function StatusPoller({
       {failed ? (
         <div className="mt-5 border border-wine/30 bg-blush/30 p-4 text-sm leading-6 text-wine">
           <p>{data.error || "We could not finish the report. Please contact us and we will make it right."}</p>
+          <button
+            type="button"
+            onClick={retry}
+            disabled={retrying}
+            className="mt-3 rounded-full border border-wine/40 px-5 py-2 text-[0.62rem] uppercase tracking-[0.16em] text-wine transition-colors hover:bg-wine hover:text-cream disabled:opacity-60"
+          >
+            {retrying ? "Trying again…" : "Try generation again"}
+          </button>
+        </div>
+      ) : null}
+
+      {!ready && !paused && data.stalled ? (
+        <div className="mt-5 border border-wine/30 bg-blush/30 p-4 text-sm leading-6 text-wine">
+          <p>
+            Generation stopped before it finished. You can restart it below. If it stalls again, reply to
+            your receipt with the order reference and we will finish it manually.
+          </p>
           <button
             type="button"
             onClick={retry}

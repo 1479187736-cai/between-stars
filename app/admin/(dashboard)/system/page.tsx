@@ -106,7 +106,7 @@ export default async function AdminSystemPage({
               <dd>{formatUptime(process.uptime())}</dd>
             </div>
             <div className="flex justify-between gap-4">
-              <dt className="text-muted">Stuck paid orders</dt>
+              <dt className="text-muted">Stuck orders (paid or generating)</dt>
               <dd>{stuckPaidCount()}</dd>
             </div>
             <div className="flex justify-between gap-4">

@@ -48,7 +48,7 @@ export default function AdminOverviewPage() {
   }
   if (stuck > 0) {
     attention.push({
-      label: `${stuck} paid order${stuck === 1 ? "" : "s"} stuck before generation`,
+      label: `${stuck} order${stuck === 1 ? "" : "s"} stuck before delivery`,
       detail: "Open the order and regenerate it, or check the webhook logs.",
       href: "/admin/orders?status=paid",
     });
