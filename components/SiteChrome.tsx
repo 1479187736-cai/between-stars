@@ -63,12 +63,12 @@ export function SiteFooter() {
               <BrandMark className="h-7 w-7 shrink-0" />
               BETWEEN STARS
             </p>
-            <p className="mt-4 text-sm leading-6 text-muted">
+            <p className="mt-4 font-sans text-sm leading-6 text-muted">
               A private reading for two. Real chart calculations, written in plain English, delivered as a
               beautiful PDF. One-time {PRODUCT.priceLabel}, no subscription.
             </p>
           </div>
-          <div className="grid grid-cols-2 gap-10 text-sm sm:grid-cols-3">
+          <div className="grid grid-cols-2 gap-10 font-sans text-sm sm:grid-cols-3">
             <div>
               <p className="mb-4 text-micro uppercase tracking-[0.18em] text-muted">Product</p>
               <ul className="space-y-2.5">

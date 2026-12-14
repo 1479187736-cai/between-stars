@@ -58,7 +58,7 @@ export function CheckoutButton({
   }
 
   return (
-    <div className="w-full sm:w-80">
+    <div className="w-full">
       <label
         htmlFor={`checkout-email-${orderId}`}
         className="text-micro uppercase tracking-[0.18em] text-muted"
@@ -82,7 +82,7 @@ export function CheckoutButton({
         Only used if you need help recovering your link. You can leave it blank; we do not email the
         report automatically.
       </p>
-      <div className="mt-4 space-y-3 text-micro leading-5 text-ink/75">
+      <div className="mt-4 space-y-3 text-xs leading-6 text-ink/75">
         <label className="flex cursor-pointer items-start gap-2.5">
           <input
             type="checkbox"

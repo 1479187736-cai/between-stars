@@ -52,7 +52,7 @@ export default async function PreviewPage({
             </Link>
           </div>
 
-          <div className="mt-12 grid gap-10 md:grid-cols-[1fr_0.85fr] md:gap-16">
+          <div className="mt-12 grid gap-10 md:grid-cols-[1fr_0.85fr] md:gap-16 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-14">
             <div>
               <div className="border-t border-ink/15 pt-6">
                 <p className="text-micro uppercase tracking-[0.18em] text-muted">The relationship theme</p>
@@ -87,13 +87,11 @@ export default async function PreviewPage({
               </div>
 
               <div className="mt-9 border border-ink/15 bg-paper p-6 md:p-7">
-                <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
-                  <div>
-                    <p className="font-serif text-2xl">One report. {PRODUCT.priceLabel}, once.</p>
-                    <p className="mt-1 text-xs leading-5 text-muted">
-                      No subscription. No account. Instant download after generation.
-                    </p>
-                  </div>
+                <p className="font-serif text-2xl leading-tight">One report. {PRODUCT.priceLabel}, once.</p>
+                <p className="mt-2 text-xs leading-5 text-muted">
+                  No subscription. No account. Instant download after generation.
+                </p>
+                <div className="mt-6 border-t border-ink/10 pt-5">
                   <CheckoutButton orderId={order.id} token={order.accessToken} priceLabel={PRODUCT.priceLabel} />
                 </div>
                 <p className="mt-5 border-t border-ink/10 pt-4 text-micro leading-5 text-muted">
@@ -113,7 +111,7 @@ export default async function PreviewPage({
               </p>
             </div>
 
-            <div className="md:pt-4">
+            <div className="md:pt-4 lg:sticky lg:top-24 lg:self-start lg:pt-2">
               <div className="border border-ink/10 bg-paper p-5 shadow-card md:p-7">
                 <div className="flex items-center justify-between border-b border-ink/10 pb-4 text-micro uppercase tracking-[0.18em] text-muted">
                   <span>Preview chart</span>
@@ -126,7 +124,7 @@ export default async function PreviewPage({
                   score={order.scores.overall}
                   className="mx-auto mt-3 w-full max-w-[330px]"
                 />
-                <div className="mt-2 flex items-center justify-center gap-6 text-micro uppercase tracking-[0.18em] text-muted">
+                <div className="mt-3 flex flex-col items-center gap-1.5 text-micro uppercase tracking-[0.18em] text-muted sm:flex-row sm:justify-center sm:gap-6">
                   <span>Two separate charts</span>
                   <span>Contacts in the full report</span>
                 </div>

@@ -72,6 +72,7 @@ summary {
 }
 
 .eyebrow {
+  font-family: var(--font-sans), system-ui, sans-serif;
   font-size: 0.7rem;
   letter-spacing: 0.18em;
   text-transform: uppercase;
