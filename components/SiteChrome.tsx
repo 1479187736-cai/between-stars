@@ -5,10 +5,10 @@ import { PRODUCT } from "@/lib/config";
 export function SiteHeader() {
   return (
     <header className="sticky top-0 z-50 border-b border-ink/10 bg-cream/85 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 md:h-[72px] md:px-8">
-        <Link href="/" className="group flex items-center gap-2.5 text-ink">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-5 md:h-[72px] md:px-8">
+        <Link href="/" aria-label="Between Stars home" className="group flex items-center gap-2.5 text-ink">
           <BrandMark className="h-8 w-8 shrink-0 transition-transform duration-300 group-hover:rotate-6 md:h-9 md:w-9" />
-          <span className="whitespace-nowrap font-serif text-[0.98rem] tracking-[0.18em] sm:text-[1.15rem] md:text-xl">
+          <span className="whitespace-nowrap font-serif text-[0.85rem] tracking-[0.1em] sm:text-[1.15rem] sm:tracking-[0.18em] md:text-xl max-[359px]:hidden">
             BETWEEN STARS
           </span>
         </Link>
@@ -24,7 +24,7 @@ export function SiteHeader() {
           </a>
         </nav>
         <div className="flex items-center gap-2 sm:gap-3">
-          <details className="group relative md:hidden">
+          <details className="group relative md:hidden max-[359px]:hidden">
             <summary className="flex cursor-pointer list-none items-center gap-1.5 rounded-full border border-ink/15 px-3 py-2 text-micro uppercase tracking-[0.18em] text-muted [&::-webkit-details-marker]:hidden">
               Menu
             </summary>

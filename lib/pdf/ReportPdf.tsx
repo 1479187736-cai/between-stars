@@ -438,7 +438,7 @@ export function ReportPdf({
           <View style={styles.shareBottom}>
             <Text style={styles.shareScore}>{report.scores.overall}</Text>
             <Text style={styles.shareMeta}>
-              A private reading for two{"\n"}betweenstars.studio
+              A private reading for two{"\n"}betweenstars.cc
             </Text>
           </View>
         </View>

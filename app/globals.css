@@ -178,21 +178,30 @@ summary {
    so the map remains a truthful representation of the calculated chart. */
 .chart-contact {
   opacity: 0.68;
-  animation: contactBreathe 6s ease-in-out infinite;
 }
-.chart-contact-1 {
-  animation-delay: -2s;
+.chart-contact-intro {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: contactDraw 1.05s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-play-state: paused;
 }
-.chart-contact-2 {
-  animation-delay: -4s;
+[data-reveal="true"][data-revealed="true"] .chart-contact-intro {
+  animation-play-state: running;
 }
-@keyframes contactBreathe {
-  0%,
-  100% {
-    opacity: 0.5;
+.chart-contact-intro.chart-contact-1 {
+  animation-delay: 140ms;
+}
+.chart-contact-intro.chart-contact-2 {
+  animation-delay: 280ms;
+}
+@keyframes contactDraw {
+  from {
+    opacity: 0.12;
+    stroke-dashoffset: 1;
   }
-  50% {
+  to {
     opacity: 0.9;
+    stroke-dashoffset: 0;
   }
 }
 
@@ -356,5 +365,12 @@ input[type="time"] {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
+  }
+
+  .chart-contact-intro {
+    animation: none;
+    opacity: 0.68;
+    stroke-dasharray: none;
+    stroke-dashoffset: 0;
   }
 }

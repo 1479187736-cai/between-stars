@@ -23,12 +23,16 @@ fi
 
 mkdir -p "$DATA_DIR"
 
-PUBLIC_IP="$(curl -fsS https://api.ipify.org)"
-APP_URL="${APP_URL:-https://${PUBLIC_IP}.sslip.io}"
+APP_URL="${APP_URL:-https://betweenstars.cc}"
 SUPPORT_EMAIL="${SUPPORT_EMAIL:-hello@betweenstars.cc}"
 
 if [ -f "$APP_DIR/.env" ]; then
   echo "Keeping existing $APP_DIR/.env. Add Waffo credentials there if you have not already."
+  if grep -q '^NEXT_PUBLIC_APP_URL=' "$APP_DIR/.env"; then
+    sed -i "s|^NEXT_PUBLIC_APP_URL=.*|NEXT_PUBLIC_APP_URL=$APP_URL|" "$APP_DIR/.env"
+  else
+    printf '\nNEXT_PUBLIC_APP_URL=%s\n' "$APP_URL" >> "$APP_DIR/.env"
+  fi
 else
   cat > "$APP_DIR/.env" <<EOF
 NODE_ENV=production
@@ -45,8 +49,8 @@ WAFFO_WEBHOOK_PUBLIC_KEY=${WAFFO_WEBHOOK_PUBLIC_KEY:-}
 WAFFO_ENV=prod
 
 # Optional seller identity for the Terms page.
-OPERATOR_NAME=${OPERATOR_NAME:-}
-OPERATOR_ADDRESS=${OPERATOR_ADDRESS:-}
+OPERATOR_NAME="${OPERATOR_NAME:-Cai Grace}"
+OPERATOR_ADDRESS="${OPERATOR_ADDRESS:-Guangdong, China}"
 
 # Operator console (/admin). Fill in a long random password, then restart.
 ADMIN_PASSWORD=${ADMIN_PASSWORD:-}

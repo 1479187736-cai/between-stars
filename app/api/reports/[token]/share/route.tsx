@@ -106,7 +106,7 @@ export async function GET(request: Request, context: { params: Promise<{ token: 
 
       <div style={{ display: "flex", justifyContent: "space-between", fontSize: 15, color: "#6F675D" }}>
         <div style={{ display: "flex" }}>Entertainment &amp; self-reflection</div>
-        <div style={{ display: "flex" }}>betweenstars.studio</div>
+        <div style={{ display: "flex" }}>betweenstars.cc</div>
       </div>
     </div>
   ) : (

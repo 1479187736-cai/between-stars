@@ -63,13 +63,13 @@ export default function HomePage() {
           {/* The real two-chart map is the hero's visual signature. Ambient
               motion lives on its aspect lines, not on generic zodiac decor. */}
 
-          <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 pb-16 pt-12 md:grid-cols-[1.05fr_0.95fr] md:gap-14 md:px-8 md:pb-24 md:pt-20">
+          <div className="mx-auto grid max-w-6xl items-center gap-8 px-5 pb-10 pt-8 sm:gap-12 sm:pb-16 sm:pt-12 md:grid-cols-[1.05fr_0.95fr] md:gap-14 md:px-8 md:pb-24 md:pt-20">
             {/* copy */}
             <div>
               <p className="eyebrow text-balance text-wine animate-fadeUp [animation-delay:40ms]">
                 A compatibility report for two · real birth charts, read together
               </p>
-              <h1 className="mt-5 max-w-2xl font-serif font-semibold text-fluid-hero text-ink">
+              <h1 className="mt-5 max-w-2xl font-serif font-semibold text-[2.4rem] leading-[0.98] text-ink sm:text-fluid-hero">
                 <span className="block">
                   <MaskedText autoplay text="Two charts." />
                 </span>
@@ -80,8 +80,8 @@ export default function HomePage() {
                   <MaskedText autoplay text="made readable." delay={260} className="doodle-underline italic text-wine" />
                 </span>
               </h1>
-              <p className="mt-6 max-w-lg text-[1.02rem] leading-8 text-muted animate-fadeUp [animation-delay:400ms]">
-                The real contacts between two charts: <span className="font-medium text-ink">where you support each other, where friction repeats, and what to try next.</span> A private reading for two, with a 4-page PDF to keep — specific, measured, never a verdict.
+              <p className="mt-5 max-w-lg text-base leading-7 text-muted animate-fadeUp [animation-delay:400ms] sm:mt-6 sm:text-[1.02rem] sm:leading-8">
+                See where your charts support each other, where friction repeats, and what to try next. A private reading with a 4-page PDF.
               </p>
               <p className="mt-5 flex flex-wrap items-center gap-x-2 gap-y-1 text-micro uppercase tracking-[0.18em] text-muted animate-fadeUp [animation-delay:460ms]">
                 <span className="whitespace-nowrap">Free first look</span>
@@ -108,11 +108,11 @@ export default function HomePage() {
             </div>
 
             {/* real excerpt card — genuine engine output, not a mock */}
-            <div className="relative mx-auto w-full max-w-[440px] animate-fadeUp [animation-delay:300ms]">
+            <div className="relative mx-auto w-full max-w-[410px] animate-fadeUp [animation-delay:300ms] md:max-w-[440px]">
               <TiltCard className="relative" max={4}>
                 <div className="absolute -left-5 top-10 hidden h-[90%] w-[92%] rotate-[-4deg] border border-ink/10 bg-paper/50 md:block" />
                 <div className="absolute -right-3 top-4 hidden h-[94%] w-[94%] rotate-[3deg] border border-ink/10 bg-paper/70 md:block" />
-                <div className="relative border border-ink/12 bg-paper p-6 shadow-lift animate-pulse-float md:p-8">
+                <div className="relative border border-ink/12 bg-paper p-6 shadow-lift md:p-8">
                   <div className="flex items-center justify-between border-b border-ink/10 pb-4">
                     <span className="font-serif text-sm tracking-[0.18em]">BETWEEN STARS</span>
                     <span className="rounded-full bg-ink px-2.5 py-1 text-micro uppercase tracking-[0.18em] text-cream">Real sample</span>
@@ -124,18 +124,21 @@ export default function HomePage() {
                     Maya <span className="italic text-wine">&amp;</span> Theo
                   </p>
 
-                  <div className="mt-5">
-                    <StarChart
-                      chartA={sample.chartA}
-                      chartB={sample.chartB}
-                      aspects={sample.aspects}
-                      score={report.scores.overall}
-                    />
-                    <div className="flex flex-wrap justify-center gap-x-5 gap-y-2 text-micro uppercase tracking-[0.18em] text-muted">
-                      <span className="flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-gold" />Gold · support</span>
-                      <span className="flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-wine" />Wine · friction</span>
+                  <Reveal className="mt-5">
+                    <div>
+                      <StarChart
+                        chartA={sample.chartA}
+                        chartB={sample.chartB}
+                        aspects={sample.aspects}
+                        score={report.scores.overall}
+                        animateContacts
+                      />
+                      <div className="flex flex-wrap justify-center gap-x-5 gap-y-2 text-micro uppercase tracking-[0.18em] text-muted">
+                        <span className="flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-gold" />Gold · support</span>
+                        <span className="flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-wine" />Wine · friction</span>
+                      </div>
                     </div>
-                  </div>
+                  </Reveal>
 
                   {/* real dimension excerpt */}
                   <div className="mt-5 border-t border-ink/10 pt-5">
@@ -165,7 +168,7 @@ export default function HomePage() {
 
         {/* ============================================ WHAT YOU GET (strip) */}
         <section className="border-b border-ink/10 bg-paper" aria-label="What the report includes">
-          <div className="mx-auto grid max-w-6xl gap-7 px-5 py-8 md:grid-cols-[1fr_1fr_1fr_auto] md:items-center md:gap-10 md:px-8 md:py-10">
+          <div className="mx-auto grid max-w-6xl gap-7 px-5 py-8 md:grid-cols-3 md:items-center md:gap-10 md:px-8 md:py-10">
             <div>
               <p className="text-micro uppercase tracking-[0.18em] text-wine">What you bring</p>
               <p className="mt-2 text-sm leading-6 text-ink">
@@ -184,12 +187,6 @@ export default function HomePage() {
                 Charts calculated from real ephemeris data, written up in about a minute. {PRODUCT.priceLabel} once.
               </p>
             </div>
-            <Link
-              href="/create"
-              className="inline-flex items-center justify-center rounded-full border border-ink/25 px-6 py-3 text-micro uppercase tracking-[0.18em] text-ink transition-colors hover:border-wine hover:text-wine"
-            >
-              Start the free preview
-            </Link>
           </div>
         </section>
 
@@ -217,12 +214,6 @@ export default function HomePage() {
               <Reveal delay={220}>
                 <div className="mt-7 flex flex-col gap-3 sm:flex-row">
                   <Link
-                    href="/create"
-                    className="inline-flex items-center justify-center rounded-full bg-cream px-6 py-3 text-micro uppercase tracking-[0.18em] text-ink transition-colors hover:bg-gold"
-                  >
-                    Get the free preview
-                  </Link>
-                  <Link
                     href="/sample"
                     className="inline-flex items-center justify-center rounded-full border border-cream/30 px-6 py-3 text-micro uppercase tracking-[0.18em] text-cream transition-colors hover:border-gold hover:text-gold"
                   >
@@ -235,7 +226,7 @@ export default function HomePage() {
             <div className="mt-14 grid gap-5 md:grid-cols-3">
               {report.aspects.map((a, i) => (
                 <Reveal key={a.title} delay={i * 110}>
-                  <div className={`relative h-full border border-cream/15 bg-cream/[0.03] p-6 transition-colors hover:border-gold/40 animate-pulse-float [animation-delay:${-i * 2.4}s]`}>
+                  <div className="relative h-full border border-cream/15 bg-cream/[0.03] p-6 transition-colors hover:border-gold/40">
                     <div className="flex items-start justify-between gap-3">
                       <p className="pt-2 text-micro uppercase tracking-[0.18em] text-gold/80">
                         {a.orb} · {a.tone === "harmony" ? "support" : a.tone === "tension" ? "friction" : "intensity"}
@@ -263,17 +254,10 @@ export default function HomePage() {
             </div>
 
             <Reveal delay={120}>
-              <div className="mt-8 flex flex-col items-start gap-4 border-t border-cream/10 pt-8 sm:flex-row sm:items-center sm:justify-between">
+              <div className="mt-8 border-t border-cream/10 pt-8">
                 <p className="text-sm text-cream/65">
                   Three aspects shown — the full report reads all six scored dimensions, three defining aspects and three practical actions.
                 </p>
-                <Link
-                  href="/sample"
-                  className="inline-flex shrink-0 items-center gap-2 rounded-full border border-cream/30 px-6 py-3 text-micro uppercase tracking-[0.18em] text-cream transition-colors hover:border-gold hover:text-gold"
-                >
-                  Open the full sample
-                  <DoodleArrow className="h-3.5 w-3.5" />
-                </Link>
               </div>
             </Reveal>
           </div>
@@ -303,9 +287,9 @@ export default function HomePage() {
               </div>
             </Reveal>
 
-            <div className="grid gap-4">
+            <div className="grid gap-0 divide-y divide-ink/15 border-y border-ink/15">
               <Reveal delay={80}>
-                <div className="flex gap-4 border border-ink/10 bg-paper p-5 shadow-card animate-pulse-float [animation-delay:-1.3s]">
+                <div className="flex gap-4 py-5">
                   <DoodleStar className="mt-0.5 h-5 w-5 shrink-0 text-gold" />
                   <div>
                     <p className="text-micro uppercase tracking-[0.18em] text-wine">The theme</p>
@@ -315,7 +299,7 @@ export default function HomePage() {
                 </div>
               </Reveal>
               <Reveal delay={160}>
-                <div className="flex gap-4 border border-ink/10 bg-paper p-5 shadow-card animate-pulse-float [animation-delay:-3.1s]">
+                <div className="flex gap-4 py-5">
                   <DoodleHeart className="mt-0.5 h-5 w-5 shrink-0 text-wine/70" />
                   <div>
                     <p className="text-micro uppercase tracking-[0.18em] text-wine">A real strength</p>
@@ -324,7 +308,7 @@ export default function HomePage() {
                 </div>
               </Reveal>
               <Reveal delay={240}>
-                <div className="flex gap-4 border border-ink/10 bg-paper p-5 shadow-card animate-pulse-float [animation-delay:-4.7s]">
+                <div className="flex gap-4 py-5">
                   <DoodleAsterisk className="mt-0.5 h-5 w-5 shrink-0 text-gold" />
                   <div>
                     <p className="text-micro uppercase tracking-[0.18em] text-wine">Worth noticing</p>
@@ -402,10 +386,6 @@ export default function HomePage() {
             <div className="grid gap-10 md:grid-cols-2 md:gap-16">
               <Reveal>
                 <div className="space-y-4">
-                  <div>
-                    <p className="text-micro uppercase tracking-[0.18em] text-wine">Free first look</p>
-                    <p className="mt-1 text-sm leading-6 text-muted">The relationship theme, one real strength and one pattern worth noticing. No account or payment.</p>
-                  </div>
                   <div>
                     <p className="text-micro uppercase tracking-[0.18em] text-wine">Full report</p>
                     <p className="mt-1 text-sm leading-6 text-muted">Six dimensions, three defining aspects, three concrete actions, a private online report, a 4-page PDF and a share card.</p>

@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { appUrl } from "@/lib/config";
 
 const COOKIE = "bs_admin";
 const TTL_MS = 12 * 60 * 60 * 1000;
@@ -59,7 +60,7 @@ export async function setAdminSession() {
   store.set(COOKIE, createAdminSession(), {
     httpOnly: true,
     sameSite: "lax",
-    secure: (process.env.NEXT_PUBLIC_APP_URL || "").startsWith("https://"),
+    secure: appUrl().startsWith("https://"),
     path: "/",
     maxAge: TTL_MS / 1000,
   });

@@ -101,7 +101,7 @@ Refunds are not executed in the console. Use the Waffo dashboard, then the webho
 
 The console is for inspection; it cannot alert you when the server is down.
 
-- Point an external uptime monitor (UptimeRobot, Better Stack, or similar) at `https://your-domain/api/health` every minute. It returns `200` with `{ ok: true, db: true }` or `503`.
+- Point an external uptime monitor (UptimeRobot, Better Stack, or similar) at `https://betweenstars.cc/api/health` every minute. It returns `200` with `{ ok: true, db: true }` or `503`.
 - Set `ALERT_WEBHOOK_URL` to a Slack or Discord webhook. Report-generation failures post a short message automatically.
 - Use `journalctl -u between-stars -f` for live logs.
 - Check the daily SQLite backup and test a restore before launch.
@@ -161,7 +161,7 @@ OPENAI_MODEL=gpt-4o-mini
 
 # Email (optional)
 # The checkout email is stored only for manual link recovery; no sender is configured.
-SUPPORT_EMAIL=hello@your-domain.com
+SUPPORT_EMAIL=hello@betweenstars.cc
 
 # Operator console and alerts
 ADMIN_PASSWORD=
@@ -187,8 +187,8 @@ Waffo Pancake is the Merchant of Record for the site.
 2. Set `WAFFO_MERCHANT_ID` (the `MER_…` merchant ID) and `WAFFO_PRIVATE_KEY` (RSA PEM). `WAFFO_PRIVATE_KEY_BASE64` is also accepted.
 3. Run `npm run waffo:setup`. It creates a $9.90 digital-goods product in store `STO_6HC2tdHPwtBIPBVmEE7p2N`, publishes it, and prints the `WAFFO_PRODUCT_ID`.
 4. Add the printed `WAFFO_PRODUCT_ID` to your environment.
-5. Add a webhook pointing to `https://your-domain.com/api/webhooks/waffo` and subscribe to `order.completed`, `refund.succeeded`, `chargeback.filed` and `chargeback.updated`.
-6. Set `NEXT_PUBLIC_APP_URL` to your public HTTPS origin and test in Waffo test mode before switching to live.
+5. Add a webhook pointing to `https://betweenstars.cc/api/webhooks/waffo` and subscribe to `order.completed`, `refund.succeeded`, `chargeback.filed` and `chargeback.updated`.
+6. Set `NEXT_PUBLIC_APP_URL=https://betweenstars.cc` in the production environment and test in Waffo test mode before switching to live.
 
 Waffo signs webhooks with RSA-SHA256 (`X-Waffo-Signature`). The route verifies the signature with the built-in public key, or `WAFFO_WEBHOOK_PUBLIC_KEY` when set, and deduplicates by `eventType + eventId`. `order.completed` marks the order paid and generates the report after the response; `refund.succeeded` revokes access.
 
@@ -225,8 +225,8 @@ The PDF uses built-in Times/Helvetica so it renders reliably without external fo
 The repository ships a VPS setup script for Ubuntu 22.04/24.04: [`deploy/ubuntu-setup.sh`](deploy/ubuntu-setup.sh). It installs Node 24, creates a systemd service, configures Caddy with automatic HTTPS, stores SQLite in `/var/lib/between-stars`, and adds a daily `sqlite3 .backup` cron job.
 
 ```bash
-sudo APP_DIR=/opt/between-stars APP_URL=https://your-domain.com \
-  SUPPORT_EMAIL=you@your-domain.com bash deploy/ubuntu-setup.sh
+sudo APP_DIR=/opt/between-stars APP_URL=https://betweenstars.cc \
+  SUPPORT_EMAIL=hello@betweenstars.cc bash deploy/ubuntu-setup.sh
 ```
 
 After editing `/opt/between-stars/.env` with the Waffo credentials, run `npm run waffo:setup` from the app directory, add `WAFFO_PRODUCT_ID`, then `sudo systemctl restart between-stars`.
@@ -247,7 +247,7 @@ Recommended production additions:
 - Error monitoring and a support inbox.
 - A refund/chargeback policy reviewed for your jurisdiction.
 - A privacy review for GDPR/CCPA and your payment processor's requirements.
-- Replace `hello@betweenstars.studio` with a real support address.
+- Keep `SUPPORT_EMAIL` set to the support inbox you monitor, such as `hello@betweenstars.cc`.
 
 ---
 

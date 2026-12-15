@@ -267,7 +267,7 @@ export function ReportView({
             <p className="relative mt-4 font-serif text-xl italic text-wine">{report.theme.title}</p>
             <div className="relative mt-8 flex items-end justify-between gap-5 text-micro uppercase leading-5 tracking-[0.18em] text-muted">
               <p>A private reading for two</p>
-              <p className="text-right">betweenstars.studio</p>
+              <p className="text-right">betweenstars.cc</p>
             </div>
           </div>
         </div>

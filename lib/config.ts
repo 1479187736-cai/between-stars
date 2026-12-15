@@ -8,15 +8,13 @@ export const PRODUCT = {
   supportEmail: process.env.SUPPORT_EMAIL || "hello@betweenstars.cc",
 } as const;
 
-// Optional seller identity for the Terms page. Set these before going live where local law
-// requires a name and geographic address.
 export const OPERATOR = {
-  name: (process.env.OPERATOR_NAME || "").trim(),
-  address: (process.env.OPERATOR_ADDRESS || "").trim(),
+  name: (process.env.OPERATOR_NAME || "Cai Grace").trim(),
+  address: (process.env.OPERATOR_ADDRESS || "Guangdong, China").trim(),
 };
 
 // Bump this when the checkout consent text or the Terms change materially.
-export const CONSENT_VERSION = "2026-12-11";
+export const CONSENT_VERSION = "2026-12-15";
 
 function positiveInt(value: string | undefined, fallback: number) {
   const parsed = Number(value);
@@ -57,6 +55,9 @@ export function llmConfigured() {
 }
 
 export function appUrl() {
-  const configured = process.env.NEXT_PUBLIC_APP_URL;
-  return (configured || "http://localhost:3000").replace(/\/$/, "");
+  const configured = process.env.NEXT_PUBLIC_APP_URL?.trim();
+  const fallback = process.env.NODE_ENV === "production"
+    ? "https://betweenstars.cc"
+    : "http://localhost:3000";
+  return (configured || fallback).replace(/\/$/, "");
 }

@@ -50,6 +50,7 @@ export function StarChart({
   score,
   className = "",
   showNames = true,
+  animateContacts = false,
 }: {
   chartA: NatalChart;
   chartB: NatalChart;
@@ -57,6 +58,7 @@ export function StarChart({
   score: number;
   className?: string;
   showNames?: boolean;
+  animateContacts?: boolean;
 }) {
   const charts = [
     { chart: chartA, cx: 200, label: "A" },
@@ -119,7 +121,8 @@ export function StarChart({
             stroke={contactColor(aspect.tone)}
             strokeWidth="1.4"
             strokeLinecap="round"
-            className={`chart-contact chart-contact-${index % 3}`}
+            pathLength={1}
+            className={`chart-contact chart-contact-${index % 3}${animateContacts ? " chart-contact-intro" : ""}`}
           />
         );
       })}
