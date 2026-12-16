@@ -36,6 +36,10 @@ const faqs = [
     a: `No. It is a one-time ${PRODUCT.priceLabel} purchase. There is no recurring charge, no dashboard and no upsell after checkout.`,
   },
   {
+    q: "What if the report doesn’t arrive or there’s a problem with it?",
+    a: `Email ${PRODUCT.supportEmail} within 14 days of purchase if your report wasn’t delivered, failed to generate, or differs materially from what you bought. We’ll repair or replace it, or refund you if we can’t.`,
+  },
+  {
     q: "How fast is delivery?",
     a: "The report is generated after payment, usually in under a minute. The online report page and PDF download appear immediately on the confirmation page.",
   },
@@ -66,31 +70,31 @@ export default function HomePage() {
           <div className="mx-auto grid max-w-6xl items-center gap-8 px-5 pb-10 pt-8 sm:gap-12 sm:pb-16 sm:pt-12 md:grid-cols-[1.05fr_0.95fr] md:gap-14 md:px-8 md:pb-24 md:pt-20">
             {/* copy */}
             <div>
-              <p className="eyebrow text-balance text-wine animate-fadeUp [animation-delay:40ms]">
+              <p className="eyebrow text-balance text-wine">
                 A compatibility report for two · real birth charts, read together
               </p>
               <h1 className="mt-5 max-w-2xl font-serif font-semibold text-[2.4rem] leading-[0.98] text-ink sm:text-fluid-hero">
                 <span className="block">
-                  <MaskedText autoplay text="Two charts." />
+                  Two charts.
                 </span>
                 <span className="block">
-                  <MaskedText autoplay text="The space between them," delay={130} />
+                  The space between them,
                 </span>
                 <span className="block">
-                  <MaskedText autoplay text="made readable." delay={260} className="doodle-underline italic text-wine" />
+                  <span className="doodle-underline italic text-wine">made readable.</span>
                 </span>
               </h1>
-              <p className="mt-5 max-w-lg text-base leading-7 text-muted animate-fadeUp [animation-delay:400ms] sm:mt-6 sm:text-[1.02rem] sm:leading-8">
+              <p className="mt-5 max-w-lg text-base leading-7 text-muted sm:mt-6 sm:text-[1.02rem] sm:leading-8">
                 See where your charts support each other, where friction repeats, and what to try next. A private reading with a 4-page PDF.
               </p>
-              <p className="mt-5 flex flex-wrap items-center gap-x-2 gap-y-1 text-micro uppercase tracking-[0.18em] text-muted animate-fadeUp [animation-delay:460ms]">
+              <p className="mt-5 flex flex-wrap items-center gap-x-2 gap-y-1 text-micro uppercase tracking-[0.18em] text-muted">
                 <span className="whitespace-nowrap">Free first look</span>
                 <span aria-hidden="true" className="opacity-60">·</span>
                 <span className="whitespace-nowrap">{PRODUCT.priceLabel} once</span>
                 <span aria-hidden="true" className="opacity-60">·</span>
                 <span className="whitespace-nowrap">No subscription</span>
               </p>
-              <div className="mt-6 flex flex-col gap-3 sm:flex-row animate-fadeUp [animation-delay:520ms]">
+              <div className="mt-6 flex flex-col gap-3 sm:flex-row">
                 <Link
                   href="/create"
                   className="btn-shimmer group inline-flex items-center justify-center gap-2 rounded-full bg-ink px-7 py-3.5 text-micro uppercase tracking-[0.18em] text-cream transition-transform duration-200 hover:scale-[1.03] hover:bg-wine active:scale-100"
@@ -463,7 +467,7 @@ export default function HomePage() {
                 ["Not written by a human", "No astrologer reads your birth data by hand. The reading is composed automatically from the chart geometry."],
                 ["Not a prediction", "It does not predict marriage, breakups or affairs. It is a symbolic reading for self-reflection and conversation."],
                 ["Private, by default", "Birth details are never shown on the share card. Reports have private, noindex links, and you can ask us to delete yours anytime."],
-                ["14-day make-it-right", `If the report is not delivered or does not feel useful, email ${PRODUCT.supportEmail} within 14 days and we will make it right.`],
+                ["14-day delivery support", `If your report is missing, fails, or differs materially from what you bought, email ${PRODUCT.supportEmail} within 14 days of purchase.`],
                 ["One price, done", `${PRODUCT.priceLabel} once. No recurring charge, no dashboard, no upsell after checkout.`],
               ].map(([title, body], i) => (
                 <Reveal key={title} delay={(i % 2) * 80 + Math.floor(i / 2) * 80}>

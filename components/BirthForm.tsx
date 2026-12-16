@@ -70,12 +70,13 @@ function CityField({
   const [results, setResults] = useState<City[]>([]);
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [searchFailed, setSearchFailed] = useState(false);
   const [highlight, setHighlight] = useState(0);
   const justSelected = useRef(false);
   const boxRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    setQuery(value?.label ?? "");
+    if (value?.label) setQuery(value.label);
   }, [value?.label]);
 
   useEffect(() => {
@@ -87,6 +88,7 @@ function CityField({
     if (q.length < 2 || (value && q === value.label)) {
       setResults([]);
       setLoading(false);
+      setSearchFailed(false);
       return;
     }
 
@@ -97,14 +99,18 @@ function CityField({
         const response = await fetch(`/api/geocode?q=${encodeURIComponent(q)}`, {
           signal: controller.signal,
         });
+        if (!response.ok) throw new Error("City lookup unavailable");
         const json = (await response.json()) as { cities?: City[] };
+        if (controller.signal.aborted) return;
         setResults(json.cities ?? []);
         setHighlight(0);
-        setOpen(true);
       } catch {
-        setResults([]);
+        if (!controller.signal.aborted) {
+          setResults([]);
+          setSearchFailed(true);
+        }
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) setLoading(false);
       }
     }, 250);
 
@@ -127,6 +133,8 @@ function CityField({
     onChange(city);
     setQuery(city.label);
     setResults([]);
+    setLoading(false);
+    setSearchFailed(false);
     setOpen(false);
   }
 
@@ -162,12 +170,16 @@ function CityField({
         placeholder="Start typing a city"
         value={query}
         onChange={(event) => {
-          setQuery(event.target.value);
+          const next = event.target.value;
+          setQuery(next);
+          setResults([]);
+          setSearchFailed(false);
+          setLoading(next.trim().length >= 2);
           if (value) onChange(null);
           setOpen(true);
         }}
         onFocus={() => {
-          if (results.length) setOpen(true);
+          if (query.trim().length >= 2 && !value) setOpen(true);
         }}
         onKeyDown={onKeyDown}
       />
@@ -185,6 +197,8 @@ function CityField({
         >
           {loading ? (
             <p className="px-4 py-3 text-sm text-muted">Searching…</p>
+          ) : searchFailed ? (
+            <p className="px-4 py-3 text-sm text-muted">City search is unavailable. Edit the city name to try again.</p>
           ) : results.length ? (
             results.map((city, index) => (
               <button
@@ -231,12 +245,12 @@ function PersonFields({
   const label = index === 1 ? "First person" : "Second person";
 
   return (
-    <fieldset className="border border-ink/15 bg-paper p-6 md:p-8">
+    <fieldset className="min-w-0 border border-ink/15 bg-paper p-4 sm:p-6 md:p-8">
       <legend className="px-2 text-micro uppercase tracking-[0.18em] text-wine">
         0{index} · {label}
       </legend>
 
-      <div className="space-y-6">
+      <div className="space-y-4 sm:space-y-6">
         <div>
           <label htmlFor={`${prefix}-name`} className="text-micro uppercase tracking-[0.18em] text-muted">
             Name or nickname
@@ -253,7 +267,7 @@ function PersonFields({
           {errors[`${prefix}Name`] ? <p className="mt-1.5 text-xs text-wine">{errors[`${prefix}Name`]}</p> : null}
         </div>
 
-        <div className="grid gap-6 sm:grid-cols-2">
+        <div className="grid gap-4 min-[360px]:grid-cols-2 sm:gap-6 [&>div]:min-w-0">
           <div>
             <label htmlFor={`${prefix}-date`} className="text-micro uppercase tracking-[0.18em] text-muted">
               Birth date
@@ -292,7 +306,7 @@ function PersonFields({
         <label className="flex cursor-pointer items-start gap-3 text-sm text-muted">
           <input
             type="checkbox"
-            className="mt-1 h-4 w-4 accent-wine"
+            className="mt-1 h-5 w-5 shrink-0 accent-wine"
             checked={!person.timeKnown}
             onChange={(event) => onChange({ ...person, timeKnown: !event.target.checked })}
           />

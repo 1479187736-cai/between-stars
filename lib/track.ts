@@ -1,8 +1,7 @@
-export function track(event: string) {
+export function track(event: string, visitor?: string) {
   try {
-    const payload = JSON.stringify({ event });
-    if (typeof navigator !== "undefined" && navigator.sendBeacon) {
-      navigator.sendBeacon("/api/events", new Blob([payload], { type: "application/json" }));
+    const payload = JSON.stringify({ event, visitor });
+    if (navigator.sendBeacon?.("/api/events", new Blob([payload], { type: "application/json" }))) {
       return;
     }
     void fetch("/api/events", {

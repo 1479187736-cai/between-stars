@@ -9,6 +9,7 @@ import {
   orderStatusCounts,
   recentOrders,
   stuckPaidCount,
+  todayFunnel,
 } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
@@ -30,6 +31,7 @@ export default function AdminOverviewPage() {
   const lastWebhook = lastWebhookEvent();
   const waffoActive = activePaidCount("waffo");
   const demoActive = activePaidCount("demo");
+  const today = todayFunnel();
 
   const attention: { label: string; detail: string; href?: string }[] = [];
   if (!waffoConfigured()) {
@@ -75,6 +77,22 @@ export default function AdminOverviewPage() {
         Orders, delivery health and the settings that affect payment and report quality. This page is
         visible only after operator sign-in.
       </p>
+
+      <section className="mt-8 border border-ink/12 bg-paper p-5" aria-label="Today's funnel">
+        <h2 className="font-serif text-2xl">Today’s funnel</h2>
+        <p className="mt-1 text-sm text-muted">{today.day} · UTC+8</p>
+        <dl className="mt-4 grid gap-5 sm:grid-cols-2">
+          <div>
+            <dt className="text-sm text-muted">Unique visitors</dt>
+            <dd className="mt-2 text-3xl font-semibold tabular-nums">{today.visitors}</dd>
+          </div>
+          <div>
+            <dt className="text-sm text-muted">Free previews created</dt>
+            <dd className="mt-2 text-3xl font-semibold tabular-nums">{today.previews}</dd>
+          </div>
+        </dl>
+        <p className="mt-3 text-sm text-muted">One visit per browser per day. Previews count each successful creation.</p>
+      </section>
 
       <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {[

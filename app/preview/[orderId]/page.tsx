@@ -34,11 +34,11 @@ export default async function PreviewPage({
       <SiteHeader />
       <Track event="preview_view" />
       <main className="bg-cream">
-        <section className="mx-auto max-w-6xl px-5 pb-16 pt-12 md:px-8 md:pb-24 md:pt-20">
+        <section className="mx-auto max-w-6xl px-5 pb-14 pt-7 md:px-8 md:pb-20 md:pt-14">
           <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div>
               <p className="eyebrow text-wine">Your free preview</p>
-              <h1 className="mt-5 break-words font-serif text-5xl leading-[0.95] tracking-[-0.02em] md:text-7xl">
+              <h1 className="mt-3 break-words font-serif text-4xl leading-none tracking-[-0.02em] md:text-6xl">
                 {order.chartA.input.name}
                 <span className="mx-2 italic text-wine">&amp;</span>
                 {order.chartB.input.name}
@@ -52,20 +52,24 @@ export default async function PreviewPage({
             </Link>
           </div>
 
-          <div className="mt-12 grid gap-10 md:grid-cols-[1fr_0.85fr] md:gap-16 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-14">
+          <div className="mt-6 grid gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)] lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-14">
             <div>
-              <div className="border-t border-ink/15 pt-6">
+              <div className="border-t border-ink/15 pt-4">
                 <p className="text-micro uppercase tracking-[0.18em] text-muted">The relationship theme</p>
                 <p className="mt-3 font-serif text-4xl leading-none text-wine md:text-5xl">
                   {order.preview.theme}
                 </p>
-                <p className="mt-5 max-w-xl text-[1rem] leading-8 text-ink/80">{order.preview.strength}</p>
+                <p className="mt-3 max-w-xl text-base leading-relaxed text-ink/90">{order.preview.strength}</p>
               </div>
 
-              <div className="mt-8 border-t border-ink/15 pt-6">
+              <div className="mt-5 border-t border-ink/15 pt-4">
                 <p className="text-micro uppercase tracking-[0.18em] text-muted">Worth noticing</p>
-                <p className="mt-3 max-w-xl text-[0.98rem] leading-8 text-ink/80">{order.preview.watch}</p>
+                <p className="mt-2 max-w-xl text-base leading-relaxed text-ink/90">{order.preview.watch}</p>
               </div>
+
+              <a href="#unlock-report" className="mt-5 inline-flex min-h-11 w-full items-center justify-center rounded-full bg-ink px-5 py-2.5 text-sm font-medium text-cream hover:bg-wine md:w-auto">
+                Unlock the full report · {PRODUCT.priceLabel}
+              </a>
 
               <div className="mt-8 border-t border-ink/15 pt-6">
                 <p className="text-micro uppercase tracking-[0.18em] text-muted">The full report adds</p>
@@ -86,10 +90,17 @@ export default async function PreviewPage({
                 </ul>
               </div>
 
-              <div className="mt-9 border border-ink/15 bg-paper p-6 md:p-7">
+              <div id="unlock-report" className="mt-8 scroll-mt-20 border border-ink/15 bg-paper p-5 md:p-7">
                 <p className="font-serif text-2xl leading-tight">One report. {PRODUCT.priceLabel}, once.</p>
                 <p className="mt-2 text-xs leading-5 text-muted">
-                  No subscription. No account. Instant download after generation.
+                  In USD, plus any tax shown at checkout. No subscription or account required.
+                </p>
+                <p className="mt-3 text-sm leading-6 text-muted">
+                  If the report is missing, fails to generate, or differs materially from what you bought,
+                  contact us within 14 days of purchase. See our{" "}
+                  <Link href="/terms#refunds" className="font-medium text-wine underline underline-offset-4">refund policy</Link>
+                  {" "}and{" "}
+                  <Link href="/#faq" className="font-medium text-wine underline underline-offset-4">FAQ</Link>.
                 </p>
                 <div className="mt-6 border-t border-ink/10 pt-5">
                   <CheckoutButton orderId={order.id} token={order.accessToken} priceLabel={PRODUCT.priceLabel} />

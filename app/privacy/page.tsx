@@ -141,8 +141,9 @@ export default function PrivacyPage() {
               We do not use advertising cookies or third-party trackers. We use a small amount of local
               browser storage to keep your form draft while you move between pages. The operator console uses
               one essential, HTTP-only session cookie so the operator can stay signed in; it is not used for
-              tracking or advertising. Our aggregate counters record only event names and daily totals, with
-              no names, birth details, IP addresses or report tokens.
+              tracking or advertising. To count one visit per browser per day, we generate a random daily
+              code in your browser and keep its hash with the date for up to seven days. Visitor counts
+              do not use names, birth details, IP addresses or report tokens.
             </p>
 
             <h2 className="mt-8 font-serif text-2xl leading-tight text-ink">Children</h2>

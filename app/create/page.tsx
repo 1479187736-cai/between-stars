@@ -16,22 +16,18 @@ export default function CreatePage() {
       <SiteHeader />
       <Track event="create_view" />
       <main className="bg-cream">
-        <section className="mx-auto max-w-6xl px-5 pb-16 pt-12 md:px-8 md:pb-24 md:pt-20">
+        <section className="mx-auto max-w-6xl px-5 pb-12 pt-7 md:px-8 md:pb-24 md:pt-16">
           <div className="max-w-3xl">
-            <p className="eyebrow text-wine">Start with two ordinary facts</p>
-            <h1 className="mt-5 font-serif text-5xl leading-[0.95] tracking-[-0.02em] md:text-7xl">
-              When and where
-              <br />
-              you arrived.
+            <h1 className="font-serif text-4xl leading-none tracking-[-0.02em] md:text-6xl">
+              Create your free preview
             </h1>
-            <p className="mt-6 max-w-xl text-[1.02rem] leading-8 text-muted">
-              Add each person&apos;s birth date, time and city. We handle the coordinates and the historical
-              time zone. Your free preview shows the theme and one real strength; the full report explains
-              how you express care, where you might misread each other, and what to talk about.
+            <p className="mt-4 max-w-xl text-base leading-relaxed text-muted">
+              Enter a name or nickname, birth date, and birth city for each person. You can continue if you
+              don&rsquo;t know the exact birth time.
             </p>
           </div>
 
-          <div className="mt-12 md:mt-16">
+          <div className="mt-7 md:mt-10">
             <BirthForm />
           </div>
 

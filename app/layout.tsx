@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Cormorant_Garamond, Inter } from "next/font/google";
 import { appUrl } from "@/lib/config";
+import { TrackVisitor } from "@/components/TrackVisitor";
 import "./globals.css";
 
 const serif = Cormorant_Garamond({
@@ -43,7 +44,10 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${serif.variable} ${sans.variable}`}>
-      <body className="font-sans antialiased">{children}</body>
+      <body className="font-sans antialiased">
+        <TrackVisitor />
+        {children}
+      </body>
     </html>
   );
 }

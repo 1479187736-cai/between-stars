@@ -1,6 +1,8 @@
 import { mkdirSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
+import { createHash } from "node:crypto";
+import { analyticsDay } from "./analytics-day";
 import type { Order } from "./types";
 
 type OrderRow = {
@@ -37,6 +39,12 @@ function db() {
       updated_at TEXT NOT NULL
     );
     CREATE INDEX IF NOT EXISTS orders_status_idx ON orders(status);
+    CREATE INDEX IF NOT EXISTS orders_created_at_idx ON orders(created_at);
+    CREATE TABLE IF NOT EXISTS daily_visitors (
+      day TEXT NOT NULL,
+      browser_hash TEXT NOT NULL,
+      PRIMARY KEY (day, browser_hash)
+    );
     CREATE TABLE IF NOT EXISTS events (
       name TEXT NOT NULL,
       day TEXT NOT NULL,
@@ -135,6 +143,22 @@ export function eventCounts(): { name: string; day: string; count: number }[] {
   return db()
     .prepare(`SELECT name, day, count FROM events ORDER BY day DESC, name ASC`)
     .all() as { name: string; day: string; count: number }[];
+}
+
+export function recordDailyVisit(visitor: string) {
+  const day = analyticsDay();
+  const hash = createHash("sha256").update(`${day}:${visitor}`).digest("hex");
+  db().prepare("INSERT OR IGNORE INTO daily_visitors (day, browser_hash) VALUES (?, ?)").run(day, hash);
+}
+
+export function todayFunnel(now = new Date()) {
+  const day = analyticsDay(now);
+  const start = new Date(`${day}T00:00:00+08:00`).getTime();
+  const dbHandle = db();
+  const visitors = dbHandle.prepare("SELECT COUNT(*) AS count FROM daily_visitors WHERE day = ?").get(day) as { count: number };
+  const previews = dbHandle.prepare("SELECT COUNT(*) AS count FROM orders WHERE created_at >= ? AND created_at < ?")
+    .get(new Date(start).toISOString(), new Date(start + 86_400_000).toISOString()) as { count: number };
+  return { day, visitors: visitors.count, previews: previews.count };
 }
 
 // Webhook deliveries can repeat. Returns false when this event was already processed.
@@ -287,5 +311,7 @@ export function purgeWebhookEvents(days: number) {
 export function purgeEventCounters(days: number) {
   const cutoff = new Date(Date.now() - days * 86_400_000).toISOString().slice(0, 10);
   const result = db().prepare("DELETE FROM events WHERE day < ?").run(cutoff);
-  return Number(result.changes);
+  const visitCutoff = analyticsDay(new Date(Date.now() - 7 * 86_400_000));
+  const visitors = db().prepare("DELETE FROM daily_visitors WHERE day <= ?").run(visitCutoff);
+  return Number(result.changes) + Number(visitors.changes);
 }

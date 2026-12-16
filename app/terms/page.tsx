@@ -61,7 +61,7 @@ export default function TermsPage() {
               finish it or refund you.
             </p>
 
-            <h2 className="mt-8 font-serif text-2xl leading-tight text-ink">
+            <h2 id="refunds" className="mt-8 scroll-mt-24 font-serif text-2xl leading-tight text-ink">
               5. Refunds and your right to withdraw
             </h2>
             <p>
