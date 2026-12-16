@@ -4,7 +4,7 @@ import { ReportView } from "@/components/ReportView";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { StatusPoller } from "@/components/StatusPoller";
 import { Track } from "@/components/Track";
-import { appUrl } from "@/lib/config";
+import { appUrl, PRODUCT } from "@/lib/config";
 import { getOrderByToken } from "@/lib/store";
 
 export const metadata: Metadata = {
@@ -24,13 +24,15 @@ export default async function ReportPage({ params }: { params: Promise<{ token: 
       <>
         <SiteHeader />
         <main className="bg-cream">
-          <section className="mx-auto max-w-2xl px-5 py-16 md:px-8 md:py-24">
-            <p className="eyebrow text-wine">Almost there</p>
-            <h1 className="mt-5 break-words font-serif text-5xl leading-none md:text-6xl">
-              {order.chartA.input.name} &amp; {order.chartB.input.name}
-            </h1>
-            <div className="mt-9 border border-ink/15 bg-paper p-7 md:p-9">
-              <StatusPoller orderId={order.id} token={order.accessToken} initialStatus={order.status} />
+          <section className="mx-auto max-w-3xl px-5 py-9 md:px-8 md:py-16">
+            <div className="border border-ink/15 border-t-2 border-t-wine bg-paper px-5 py-7 sm:px-10 sm:py-10">
+              <StatusPoller
+                orderId={order.id}
+                token={order.accessToken}
+                initialStatus={order.status}
+                reportName={`${order.chartA.input.name} & ${order.chartB.input.name}`}
+                supportHref={`mailto:${PRODUCT.supportEmail}?subject=${encodeURIComponent(`Report help — ${order.id.slice(0, 8).toUpperCase()}`)}`}
+              />
             </div>
           </section>
         </main>

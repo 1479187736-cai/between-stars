@@ -27,13 +27,14 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
   }
 
   const ready = order.status === "ready" && Boolean(order.report);
-  // Only delivery state is exposed here; scores and report copy stay behind the paywall.
+  // The paid report title is shown only once the authenticated order is ready.
   return NextResponse.json({
     status: order.status,
     stalled: (order.status === "paid" || order.status === "generating") && stale,
     error: order.error ?? null,
     reportUrl: ready ? `${appUrl()}/report/${order.accessToken}` : null,
     pdfUrl: ready ? `${appUrl()}/api/reports/${order.accessToken}/pdf` : null,
+    theme: ready ? order.report?.theme.title : undefined,
     shareUrl: ready ? `${appUrl()}/api/reports/${order.accessToken}/share` : null,
     storyUrl: ready ? `${appUrl()}/api/reports/${order.accessToken}/share?format=story` : null,
   });

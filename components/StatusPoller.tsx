@@ -1,215 +1,180 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import type { OrderStatus } from "@/lib/types";
 
+type Delivery = { reportUrl: string; pdfUrl: string };
 type StatusResponse = {
-  status: string;
+  status: OrderStatus;
   stalled?: boolean;
-  reportUrl: string | null;
-  pdfUrl: string | null;
-  shareUrl: string | null;
-  storyUrl?: string | null;
-  error?: string | null;
+  reportUrl?: string | null;
+  pdfUrl?: string | null;
+  theme?: string;
 };
 
-const LABELS: Record<string, string> = {
-  preview: "Waiting for payment confirmation",
-  pending: "Waiting for payment confirmation",
-  paid: "Payment confirmed. Reading the charts…",
-  generating: "Writing your report…",
+const TITLES: Record<OrderStatus, string> = {
+  preview: "Confirming your payment…",
+  pending: "Confirming your payment…",
+  paid: "Creating your report…",
+  generating: "Creating your report…",
   ready: "Your report is ready",
-  failed: "Something went wrong",
+  failed: "We couldn’t finish your report",
   refunded: "This order was refunded",
   disputed: "This payment is under dispute",
 };
+
+const ACTION = "inline-flex min-h-11 items-center justify-center rounded-full px-5 py-2.5 text-sm font-medium transition-colors focus-visible:outline-wine";
+const TEXT_LINK = "font-medium text-wine underline decoration-wine/30 underline-offset-4 hover:decoration-wine";
 
 export function StatusPoller({
   orderId,
   token,
   initialStatus,
+  initialDelivery,
+  reportName,
+  theme,
+  supportHref,
+  previewHref,
 }: {
   orderId: string;
   token: string;
-  initialStatus: string;
+  initialStatus: OrderStatus;
+  initialDelivery?: Delivery;
+  reportName: string;
+  theme?: string;
+  supportHref: string;
+  previewHref?: string;
 }) {
-  const [data, setData] = useState<StatusResponse>({
-    status: initialStatus,
-    reportUrl: null,
-    pdfUrl: null,
-    shareUrl: null,
-  });
-  const [attempts, setAttempts] = useState(0);
+  const [data, setData] = useState<StatusResponse>({ status: initialStatus, ...initialDelivery });
+  const [waitingLong, setWaitingLong] = useState(false);
   const [retrying, setRetrying] = useState(false);
+  const [retryFailed, setRetryFailed] = useState(false);
+
+  const statusUrl = `/api/orders/${orderId}?token=${encodeURIComponent(token)}`;
+  const { status, reportUrl, pdfUrl } = data;
+  const ready = status === "ready" && Boolean(reportUrl && pdfUrl);
+  const paused = status === "failed" || status === "refunded" || status === "disputed";
+  const confirming = status === "preview" || status === "pending";
+  const active = !ready && !paused;
+  const canRetry = status === "failed" || (active && data.stalled);
+
+  useEffect(() => {
+    if (!active) return;
+    const timeout = window.setTimeout(() => setWaitingLong(true), 90_000);
+    return () => window.clearTimeout(timeout);
+  }, [active]);
+
+  useEffect(() => {
+    if (!active || retrying) return;
+
+    const controller = new AbortController();
+    let timer: number;
+    async function poll() {
+      try {
+        const response = await fetch(statusUrl, { signal: controller.signal, cache: "no-store" });
+        if (response.ok && !controller.signal.aborted) {
+          const next: StatusResponse = await response.json();
+          if (!controller.signal.aborted) setData(next);
+        }
+      } catch {
+        // A dropped connection can recover on the next request.
+      } finally {
+        if (!controller.signal.aborted) timer = window.setTimeout(poll, 2_000);
+      }
+    }
+    timer = window.setTimeout(poll, 2_000);
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [active, retrying, statusUrl]);
 
   async function retry() {
     setRetrying(true);
-    setData((current) => ({ ...current, status: "generating", error: null }));
+    setRetryFailed(false);
     try {
       const response = await fetch(`/api/orders/${orderId}/retry`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ token }),
       });
-      const json = (await response.json()) as StatusResponse;
-      if (json.reportUrl) {
-        setData({ ...json, status: "ready" });
-      } else if (json.status === "generating" || json.status === "paid") {
-        // Generation is already running elsewhere; keep polling instead of showing a failure.
-        setData((current) => ({ ...current, status: "generating", error: null }));
-      } else {
-        setData((current) => ({ ...current, status: "failed", error: json.error }));
-      }
+      const fresh = await fetch(statusUrl, { cache: "no-store" });
+      if (!fresh.ok) throw new Error("Order status unavailable");
+      const next: StatusResponse = await fresh.json();
+      setData(next);
+      setRetryFailed(!response.ok && next.status === "failed");
     } catch {
-      setData((current) => ({ ...current, status: "failed", error: "Retry failed. Please contact us." }));
+      setRetryFailed(true);
     } finally {
       setRetrying(false);
     }
   }
 
-  useEffect(() => {
-    if (data.status === "ready" || data.status === "failed" || data.status === "refunded" || data.status === "disputed") return;
-
-    const controller = new AbortController();
-    const timer = window.setInterval(async () => {
-      try {
-        const response = await fetch(`/api/orders/${orderId}?token=${encodeURIComponent(token)}`, {
-          signal: controller.signal,
-          cache: "no-store",
-        });
-        if (!response.ok) return;
-        const json = (await response.json()) as StatusResponse;
-        setData(json);
-        setAttempts((count) => count + 1);
-      } catch {
-        // Keep polling through a transient network error.
-      }
-    }, 2000);
-
-    return () => {
-      window.clearInterval(timer);
-      controller.abort();
-    };
-  }, [data.status, orderId, token]);
-
-  const ready = data.status === "ready" && data.reportUrl;
-  const failed = data.status === "failed";
-  const refunded = data.status === "refunded";
-  const disputed = data.status === "disputed";
-  const paused = failed || refunded || disputed;
-
   return (
-    <div>
-      <div className="flex items-center gap-3 border-y border-ink/15 py-4">
-        <span
-          className={
-            ready
-              ? "h-2.5 w-2.5 rounded-full bg-wine"
-              : paused
-                ? "h-2.5 w-2.5 rounded-full bg-ink/30"
-                : "h-2.5 w-2.5 animate-pulse rounded-full bg-gold"
-          }
-        />
-        <p className="text-sm text-ink">{LABELS[data.status] ?? "Working on it…"}</p>
+    <>
+      <div role="status" aria-atomic="true">
+        <p className="flex items-center gap-2 text-sm font-medium text-wine">
+          <span aria-hidden="true" className={`h-2 w-2 shrink-0 rounded-full ${active ? "bg-gold motion-safe:animate-pulse" : "bg-wine"}`} />
+          {confirming ? "Checkout" : "Private report"}
+        </p>
+        <h1 className="mt-3 font-serif text-4xl leading-[1.04] sm:text-5xl">
+          {status === "ready" && !ready ? "Opening your report…" : TITLES[status]}
+        </h1>
+        <p className="mt-3 break-words text-lg font-medium leading-snug">{reportName}</p>
+        {ready && (data.theme || theme) ? <p className="mt-1 text-base text-wine">{data.theme ?? theme}</p> : null}
+        {confirming ? (
+          <p className="mt-4 text-base leading-relaxed text-muted">
+            This page updates as soon as we hear from the payment provider. If you just paid, give it a moment.
+          </p>
+        ) : null}
+        {active && !confirming && status !== "ready" && !canRetry ? (
+          <p className="mt-4 text-base leading-relaxed text-muted">
+            Payment confirmed. Your reading will appear here when it&rsquo;s ready.
+          </p>
+        ) : null}
       </div>
 
-      {!ready && !paused ? (
-        <p className="mt-4 text-xs leading-6 text-muted">
-          This usually takes under a minute. Keep this page open; it updates automatically. If you paid in
-          another tab, this page will catch up.
-        </p>
-      ) : null}
-
-      {refunded ? (
-        <p className="mt-4 text-xs leading-6 text-muted">
-          This order was refunded, so the report is no longer available. If you think this is a mistake,
-          reply to your receipt email and we will take a look.
-        </p>
-      ) : null}
-
-      {disputed ? (
-        <p className="mt-4 text-xs leading-6 text-muted">
-          A payment dispute was opened with the card issuer, so access is paused while the case is reviewed.
-          If you believe this is a mistake, reply to your receipt email and we will help.
-        </p>
-      ) : null}
-
-      {failed ? (
-        <div className="mt-5 border border-wine/30 bg-blush/30 p-4 text-sm leading-6 text-wine">
-          <p>{data.error || "We could not finish the report. Please contact us and we will make it right."}</p>
-          <button
-            type="button"
-            onClick={retry}
-            disabled={retrying}
-            className="mt-3 rounded-full border border-wine/40 px-5 py-2 text-micro uppercase tracking-[0.18em] text-wine transition-colors hover:bg-wine hover:text-cream disabled:opacity-60"
-          >
-            {retrying ? "Trying again…" : "Try generation again"}
-          </button>
-        </div>
-      ) : null}
-
-      {!ready && !paused && data.stalled ? (
-        <div className="mt-5 border border-wine/30 bg-blush/30 p-4 text-sm leading-6 text-wine">
-          <p>
-            Generation stopped before it finished. You can restart it below. If it stalls again, reply to
-            your receipt with the order reference and we will finish it manually.
-          </p>
-          <button
-            type="button"
-            onClick={retry}
-            disabled={retrying}
-            className="mt-3 rounded-full border border-wine/40 px-5 py-2 text-micro uppercase tracking-[0.18em] text-wine transition-colors hover:bg-wine hover:text-cream disabled:opacity-60"
-          >
-            {retrying ? "Trying again…" : "Try generation again"}
-          </button>
-        </div>
-      ) : null}
-
       {ready ? (
-        <div className="mt-7">
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <a
-              href={data.reportUrl!}
-              className="inline-flex items-center justify-center rounded-full bg-ink px-7 py-3.5 text-micro uppercase tracking-[0.18em] text-cream transition-colors hover:bg-wine"
-            >
-              Open your report
-            </a>
-            <a
-              href={data.pdfUrl!}
-              className="inline-flex items-center justify-center rounded-full border border-ink/20 px-7 py-3.5 text-micro uppercase tracking-[0.18em] transition-colors hover:border-wine hover:text-wine"
-            >
-              Download PDF
-            </a>
-            {data.shareUrl ? (
-              <a
-                href={data.shareUrl}
-                download
-                className="inline-flex items-center justify-center rounded-full border border-ink/20 px-7 py-3.5 text-micro uppercase tracking-[0.18em] transition-colors hover:border-wine hover:text-wine"
-              >
-                Share card
-              </a>
-            ) : null}
-            {data.storyUrl ? (
-              <a
-                href={data.storyUrl}
-                download
-                className="inline-flex items-center justify-center rounded-full border border-ink/20 px-7 py-3.5 text-micro uppercase tracking-[0.18em] transition-colors hover:border-wine hover:text-wine"
-              >
-                Story card
-              </a>
-            ) : null}
+        <>
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+            <a href={reportUrl!} className={`${ACTION} bg-ink text-cream hover:bg-wine`}>Read your report</a>
+            <a href={pdfUrl!} className={`${ACTION} border border-ink/25 text-ink hover:border-wine hover:text-wine`}>Download PDF</a>
           </div>
-          <p className="mt-4 text-xs leading-6 text-muted">
-            Your report is ready above. Use the links to view it, download the PDF, or save the share card.
-          </p>
+          <a href={`${reportUrl}#share-cards`} className={`mt-4 inline-block text-sm ${TEXT_LINK}`}>Preview share cards</a>
+        </>
+      ) : null}
+
+      {canRetry ? (
+        <div className="mt-5 border-l-2 border-wine/40 pl-4 text-sm leading-6">
+          <p>Try generating your report again. You won&rsquo;t be charged again.</p>
+          <div className="mt-3 flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={retry}
+              disabled={retrying}
+              className={`${ACTION} border border-wine/40 text-wine hover:border-wine disabled:opacity-60`}
+            >
+              {retrying ? "Trying again…" : "Retry report generation"}
+            </button>
+            <a href={supportHref} className={TEXT_LINK}>Contact support</a>
+          </div>
+          {retryFailed ? <p role="alert" className="mt-3 text-wine">The retry couldn&rsquo;t start. Please try again or contact support.</p> : null}
         </div>
       ) : null}
 
-      {!ready && !paused && attempts > 45 ? (
-        <p className="mt-4 text-xs leading-6 text-wine">
-          This is taking longer than usual. Contact us with your order reference and we will finish it
-          manually.
+      {status === "refunded" || status === "disputed" ? (
+        <p className="mt-5 text-base leading-relaxed text-muted">
+          {status === "disputed" ? "Report access is paused during the review. " : "The report is no longer available. "}
+          <a href={supportHref} className={TEXT_LINK}>Contact support</a> if you have questions.
         </p>
       ) : null}
-    </div>
+
+      {active && waitingLong && !canRetry ? (
+        <div className="mt-5 text-sm leading-6 text-muted">
+          <p>This is taking longer than usual. <a href={supportHref} className={TEXT_LINK}>Contact support</a> if you need help.</p>
+          {confirming && previewHref ? <a href={previewHref} className={TEXT_LINK}>Return to preview</a> : null}
+        </div>
+      ) : null}
+    </>
   );
 }

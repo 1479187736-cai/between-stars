@@ -1,8 +1,12 @@
 import Link from "next/link";
 import { AspectContact, StarChart } from "./StarChart";
 import { CopyLinkButton } from "./CopyLinkButton";
+import { ShareCards } from "./ShareCards";
 import { PRODUCT } from "@/lib/config";
 import type { NatalChart, ReportData, SynastryAspect } from "@/lib/types";
+
+const BODY = "text-base leading-[1.65] text-ink/90 md:text-[1.0625rem]";
+const LABEL = "text-[0.8125rem] font-semibold tracking-[0.04em] text-wine md:text-sm";
 
 function ScoreBar({ score }: { score: number }) {
   return (
@@ -39,56 +43,45 @@ export function ReportView({
 }) {
   return (
     <main className="bg-cream">
-      <section className="mx-auto max-w-6xl px-5 pb-16 pt-12 md:px-8 md:pb-24 md:pt-20">
-        <div className="mb-12 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+      <section className="mx-auto max-w-6xl px-5 pb-10 pt-8 md:px-8 md:pb-14 md:pt-12">
+        <div className="mb-7 flex flex-col gap-4 sm:mb-9 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="eyebrow text-wine">{sample ? "Sample report" : "Your private report"}</p>
-            <p className="mt-2 text-xs uppercase tracking-[0.18em] text-muted">
+            <p className={LABEL}>{sample ? "Sample report" : "Your private report"}</p>
+            <p className="mt-1 text-sm text-muted">
               Synastry · {report.scores.overall}/100
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <a
               href={downloadUrl}
-              className="rounded-full bg-ink px-5 py-2.5 text-micro uppercase tracking-[0.18em] text-cream transition-colors hover:bg-wine"
+              className="inline-flex min-h-11 items-center rounded-full bg-ink px-4 text-sm font-medium text-cream transition-colors hover:bg-wine"
             >
               Download PDF
             </a>
             {shareUrl ? (
               <a
-                href={shareUrl}
-                download
-                className="rounded-full border border-ink/20 px-5 py-2.5 text-micro uppercase tracking-[0.18em] text-ink transition-colors hover:border-wine hover:text-wine"
+                href="#share-cards"
+                className="inline-flex min-h-11 items-center rounded-full border border-ink/25 px-4 text-sm font-medium transition-colors hover:border-wine hover:text-wine"
               >
-                Share card
+                Share cards
               </a>
             ) : null}
-            {storyUrl ? (
-              <a
-                href={storyUrl}
-                download
-                className="rounded-full border border-ink/20 px-5 py-2.5 text-micro uppercase tracking-[0.18em] text-ink transition-colors hover:border-wine hover:text-wine"
-              >
-                Story card
-              </a>
-            ) : null}
-            {sharePageUrl ? <CopyLinkButton url={sharePageUrl} /> : null}
           </div>
         </div>
 
-        <div className="grid items-center gap-10 md:grid-cols-[1.1fr_0.9fr] md:gap-16">
-          <div className="animate-fadeUp">
-            <h1 className="break-words font-serif text-[3.4rem] leading-[0.95] tracking-[-0.02em] md:text-[5.2rem]">
+        <div className="grid items-center gap-7 md:grid-cols-[1.15fr_0.85fr] md:gap-12">
+          <div className="min-w-0 animate-fadeUp">
+            <h1 className="break-words font-serif text-[3.25rem] leading-[0.98] tracking-[-0.02em] md:text-[5rem]">
               {report.people.a.name}
               <span className="mx-2 font-normal italic text-wine">&amp;</span>
               {report.people.b.name}
             </h1>
-            <p className="mt-7 font-serif text-3xl leading-tight text-wine md:text-4xl">
+            <p className="mt-4 break-words font-serif text-3xl leading-tight text-wine md:text-4xl">
               {report.theme.title}
             </p>
-            <p className="mt-5 max-w-xl text-[1.02rem] leading-8 text-muted">{report.theme.summary}</p>
+            <p className={`mt-4 max-w-[60ch] break-words ${BODY}`}>{report.theme.summary}</p>
 
-            <div className="mt-8 grid grid-cols-2 gap-x-8 gap-y-4 border-t border-ink/15 pt-6 text-sm sm:grid-cols-4">
+            <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-4 border-t border-ink/15 pt-4 text-sm sm:grid-cols-4">
               {[
                 ["Sun", report.people.a.sun, report.people.b.sun],
                 ["Moon", report.people.a.moon, report.people.b.moon],
@@ -96,7 +89,7 @@ export function ReportView({
                 ["Venus", report.people.a.venus, report.people.b.venus],
               ].map(([label, a, b]) => (
                 <div key={label}>
-                  <p className="text-micro uppercase tracking-[0.18em] text-muted">{label}</p>
+                  <p className="text-[0.8125rem] font-medium text-muted">{label}</p>
                   <p className="mt-1.5 font-serif text-lg">{a}</p>
                   <p className="font-serif text-lg text-wine">{b}</p>
                 </div>
@@ -108,7 +101,7 @@ export function ReportView({
             <div className="relative rounded-[2rem] border border-ink/10 bg-paper p-5 shadow-card md:p-7">
               <div className="absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-gold/60 to-transparent" />
               <StarChart chartA={chartA} chartB={chartB} aspects={aspects} score={report.scores.overall} className="w-full" />
-              <div className="mt-2 flex items-center justify-center gap-6 text-micro uppercase tracking-[0.18em] text-muted">
+              <div className="mt-2 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[0.8125rem] text-muted">
                 <span className="flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-gold" />Support</span>
                 <span className="flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-wine" />Friction / intensity</span>
               </div>
@@ -124,7 +117,7 @@ export function ReportView({
               <p className="eyebrow text-wine">01 · The reading</p>
               <h2 className="mt-3 font-serif text-4xl leading-none md:text-5xl">Six dimensions</h2>
             </div>
-            <p className="max-w-sm text-sm leading-6 text-muted">
+            <p className="max-w-sm text-base leading-relaxed text-muted">
               Each score comes from the same aspect rules. The numbers are a map, not a grade.
             </p>
           </div>
@@ -132,13 +125,16 @@ export function ReportView({
           <div className="grid gap-x-12 gap-y-10 md:grid-cols-2">
             {report.dimensions.map((dimension) => (
               <article key={dimension.key} className="border-t border-ink/15 pt-5">
-                <div className="flex items-baseline justify-between">
-                  <h3 className="text-micro uppercase tracking-[0.18em] text-wine">{dimension.label}</h3>
+                <div className="flex items-baseline justify-between gap-3">
+                  <h3 className="text-base font-semibold text-wine md:text-lg">{dimension.label}</h3>
                   <span className="font-serif text-3xl">{dimension.score}</span>
                 </div>
                 <ScoreBar score={dimension.score} />
-                <p className="mt-4 text-sm leading-7 text-ink/85">{dimension.explanation}</p>
-                <p className="mt-3 text-sm leading-7 text-wine">{dimension.advice}</p>
+                <p className={`mt-4 break-words ${BODY}`}>{dimension.explanation}</p>
+                <div className="mt-4 border-l-2 border-wine/30 pl-4">
+                  <p className={LABEL}>Try this</p>
+                  <p className={`mt-1 break-words ${BODY}`}>{dimension.advice}</p>
+                </div>
               </article>
             ))}
           </div>
@@ -151,44 +147,43 @@ export function ReportView({
             <p className="eyebrow text-wine">02 · The aspects</p>
             <h2 className="mt-3 font-serif text-4xl leading-none md:text-5xl">Three defining contacts</h2>
           </div>
-          <p className="max-w-sm text-sm leading-6 text-muted">
+          <p className="max-w-sm text-base leading-relaxed text-muted">
             Three cross-chart contacts, each holding a gift and a growing edge together.
           </p>
         </div>
 
         <div className="space-y-10">
           {report.aspects.map((aspect, index) => (
-            <article key={`${aspect.title}-${index}`} className="grid gap-6 border-t border-ink/15 pt-6 md:grid-cols-[0.8fr_1.2fr] md:gap-12">
+            <article key={`${aspect.title}-${index}`} className="grid gap-5 border-t border-ink/15 pt-6 lg:grid-cols-[0.32fr_0.68fr] lg:gap-10">
               <div>
-                <p className="font-serif text-4xl text-ink/20">0{index + 1}</p>
-                <h3 className="mt-2 font-serif text-3xl leading-none">{aspect.title}</h3>
-                <p className="mt-3 text-micro uppercase tracking-[0.18em] text-muted">
-                  {aspect.orb} · {aspect.tone}
+                <h3 className="break-words font-serif text-3xl leading-tight">{aspect.title}</h3>
+                <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
+                  <p>{aspect.orb} orb · <span className="capitalize">{aspect.tone}</span></p>
                   {aspect.uncertain ? (
-                    <span className="ml-2 border border-wine/30 px-2 py-0.5 text-micro text-wine">
+                    <span className="border border-wine/30 px-2 py-0.5 text-[0.8125rem] text-wine">
                       Approximate time
                     </span>
                   ) : null}
-                </p>
+                </div>
                 {aspects[index] ? (
                   <AspectContact
                     chartA={chartA}
                     chartB={chartB}
                     aspect={aspects[index]}
-                    className="mt-5 h-12 w-20"
+                    className="mt-3 h-10 w-16 lg:mt-4 lg:h-12 lg:w-20"
                   />
                 ) : null}
               </div>
-              <div>
-                <p className="text-sm leading-7 text-ink/85">{aspect.pattern}</p>
-                <div className="mt-5 grid gap-5 sm:grid-cols-2">
+              <div className="min-w-0">
+                <p className={`break-words ${BODY}`}>{aspect.pattern}</p>
+                <div className="mt-4 grid gap-5 sm:grid-cols-2 sm:gap-7">
                   <div>
-                    <p className="text-micro uppercase tracking-[0.18em] text-wine">The gift</p>
-                    <p className="mt-2 text-sm leading-6 text-muted">{aspect.gift}</p>
+                    <p className={LABEL}>The gift</p>
+                    <p className={`mt-1 break-words ${BODY}`}>{aspect.gift}</p>
                   </div>
                   <div>
-                    <p className="text-micro uppercase tracking-[0.18em] text-wine">The friction</p>
-                    <p className="mt-2 text-sm leading-6 text-muted">{aspect.friction}</p>
+                    <p className={LABEL}>The friction</p>
+                    <p className={`mt-1 break-words ${BODY}`}>{aspect.friction}</p>
                   </div>
                 </div>
               </div>
@@ -202,7 +197,7 @@ export function ReportView({
           <div>
             <p className="eyebrow text-wine">03 · The practice</p>
             <h2 className="mt-3 font-serif text-4xl leading-none md:text-5xl">Three things to try</h2>
-            <p className="mt-5 max-w-sm text-sm leading-7 text-muted">
+            <p className="mt-5 max-w-sm text-base leading-relaxed text-muted">
               Small experiments for the next few weeks. Choose one. Notice what shifts.
             </p>
           </div>
@@ -212,67 +207,52 @@ export function ReportView({
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-wine/40 font-serif text-sm text-wine">
                   {index + 1}
                 </span>
-                <p className="text-sm leading-7 text-ink/85">{action}</p>
+                <p className={`min-w-0 break-words ${BODY}`}>{action}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-5 py-16 md:px-8 md:py-24">
-        <div className="grid gap-8 md:grid-cols-[0.9fr_1.1fr] md:items-center">
-          <div>
-            <p className="eyebrow text-wine">04 · Share the feeling</p>
-            <h2 className="mt-3 font-serif text-4xl leading-none md:text-5xl">A card for the group chat</h2>
-            <p className="mt-5 max-w-md text-sm leading-7 text-muted">
-              Names, theme, score and your two-chart map. No birth dates, birthplaces or contact details. Share it
-              only if you want to.
-            </p>
-            {shareUrl ? (
-              <div className="mt-7 flex flex-wrap gap-3">
-                <a
-                  href={shareUrl}
-                  download
-                  className="inline-flex rounded-full border border-ink/20 px-5 py-2.5 text-micro uppercase tracking-[0.18em] transition-colors hover:border-wine hover:text-wine"
+      <section id="share-cards" className="mx-auto max-w-6xl scroll-mt-20 px-5 py-14 md:px-8 md:py-20">
+        {shareUrl ? <ShareCards squareUrl={shareUrl} storyUrl={storyUrl} /> : (
+          <div className="grid gap-8 md:grid-cols-[0.9fr_1.1fr] md:items-center">
+            <div>
+              <h2 className="font-serif text-4xl leading-none md:text-5xl">Share cards</h2>
+              <p className="mt-5 max-w-md text-base leading-relaxed text-muted">
+                Take a line from your reading and a question you can ask each other. Choose a square card for a
+                message or a vertical card for your Story.
+              </p>
+              {sample ? (
+                <Link
+                  href="/create"
+                  className="mt-7 inline-flex min-h-11 items-center rounded-full bg-wine px-5 py-2.5 text-sm font-medium text-cream transition-colors hover:bg-ink"
                 >
-                  Download square card
-                </a>
-                {storyUrl ? (
-                  <a
-                    href={storyUrl}
-                    download
-                    className="inline-flex rounded-full border border-ink/20 px-5 py-2.5 text-micro uppercase tracking-[0.18em] transition-colors hover:border-wine hover:text-wine"
-                  >
-                    Download story card
-                  </a>
-                ) : null}
+                  Create your own report · {PRODUCT.priceLabel}
+                </Link>
+              ) : null}
+            </div>
+
+            <div className="relative overflow-hidden border border-ink/10 bg-paper px-6 py-8 text-ink shadow-soft md:px-8">
+              <p className="text-sm font-medium text-wine">Between Stars</p>
+              <div className="mt-5 border-y border-ink/10 py-3">
+                <StarChart chartA={chartA} chartB={chartB} aspects={aspects} score={report.share.score} />
               </div>
-            ) : null}
-            {sample ? (
-              <Link
-                href="/create"
-                className="mt-7 inline-flex rounded-full bg-wine px-6 py-3 text-micro uppercase tracking-[0.18em] text-cream transition-colors hover:bg-ink"
-              >
-                Create your own — launch price {PRODUCT.priceLabel}
-              </Link>
-            ) : null}
-          </div>
-
-          <div className="relative overflow-hidden border border-ink/10 bg-paper px-6 py-8 text-ink shadow-soft md:px-8">
-            <p className="relative text-micro uppercase tracking-[0.24em] text-wine">Between Stars</p>
-            <div className="relative mt-5 border-y border-ink/10 py-3">
-              <StarChart chartA={chartA} chartB={chartB} aspects={aspects} score={report.share.score} />
-            </div>
-            <p className="relative mt-6 font-serif text-4xl leading-none md:text-5xl">{report.share.headline}</p>
-            <p className="relative mt-4 font-serif text-xl italic text-wine">{report.theme.title}</p>
-            <div className="relative mt-8 flex items-end justify-between gap-5 text-micro uppercase leading-5 tracking-[0.18em] text-muted">
-              <p>A private reading for two</p>
-              <p className="text-right">betweenstars.cc</p>
+              <p className="mt-6 break-words font-serif text-4xl leading-none">{report.share.headline}</p>
+              <p className="mt-2 font-serif text-xl italic text-wine">{report.theme.title}</p>
+              <p className="mt-5 text-sm text-muted">betweenstars.cc</p>
             </div>
           </div>
-        </div>
+        )}
 
-        <div className="mt-14 border-t border-ink/15 pt-6 text-xs leading-6 text-muted">
+        {sharePageUrl ? (
+          <div className="mt-9 flex flex-wrap items-center gap-3 border-t border-ink/15 pt-5">
+            <p className="text-sm leading-6 text-muted">Anyone with the private report link can open the full report.</p>
+            <CopyLinkButton url={sharePageUrl} label="Copy private report link" />
+          </div>
+        ) : null}
+
+        <div className="mt-10 border-t border-ink/15 pt-6 text-sm leading-6 text-muted">
           <p>
             {report.timeKnown.a && report.timeKnown.b
               ? "Both birth times were provided, so rising signs are shown and time-sensitive placements are read as exact. This edition reads planets and aspects; it does not use house overlays."

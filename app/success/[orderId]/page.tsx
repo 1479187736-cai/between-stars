@@ -30,41 +30,40 @@ export default async function SuccessPage({
   const successUrl = `${appUrl()}/success/${order.id}?token=${order.accessToken}`;
   const reference = order.id.slice(0, 8).toUpperCase();
   const supportHref = `mailto:${PRODUCT.supportEmail}?subject=${encodeURIComponent(
-    `Report link request — ${reference}`,
+    `Report help — ${reference}`,
   )}`;
+  const reportPath = `/report/${order.accessToken}`;
+  const ready = order.status === "ready" && Boolean(order.report);
 
   return (
     <>
       <SiteHeader />
       <main className="bg-cream">
-        <section className="mx-auto max-w-2xl px-5 py-16 md:px-8 md:py-24">
-          <p className="eyebrow text-wine">Thank you</p>
-          <h1 className="mt-5 break-words font-serif text-5xl leading-[0.95] md:text-6xl">
-            {order.chartA.input.name}
-            <span className="mx-2 italic text-wine">&amp;</span>
-            {order.chartB.input.name}
-          </h1>
-          <p className="mt-4 font-serif text-2xl text-wine">{order.preview.theme}</p>
-          <p className="mt-5 max-w-lg text-sm leading-7 text-muted">
-            Your payment is being confirmed on the server, then the full reading is written from your real
-            chart calculations.
-          </p>
+        <section className="mx-auto max-w-3xl px-5 py-9 md:px-8 md:py-16">
+          <div className="border border-ink/15 border-t-2 border-t-wine bg-paper px-5 py-7 sm:px-10 sm:py-10">
+            <StatusPoller
+              orderId={order.id}
+              token={order.accessToken}
+              initialStatus={order.status}
+              initialDelivery={ready ? { reportUrl: reportPath, pdfUrl: `/api/reports/${order.accessToken}/pdf` } : undefined}
+              reportName={`${order.chartA.input.name} & ${order.chartB.input.name}`}
+              theme={order.report?.theme.title ?? order.preview.theme}
+              supportHref={supportHref}
+              previewHref={`/preview/${order.id}?token=${order.accessToken}`}
+            />
+          </div>
 
-          <div className="mt-8 border border-gold/40 bg-paper p-6 md:p-7">
-            <p className="eyebrow text-wine">Save this page</p>
-            <p className="mt-3 text-sm leading-7 text-ink/85">
-              This is the only place we deliver your report, and we do not email it automatically. Bookmark
-              this page now (Ctrl/Cmd + D), or copy the private link somewhere safe. When generation
-              finishes, the report and PDF download appear below.
+          <div className="mt-7 border-t border-ink/15 pt-5">
+            <h2 className="text-base font-semibold">Save your report link</h2>
+            <p className="mt-2 max-w-lg text-sm leading-6 text-muted">
+              Save this link so you can reopen your report. We don&rsquo;t email it automatically, and anyone
+              with the link can open it.
             </p>
             <div className="mt-4 flex flex-wrap items-center gap-3">
               <CopyLinkButton url={successUrl} label="Copy private link" />
-              <span className="text-micro leading-5 text-muted">
-                Anyone with this link can open the report.
-              </span>
             </div>
-            <p className="mt-4 border-t border-ink/10 pt-4 text-xs leading-6 text-muted">
-              Order reference <span className="font-mono text-ink">{reference}</span>. If you lose the link,
+            <p className="mt-4 text-sm leading-6 text-muted">
+              Order reference <span className="font-mono font-medium text-ink">{reference}</span>. If you lose the link,
               email{" "}
               <a
                 href={supportHref}
@@ -76,21 +75,9 @@ export default async function SuccessPage({
             </p>
           </div>
 
-          <div className="mt-6 border border-ink/15 bg-paper p-7 md:p-9">
-            <StatusPoller orderId={order.id} token={order.accessToken} initialStatus={order.status} />
-          </div>
-
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 text-xs text-muted">
-            <Link
-              href={`/preview/${order.id}?token=${order.accessToken}`}
-              className="underline decoration-ink/20 underline-offset-4 hover:text-wine"
-            >
-              Back to preview
-            </Link>
-            <Link href="/terms" className="underline decoration-ink/20 underline-offset-4 hover:text-wine">
-              Terms &amp; refunds
-            </Link>
-          </div>
+          <Link href="/terms" className="mt-4 inline-block text-sm text-muted underline underline-offset-4 hover:text-wine">
+            Terms &amp; refunds
+          </Link>
         </section>
       </main>
       <SiteFooter />
