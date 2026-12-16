@@ -275,7 +275,7 @@ export default function HomePage() {
                   <MaskedText text="before you pay." delay={120} />
                 </h2>
                 <p className="mt-6 max-w-md text-sm leading-7 text-muted">
-                  Enter two birth dates and get the relationship theme, one genuine strength and one pattern worth noticing — instantly. No account, no blurred preview, no email required.
+                  Enter each person&apos;s name or nickname, birth date, and birth city and country. You can continue without an exact birth time. The free preview shows your relationship theme, one genuine strength, and one pattern worth noticing. No account or email required.
                 </p>
                 <Link
                   href="/create"
