@@ -31,6 +31,7 @@ export async function createWaffoCheckout(order: Order): Promise<{ mode: "waffo"
     {
       productId: process.env.WAFFO_PRODUCT_ID!,
       currency: PRODUCT.currency,
+      language: "en",
       successUrl: `${appUrl()}/success/${order.id}?token=${order.accessToken}`,
       metadata: { orderId: order.id },
       orderMerchantExternalId: order.id,
