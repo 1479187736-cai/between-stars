@@ -27,8 +27,8 @@ fi
 umask 077
 env_tmp=$(mktemp .env.hasdata.XXXXXX)
 trap 'rm -f -- "$env_tmp"' EXIT
-sed -E '/^[[:space:]]*(export[[:space:]]+)?(INSTAGRAM_PUBLIC_HANDLE|HASDATA_API_KEY)[[:space:]]*=/d' .env > "$env_tmp"
-printf '\nINSTAGRAM_PUBLIC_HANDLE=donnetta2155321\nHASDATA_API_KEY=%s\n' "$key" >> "$env_tmp"
+sed -E '/^[[:space:]]*(export[[:space:]]+)?(INSTAGRAM_PUBLIC_HANDLE|TIKTOK_PUBLIC_HANDLE|HASDATA_API_KEY)[[:space:]]*=/d' .env > "$env_tmp"
+printf '\nINSTAGRAM_PUBLIC_HANDLE=donnetta2155321\nTIKTOK_PUBLIC_HANDLE=betweenus2988\nHASDATA_API_KEY=%s\n' "$key" >> "$env_tmp"
 unset key
 chown --reference=.env "$env_tmp"
 mv -- "$env_tmp" .env
