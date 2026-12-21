@@ -5,25 +5,12 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import type { Dimension } from "@/lib/types";
 import { ReadingSky } from "./ReadingSky";
-import { isRealDate } from "@/lib/birth-date";
-import { birthdayReading, solarSign } from "@/lib/birthday-reading";
+import { BirthdayForm, useBirthdays } from "./BirthdayForm";
+import { birthdayReading } from "@/lib/birthday-reading";
 import { getTopic, topics, topicKeys, type Topic } from "@/lib/topics";
 import { track } from "@/lib/track";
 import { ConnectionCard } from "./ConnectionCard";
 import { CreateLink } from "./CreateLink";
-
-function format(raw: string) {
-  if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw.slice(5).replace("-", "/") + "/" + raw.slice(0, 4);
-  const parts = raw.trim().match(/^(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{4})$/);
-  if (parts) return [parts[1].padStart(2, "0"), parts[2].padStart(2, "0"), parts[3]].join("/");
-  const digits = raw.replace(/\D/g, "").slice(0, 8);
-  return [digits.slice(0, 2), digits.slice(2, 4), digits.slice(4)].filter(Boolean).join("/");
-}
-
-function iso(value: string) {
-  const [month, day, year] = value.split("/");
-  return `${year}-${month}-${day}`;
-}
 
 function useReadingTopic() {
   return getTopic(useSearchParams().get("topic"));
@@ -61,23 +48,19 @@ function SampleDimensions({ dimensions, initial }: { dimensions: Dimension[]; in
 
 export function BirthdayReading() {
   const topic = useReadingTopic();
-  const [values, setValues] = useState(["", ""]);
-  const [errors, setErrors] = useState([false, false]);
+  const dates = useBirthdays();
+  const { signs, first, second } = dates;
   const [result, setResult] = useState(false);
-  const started = useRef(false);
   const heading = useRef<HTMLHeadingElement>(null);
-  const first = iso(values[0]);
-  const second = iso(values[1]);
   const reading = result ? birthdayReading(first, second, topic) : null;
   const current = topics[topic];
-  const signs = [first, second].map(date => isRealDate(date) ? solarSign(date) : null);
 
   useEffect(() => {
     if (result) heading.current?.focus();
   }, [result]);
 
   function choose(next: Topic) {
-    if (result) saveBirthdays(next);
+    if (result) dates.save(next);
     track(`topic_${next}`);
     const url = new URL(location.href);
     url.searchParams.set("topic", next);
@@ -86,37 +69,17 @@ export function BirthdayReading() {
     document.getElementById("reading")?.scrollIntoView();
   }
 
-  function saveBirthdays(selected: Topic) {
-    try {
-      sessionStorage.setItem("between-stars-birthdays", JSON.stringify({ dates: [first, second], topic: selected }));
-    } catch {
-      // The reading also works with browser storage disabled.
-    }
-  }
-
   function editBirthdays() {
+    dates.forget();
     setResult(false);
     document.getElementById("reading")?.scrollIntoView();
-    try {
-      sessionStorage.removeItem("between-stars-birthdays");
-    } catch {
-      // Storage can be blocked by an in-app browser.
-    }
   }
 
-  function reveal(event: React.FormEvent) {
-    event.preventDefault();
-    const invalid = [first, second].map(date => !isRealDate(date));
-    setErrors(invalid);
-    if (invalid.includes(true)) {
-      track("quick_invalid");
-      document.getElementById(`birthday-${invalid.indexOf(true)}`)?.focus();
-      return;
-    }
+  function reveal() {
     setResult(true);
     track("quick_result");
     track(`topic_${topic}`);
-    saveBirthdays(topic);
+    dates.save(topic);
   }
 
   return <>
@@ -127,8 +90,15 @@ export function BirthdayReading() {
         <h1 ref={heading} tabIndex={-1}>{reading.title}</h1>
         <p key={topic} className="reading-lead">{reading.lead}</p>
         <p>{reading.instincts}</p>
-        <h2>{reading.secondary === "conflict" ? "Where you might miss each other" : "What draws you in"}</h2>
-        <p>{reading.contrast}</p>
+        {topic === "memories" ? <>
+          <h2>Something to keep for yourself</h2>
+          <p>Finish this sentence in a note to yourself. “When we were together, I loved how I could…” Choose one small way to do that again this week, alone or with a friend.</p>
+        </> : <>
+          <h2>{topic === "conflict" ? "What draws you back together" : "Where you might miss each other"}</h2>
+          <p>{reading.contrast}</p>
+          <h2>{topic === "conflict" ? "A way to break the pattern" : "Something to try"}</h2>
+          <p>{reading.practice}</p>
+        </>}
         <p className="solar-note">{reading.uncertain ? "A birthday falls near a sign change. Add birth cities and times to check the signs." : "Based on approximate Sun signs at noon UTC. Add birth cities for a two-chart preview."}</p>
         <CreateLink className="sky-action" topic={topic}>Compare our birth charts free <span aria-hidden="true">→</span></CreateLink>
         <div className="sky-tools">
@@ -136,32 +106,11 @@ export function BirthdayReading() {
           <button type="button" className="sky-link" onClick={editBirthdays}>Edit birthdays</button>
         </div>
       </div> : <>
+        <p className="engraved">Free birthday reading</p>
         <h1 key={topic}>{current.title}<br /><em>{current.accent}</em></h1>
-        <p className="sky-subtitle">Enter two birthdays for a free astrology reading.</p>
-        <form className="sky-form" onSubmit={reveal} noValidate>
-          <div className="sky-dates">
-            {values.map((value, i) => <label key={i}>
-              <span className="date-label">
-                {i ? "Their birthday" : "Your birthday"}
-                <span aria-live="polite">{signs[i] && (signs[i]?.uncertain ? "≈ " : "")}{signs[i]?.name}</span>
-              </span>
-              <span className="date-wrap">
-                <input id={`birthday-${i}`} inputMode="numeric" aria-label={i ? "Their birthday" : "Your birthday"} autoComplete="off" required value={value}
-                  placeholder="MM/DD/YYYY" aria-invalid={errors[i]} aria-describedby={errors[i] ? "date-error" : undefined}
-                  onChange={event => {
-                    if (!started.current) { track("quick_start"); started.current = true; }
-                    const updated = format(event.target.value);
-                    setValues(values.map((v, j) => i === j ? updated : v));
-                    setErrors(errors.map((err, j) => i === j ? false : err));
-                  }} />
-                <span className={i ? "moon-icon" : "sun-icon"} aria-hidden="true">{i ? "☾" : "☼"}</span>
-              </span>
-            </label>)}
-          </div>
-          {errors.some(Boolean) && <p role="alert" id="date-error">Use MM/DD/YYYY for each birthday, from 1900 through today.</p>}
-          <button className="sky-action" type="submit">Reveal our connection <span aria-hidden="true">→</span></button>
-        </form>
-        <p className="sky-note">No sign-up or card needed <span>·</span> <Link href="/sample">See a sample</Link></p>
+        <p className="sky-subtitle">{current.hint}</p>
+        <BirthdayForm dates={dates} onResult={reveal} />
+        <p className="sky-note">No sign-up needed <span>·</span> <Link href="/compatibility">Only know your signs?</Link></p>
       </>}
     </section>
     <section className="sky-topics" id="questions">

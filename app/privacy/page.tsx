@@ -37,10 +37,10 @@ export default function PrivacyPage() {
 
             <h2 className="mt-8 font-serif text-2xl leading-tight text-ink">What we collect</h2>
             <p>
-              The birthday reading runs on your device. Your browser can keep the dates in this tab for
-              the detailed form. The free card includes Sun signs and a reading, with no names or dates.
+              The birthday reading, moon match and personality quiz run on your device. Your browser can reuse birthdays in this tab for
+              the moon match, birthday reading and detailed form. Free cards show the reading without names, birth dates or individual answers.
               We count which reading topics people choose and whether they start or finish the reading.
-              The birthday values are excluded from analytics.
+              We count tool visits, starts, results and card shares or downloads. Birthdays and individual quiz answers are excluded from analytics.
             </p>
             <p>
               To calculate a synastry report we collect two names or nicknames, two birth dates, two birth

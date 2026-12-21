@@ -17,6 +17,22 @@ const DEVICES: Record<string, string> = {
   unknown: "未知设备",
 };
 
+const landingNames: Record<string, string> = {
+  "/": "首页",
+  "/moon-match": "月相配对",
+  "/love-quiz": "爱情人格测试",
+  "/compatibility": "星座配对",
+  "/compatibility/*": "星座配对详情",
+  "/sample": "样例报告",
+  "/create": "合盘表单",
+  "/preview/*": "合盘预览",
+  "/checkout/*": "付款页",
+  "/success/*": "付款成功页",
+  "/report/*": "完整报告",
+  "/privacy": "隐私政策",
+  "/terms": "服务条款",
+};
+
 const funnel = [
   ["quick_start", "开始输入生日"],
   ["quick_result", "看到生日解读"],
@@ -38,6 +54,12 @@ function sourceLabel(code: string | null) {
   return code ? TRAFFIC_SOURCES[code] ?? "未知" : "无历史明细";
 }
 
+const tools = [
+  ["moon", "月相配对"],
+  ["quiz", "爱情人格测试"],
+  ["zodiac", "星座配对"],
+] as const;
+
 function activity(steps: number) {
   if (steps & TRAFFIC_STEPS.report_view) return "已打开完整报告";
   if (steps & TRAFFIC_STEPS.checkout_click) return "已点击付款";
@@ -50,8 +72,16 @@ function activity(steps: number) {
   if (steps & TRAFFIC_STEPS.create_click) return "已点击免费预览";
   if (steps & TRAFFIC_STEPS.quick_share) return "已分享或下载卡片";
   if (steps & TRAFFIC_STEPS.quick_result) return "已看到生日解读";
+  for (const [key, name] of tools) {
+    if (steps & TRAFFIC_STEPS[`${key}_share`]) return name + " · 已分享或下载";
+    if (steps & TRAFFIC_STEPS[`${key}_result`]) return name + " · 已查看结果";
+    if (steps & TRAFFIC_STEPS[`${key}_start`]) return name + " · 已开始";
+  }
   if (steps & TRAFFIC_STEPS.quick_invalid) return "生日校验未通过";
   if (steps & TRAFFIC_STEPS.quick_start) return "已开始输入生日";
+  for (const [key, name] of tools) {
+    if (steps & TRAFFIC_STEPS[`${key}_view`]) return name + " · 已打开";
+  }
   return steps & TRAFFIC_STEPS.sample_view ? "已查看样例" : "已访问";
 }
 
@@ -156,6 +186,30 @@ export default async function AdminOverviewPage({ searchParams }: {
       </div>
 
       <section className="mt-5 border border-ink/10 bg-paper">
+        <div className="px-4 py-4 sm:px-5">
+          <h2 className="text-lg font-semibold">免费工具使用情况</h2>
+          <p className="mt-1 text-xs leading-5 text-muted">按浏览器每日去重。查看率为看到结果的访客占打开工具访客的比例，包含直接访问配对详情的访客。</p>
+        </div>
+        <div className="overflow-x-auto px-4 pb-2 sm:px-5">
+          <table className="w-full min-w-[32rem] text-right text-sm tabular-nums">
+            <thead className="text-muted [&_th]:pb-3"><tr>
+              <th className="text-left">工具</th><th>打开</th><th>开始操作</th><th>查看结果</th><th>查看率</th><th>分享或下载</th>
+            </tr></thead>
+            <tbody>{tools.map(([key, name]) => {
+              const views = counts[`${key}_view`];
+              const results = counts[`${key}_result`];
+              return <tr key={key} className="border-t border-ink/10">
+                <th className="py-3 text-left font-medium">{name}</th>
+                <td>{views}</td><td>{counts[`${key}_start`]}</td><td>{results}</td>
+                <td>{views ? (100 * results / views).toFixed(1) + "%" : "—"}</td>
+                <td>{counts[`${key}_share`]}</td>
+              </tr>;
+            })}</tbody>
+          </table>
+        </div>
+      </section>
+
+      <section className="mt-5 border border-ink/10 bg-paper">
         <div className="flex items-center justify-between gap-3 px-4 py-4 sm:px-5">
           <h2 className="text-lg font-semibold">流量来源</h2>
           <Link href="/admin/videos" className="text-sm text-wine underline-offset-4 hover:underline">推广链接 →</Link>
@@ -210,7 +264,7 @@ export default async function AdminOverviewPage({ searchParams }: {
                       {entry.referrer || entry.campaign ? <span className="block break-all text-xs text-muted">{[entry.referrer, entry.campaign].filter(Boolean).join(" · ")}</span> : null}
                     </td>
                     <td className="px-4 py-2">{entry.device ? DEVICES[entry.device] ?? "—" : "—"}</td>
-                    <td className="px-4 py-2 font-mono text-xs">{entry.landing ?? "—"}</td>
+                    <td className="px-4 py-2">{entry.landing ? landingNames[entry.landing] ?? entry.landing : "—"}</td>
                     <td className="px-4 py-2">{entry.steps ? activity(entry.steps) : entry.first_seen_at ? "已访问" : "—"}</td>
                   </tr>
                 ))}

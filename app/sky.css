@@ -250,7 +250,7 @@
   .star-map.right { right: 3%; top: 10%; }
   .star-map span { font-size: 19px; }
 }
-@media (max-width: 860px) {
+@media (max-width: 999px) {
   .site-head > div { height: 66px; gap: 10px; padding: 0 15px; }
   .site-head .wordmark { font-size: 23px; gap: 4px; }
   .site-head svg { width: 32px; }
@@ -261,6 +261,8 @@
   .site-menu summary span { display: block; height: 1px; width: 22px; background: var(--pearl); }
   .site-menu nav { position: absolute; top: 100%; right: 12px; padding: 10px; flex-direction: column; gap: 0; background: #1c1935; border: 1px solid #eddaa34a; border-radius: 12px; box-shadow: 0 12px 30px #0b082745; }
   .site-menu nav a { padding: 13px 18px; }
+}
+@media (max-width: 860px) {
   .sample-spread { column-gap: 5%; }
   .sample-bars button { grid-template-columns: 144px 1fr 21px; gap: 9px; padding-inline: 6px; }
   .star-map { width: 12%; }

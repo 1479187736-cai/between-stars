@@ -13,9 +13,10 @@ export function SiteHeader({ home = false }: { home?: boolean }) {
           <BrandMark className="h-10 w-10" />Between Stars
         </Link>
         <nav aria-label="Main">
-          <Link href={`${base}#how-it-works`}>How it works</Link>
+          <Link href="/compatibility">Zodiac matches</Link>
+          <Link href="/moon-match">Moon phases</Link>
+          <Link href="/love-quiz">Love quiz</Link>
           <Link href="/sample">Sample report</Link>
-          <Link href={`${base}#faq`}>FAQ</Link>
         </nav>
         <Link className="site-start" href={`${base}#reading`}>Free reading <span aria-hidden="true">✧</span></Link>
         <SiteMenu home={home} />
@@ -57,7 +58,13 @@ export function SiteFooter() {
               </ul>
             </div>
             <div className="col-span-2 sm:col-span-1">
-              <p className="mb-4 text-micro uppercase tracking-[0.18em]">A note</p>
+              <p className="mb-4 text-micro uppercase tracking-[0.18em]">Discover</p>
+              <ul className="mb-4 space-y-2.5">
+                <li><Link href="/compatibility">Zodiac matches</Link></li>
+                <li><Link href="/moon-match">Moon phases</Link></li>
+                <li><Link href="/love-quiz">Love quiz</Link></li>
+                <li><Link href="/#faq">FAQ</Link></li>
+              </ul>
               <p className="text-sm leading-6">
                 Use these symbolic readings for entertainment and self-reflection.
               </p>

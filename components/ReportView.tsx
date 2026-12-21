@@ -163,7 +163,7 @@ export function ReportView({
               <div>
                 <h3 className="break-words font-serif text-3xl leading-tight">{aspect.title}</h3>
                 <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
-                  <p>{aspect.orb} orb · <span className="capitalize">{aspect.tone}</span></p>
+                  <p>{aspect.orb} · <span className="capitalize">{aspect.tone}</span></p>
                   {aspect.uncertain ? (
                     <span className="border border-wine/30 px-2 py-0.5 text-[0.8125rem] text-wine">
                       Approximate time

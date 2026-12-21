@@ -20,6 +20,9 @@ export function SiteMenu({ home }: { home: boolean }) {
     <summary aria-label="Menu"><span /><span /></summary>
     <nav onClick={() => { if (menu.current) menu.current.open = false; }}>
       <Link href={`${base}#reading`}>Birthday reading</Link>
+      <Link href="/compatibility">Zodiac matches</Link>
+      <Link href="/moon-match">Moon phases</Link>
+      <Link href="/love-quiz">Love quiz</Link>
       <Link href={`${base}#how-it-works`}>How it works</Link>
       <Link href="/sample">Sample report</Link>
       <Link href={`${base}#faq`}>FAQ</Link>

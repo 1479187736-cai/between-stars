@@ -18,6 +18,18 @@ export const TRAFFIC_STEPS = {
   topic_connection: 65536,
   topic_future: 131072,
   report_view: 262144,
+  moon_view: 524288,
+  moon_start: 1048576,
+  moon_result: 2097152,
+  moon_share: 4194304,
+  quiz_view: 8388608,
+  quiz_start: 16777216,
+  quiz_result: 33554432,
+  quiz_share: 67108864,
+  zodiac_view: 134217728,
+  zodiac_start: 268435456,
+  zodiac_result: 536870912,
+  zodiac_share: 1073741824,
 } as const;
 
 export const TRAFFIC_SOURCES: Record<string, string> = {
@@ -61,6 +73,8 @@ export function publicLanding(path: unknown) {
     return path;
   }
   if (typeof path !== "string") return "其他页面";
+  if (["/moon-match", "/love-quiz", "/compatibility", "/compatibility/*"].includes(path)) return path;
+  if (path.startsWith("/compatibility/")) return "/compatibility/*";
   // Never send or persist a private order ID, report token or query string.
   const base = path.split("/")[1];
   return ["preview", "success", "report", "checkout"].includes(base) ? `/${base}/*` : "其他页面";

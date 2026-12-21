@@ -4,6 +4,7 @@ import { appUrl } from "@/lib/config";
 import { TrackVisitor } from "@/components/TrackVisitor";
 import "./globals.css";
 import "./sky.css";
+import "./collection.css";
 
 const serif = Cormorant_Garamond({
   subsets: ["latin"],
@@ -29,17 +30,10 @@ export const metadata: Metadata = {
     "Explore your connection with two birthdays. Get a free Sun sign reading and share card, then compare your birth charts.",
   keywords: ["synastry", "birth chart compatibility", "relationship astrology", "couples report"],
   openGraph: {
-    title: "Between Stars — Free astrology compatibility reading for two",
-    description:
-      "Explore your connection with two birthdays. Get a free Sun sign reading and share card, then compare your birth charts.",
     type: "website",
     siteName: "Between Stars",
   },
-  twitter: {
-    card: "summary_large_image",
-    title: "Between Stars — Free astrology compatibility reading for two",
-    description: "Explore your connection with two birthdays. Get a free Sun sign reading and share card, then compare your birth charts.",
-  },
+  twitter: { card: "summary_large_image" },
   robots: { index: true, follow: true },
 };
 
