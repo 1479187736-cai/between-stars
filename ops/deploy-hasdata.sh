@@ -4,37 +4,52 @@ set -euo pipefail
 app=/opt/between-stars
 service=between-stars
 if [[ $EUID -ne 0 ]]; then
-  echo '请用 sudo bash 执行此脚本。' >&2
+  echo '请在服务器上以 root 执行。' >&2
   exit 1
 fi
 cd "$app"
-node -e 'require("node:sqlite")'
 
-work=$(mktemp -d /opt/between-stars-hasdata.XXXXXX)
+exec 9>/run/lock/between-stars-hasdata-deploy.lock
+flock -n 9 || { echo 'HasData 部署已在运行。' >&2; exit 1; }
+node -e 'require("node:sqlite")'
+test -s .next/BUILD_ID
+systemctl is-active --quiet "$service"
+curl --fail --silent --show-error --max-time 5 http://127.0.0.1:3000/api/health
+printf '\n'
+
+work=$(mktemp -d /opt/between-stars-hasdata-v2.XXXXXX)
+stage="$work/stage"
 patch="$work/hasdata.patch"
 patched=0
-stopped=0
-saved_build=0
+switching=0
 
-rollback() {
+cleanup() {
   local result=$?
-  trap - EXIT
+  trap - EXIT HUP INT TERM
   if (( result == 0 )); then
     rm -rf -- "$work"
     return
   fi
   set +e
-  if (( saved_build )); then
+  if [[ -d "$work/previous-build" ]]; then
     systemctl stop "$service"
     if [[ -e .next ]]; then mv -- .next "$work/failed-build"; fi
     mv -- "$work/previous-build" .next
   fi
   if (( patched )); then git apply -R "$patch"; fi
-  if (( stopped )); then systemctl start "$service"; fi
-  printf '部署失败。请检查服务状态及日志。部署文件目录：%s\n' "$work" >&2
+  if (( switching )); then
+    systemctl start "$service"
+    printf '切换失败，已尝试恢复原构建。\n' >&2
+  else
+    printf '预构建失败，线上服务未停止。\n' >&2
+  fi
+  printf '部署诊断目录：%s\n' "$work" >&2
   exit "$result"
 }
-trap rollback EXIT
+trap cleanup EXIT
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
 cat > "$patch" <<'HASDATA_PATCH'
 diff --git a/.env.example b/.env.example
@@ -204,34 +219,41 @@ index 7fa318e..b5cf22b 100644
    const user = required("INSTAGRAM_USER_ID");
 HASDATA_PATCH
 
-systemctl is-active --quiet "$service"
-test -s .next/BUILD_ID
-
+needs_patch=1
 if git apply -R --check "$patch" >/dev/null 2>&1; then
-  echo 'HasData 补丁已应用，继续构建。'
+  needs_patch=0
 else
   git apply --check "$patch"
+fi
+
+mkdir "$stage"
+tar --exclude='./.git' --exclude='./.next*' --exclude='./.data' \
+  --exclude='./node_modules' --exclude='./.hasdata-deploy.*' -cf - . | tar -xf - -C "$stage"
+cp -a --reflink=auto "$app/node_modules" "$stage/node_modules"
+if (( needs_patch )); then
+  (cd "$stage" && git apply "$patch")
+fi
+
+printf '正在独立目录构建，网站继续运行。\n'
+(cd "$stage" && DATABASE_PATH="$work/build.db" npm run build)
+test -s "$stage/.next/BUILD_ID"
+
+if (( needs_patch )); then
   git apply "$patch"
   patched=1
 fi
-
+switching=1
 systemctl stop "$service"
-stopped=1
 mv -- .next "$work/previous-build"
-saved_build=1
-npm run build
+mv -- "$stage/.next" .next
 systemctl start "$service"
-ready=0
+
 for attempt in {1..20}; do
-  if curl --fail --silent --max-time 2 --output /dev/null http://127.0.0.1:3000/api/health; then
-    ready=1
-    break
+  if curl --fail --silent --max-time 2 http://127.0.0.1:3000/api/health; then
+    printf '\nHasData 已部署。\n'
+    exit 0
   fi
   sleep 1
 done
-if (( ! ready )); then
-  journalctl -u "$service" -n 15 --no-pager
-  exit 1
-fi
-systemctl is-active "$service"
-echo 'HasData 已部署。接下来输入 API Key 来运行首次同步。'
+journalctl -u "$service" -n 15 --no-pager
+exit 1
