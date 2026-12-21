@@ -20,6 +20,7 @@ printf '\n'
 work=$(mktemp -d /opt/between-stars-public-tiktok.XXXXXX)
 stage="$work/stage"
 switched=0
+deployed=0
 
 rollback() {
   local result=$?
@@ -33,12 +34,17 @@ rollback() {
     systemctl stop "$service"
     cp -a -- "$work/social-sync.ts" lib/social-sync.ts
     cp -a -- "$work/social-dashboard.ts" lib/social-dashboard.ts
+    if [[ -e "$work/previous.env" ]]; then
+      cp -a -- "$work/previous.env" .env
+    fi
     if [[ -e "$work/previous-build" ]]; then
       rm -rf -- .next
       mv -- "$work/previous-build" .next
     fi
     systemctl start "$service"
     printf '切换失败，已尝试恢复原代码和构建。\n' >&2
+  elif (( deployed )); then
+    printf 'TikTok 代码已部署，首次同步失败。网站仍在运行。\n' >&2
   else
     printf '预构建失败，线上服务未停止。\n' >&2
   fi
@@ -51,7 +57,9 @@ trap 'exit 130' INT
 trap 'exit 143' TERM
 
 mkdir "$stage"
-tar --exclude='./.git' --exclude='./.next*' --exclude='./.data' +  --exclude='./node_modules' --exclude='./.hasdata-deploy.*' +  --exclude='./.hasdata-tiktok.*' -cf - . | tar -xf - -C "$stage"
+tar --exclude='./.git' --exclude='./.next*' --exclude='./.data' \
+  --exclude='./node_modules' --exclude='./.hasdata-deploy.*' \
+  --exclude='./.hasdata-tiktok.*' -cf - . | tar -xf - -C "$stage"
 cp -a --reflink=auto "$app/node_modules" "$stage/node_modules"
 
 python3 - "$stage" <<'PY'
@@ -155,8 +163,17 @@ PY
 
 (cd "$stage" && DATABASE_PATH="$work/build.db" npm run build)
 test -s "$stage/.next/BUILD_ID"
+if ! grep -Eq '^HASDATA_API_KEY=hd_[[:alnum:]]+$' .env; then
+  echo '服务器 .env 中没有有效的 HasData API Key。' >&2
+  exit 1
+fi
+sed -E '/^[[:space:]]*(export[[:space:]]+)?(INSTAGRAM_PUBLIC_HANDLE|TIKTOK_PUBLIC_HANDLE)=/d' .env > "$work/new.env"
+printf '%s\n' '' 'INSTAGRAM_PUBLIC_HANDLE=donnetta2155321' 'TIKTOK_PUBLIC_HANDLE=betweenus2988' >> "$work/new.env"
+chown --reference=.env "$work/new.env"
+chmod --reference=.env "$work/new.env"
 cp -a -- lib/social-sync.ts "$work/social-sync.ts"
 cp -a -- lib/social-dashboard.ts "$work/social-dashboard.ts"
+cp -a -- .env "$work/previous.env"
 
 systemctl stop "$service"
 switched=1
@@ -164,14 +181,55 @@ mv -- .next "$work/previous-build"
 cp -a -- "$stage/lib/social-sync.ts" lib/social-sync.ts
 cp -a -- "$stage/lib/social-dashboard.ts" lib/social-dashboard.ts
 mv -- "$stage/.next" .next
+mv -- "$work/new.env" .env
 systemctl start "$service"
 
 for attempt in {1..20}; do
   if curl --fail --silent --max-time 2 http://127.0.0.1:3000/api/health; then
-    printf '\nTikTok 代码已部署。\n'
-    exit 0
+    printf '\nTikTok 代码已部署，网站健康检查通过。\n'
+    switched=0
+    deployed=1
+    break
   fi
   sleep 1
 done
-journalctl -u "$service" -n 15 --no-pager
-exit 1
+if (( switched )); then
+  journalctl -u "$service" -n 15 --no-pager
+  exit 1
+fi
+
+sync_result=0
+npm run social:sync || sync_result=$?
+
+if ! systemctl cat between-stars-social.service >/dev/null 2>&1; then
+  cat > /etc/systemd/system/between-stars-social.service <<'UNIT'
+[Unit]
+Description=Between Stars video analytics
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/between-stars
+ExecStart=/usr/bin/npm run social:sync
+UMask=0077
+UNIT
+fi
+if ! systemctl cat between-stars-social.timer >/dev/null 2>&1; then
+  cat > /etc/systemd/system/between-stars-social.timer <<'UNIT'
+[Unit]
+Description=Collect daily Between Stars video statistics
+
+[Timer]
+OnCalendar=*-*-* 09:15:00 Asia/Shanghai
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+UNIT
+fi
+systemctl daemon-reload
+systemctl enable --now between-stars-social.timer
+systemctl is-active "$service"
+systemctl list-timers between-stars-social.timer --no-pager
+exit "$sync_result"
