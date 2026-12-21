@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import clsx from "clsx";
+import { getTopic, type Topic } from "@/lib/topics";
+import { isRealDate } from "@/lib/birth-date";
 import { track } from "@/lib/track";
 
 type City = {
@@ -27,8 +29,8 @@ type PersonForm = {
 const emptyPerson: PersonForm = {
   name: "",
   date: "",
-  time: "12:00",
-  timeKnown: true,
+  time: "",
+  timeKnown: false,
   city: null,
 };
 
@@ -40,19 +42,6 @@ const inputClass =
 function formatDateInput(raw: string) {
   const digits = raw.replace(/\D/g, "").slice(0, 8);
   return [digits.slice(0, 4), digits.slice(4, 6), digits.slice(6, 8)].filter(Boolean).join("-");
-}
-
-function isRealDate(value: string) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-  const [year, month, day] = value.split("-").map(Number);
-  const parsed = new Date(Date.UTC(year, month - 1, day));
-  return (
-    parsed.getUTCFullYear() === year &&
-    parsed.getUTCMonth() === month - 1 &&
-    parsed.getUTCDate() === day &&
-    year >= 1900 &&
-    parsed.getTime() <= Date.now()
-  );
 }
 
 function CityField({
@@ -221,7 +210,7 @@ function CityField({
             ))
           ) : (
             <p className="px-4 py-3 text-sm text-muted">
-              No match yet. Try “City, Country” or the nearest larger city.
+              No match yet. Try “City, Country” or enter a nearby larger city.
             </p>
           )}
         </div>
@@ -242,12 +231,12 @@ function PersonFields({
   errors: Record<string, string>;
 }) {
   const prefix = index === 1 ? "a" : "b";
-  const label = index === 1 ? "First person" : "Second person";
+  const label = index === 1 ? "You" : "Your person";
 
   return (
-    <fieldset className="min-w-0 border border-ink/15 bg-paper p-4 sm:p-6 md:p-8">
+    <fieldset className="person-sheet min-w-0 rounded-2xl border border-ink/15 bg-paper p-5 sm:p-6 md:p-8">
       <legend className="px-2 text-micro uppercase tracking-[0.18em] text-wine">
-        0{index} · {label}
+        <span aria-hidden="true">{index === 1 ? "☼" : "☾"}</span> {label}
       </legend>
 
       <div className="space-y-4 sm:space-y-6">
@@ -258,7 +247,7 @@ function PersonFields({
           <input
             id={`${prefix}-name`}
             className={inputClass}
-            placeholder="How should we call them?"
+            placeholder={index === 1 ? "Your nickname" : "Their nickname"}
             value={person.name}
             maxLength={40}
             aria-invalid={Boolean(errors[`${prefix}Name`])}
@@ -267,7 +256,7 @@ function PersonFields({
           {errors[`${prefix}Name`] ? <p className="mt-1.5 text-xs text-wine">{errors[`${prefix}Name`]}</p> : null}
         </div>
 
-        <div className="grid gap-4 min-[360px]:grid-cols-2 sm:gap-6 [&>div]:min-w-0">
+        <div className={clsx("grid gap-4 sm:gap-6 [&>div]:min-w-0", person.timeKnown && "min-[360px]:grid-cols-2")}>
           <div>
             <label htmlFor={`${prefix}-date`} className="text-micro uppercase tracking-[0.18em] text-muted">
               Birth date
@@ -287,34 +276,34 @@ function PersonFields({
             {errors[`${prefix}Date`] ? <p className="mt-1.5 text-xs text-wine">{errors[`${prefix}Date`]}</p> : null}
           </div>
 
-          <div>
-            <label htmlFor={`${prefix}-time`} className="text-micro uppercase tracking-[0.18em] text-muted">
-              Birth time
-            </label>
-            <input
-              id={`${prefix}-time`}
-              type="time"
-              className={clsx(inputClass, !person.timeKnown && "text-muted/40")}
-              value={person.timeKnown ? person.time : "12:00"}
-              disabled={!person.timeKnown}
-              onChange={(event) => onChange({ ...person, time: event.target.value })}
-            />
-            {errors[`${prefix}Time`] ? <p className="mt-1.5 text-xs text-wine">{errors[`${prefix}Time`]}</p> : null}
-          </div>
+          {person.timeKnown ? (
+            <div>
+              <label htmlFor={`${prefix}-time`} className="text-micro uppercase tracking-[0.18em] text-muted">
+                Birth time
+              </label>
+              <input
+                id={`${prefix}-time`}
+                type="time"
+                className={inputClass}
+                value={person.time}
+                onChange={(event) => onChange({ ...person, time: event.target.value })}
+              />
+              {errors[`${prefix}Time`] ? <p className="mt-1.5 text-xs text-wine">{errors[`${prefix}Time`]}</p> : null}
+            </div>
+          ) : null}
         </div>
 
         <label className="flex cursor-pointer items-start gap-3 text-sm text-muted">
           <input
             type="checkbox"
             className="mt-1 h-5 w-5 shrink-0 accent-wine"
-            checked={!person.timeKnown}
-            onChange={(event) => onChange({ ...person, timeKnown: !event.target.checked })}
+            checked={person.timeKnown}
+            onChange={(event) => onChange({ ...person, timeKnown: event.target.checked })}
           />
           <span>
-            I don&apos;t know the birth time
+            Add a birth time (optional)
             <span className="mt-1 block text-xs leading-5 text-muted/80">
-              We&apos;ll use noon as a neutral placeholder and check the full day. Rising signs and other
-              time-sensitive details will be clearly limited.
+              Leave blank if you’re unsure.
             </span>
           </span>
         </label>
@@ -328,7 +317,7 @@ function PersonFields({
           />
           {errors[`${prefix}City`] ? <p className="mt-1.5 text-xs text-wine">{errors[`${prefix}City`]}</p> : null}
           <p className="mt-2 text-micro leading-5 text-muted/80">
-            Search and select a city. We calculate the coordinates and the historical time zone for you.
+            Choose a city from the suggestions.
           </p>
         </div>
       </div>
@@ -340,19 +329,34 @@ export function BirthForm() {
   const router = useRouter();
   const [a, setA] = useState<PersonForm>(emptyPerson);
   const [b, setB] = useState<PersonForm>(emptyPerson);
-  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [showErrors, setShowErrors] = useState(false);
   const [serverError, setServerError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [hydrated, setHydrated] = useState(false);
   const formStarted = useRef(false);
+  const [topic, setTopic] = useState<Topic>();
+  const loaded = useRef(false);
 
   useEffect(() => {
+    if (loaded.current) return;
+    loaded.current = true;
     try {
+      const params = new URLSearchParams(location.search);
+      if (params.has("topic")) setTopic(getTopic(params.get("topic")));
+      const quick = JSON.parse(sessionStorage.getItem("between-stars-birthdays") || "null");
+      if (Array.isArray(quick?.dates) && quick.dates.length === 2 && quick.dates.every(isRealDate)) {
+        setTopic(getTopic(params.get("topic") ?? quick.topic));
+        setA({ ...emptyPerson, date: quick.dates[0] });
+        setB({ ...emptyPerson, date: quick.dates[1] });
+        sessionStorage.removeItem("between-stars-birthdays");
+        return;
+      }
       const raw = sessionStorage.getItem("between-stars-form");
       if (raw) {
-        const saved = JSON.parse(raw) as { a?: PersonForm; b?: PersonForm };
-        if (saved.a) setA(saved.a);
-        if (saved.b) setB(saved.b);
+        const saved = JSON.parse(raw) as { a?: PersonForm; b?: PersonForm; topic?: Topic };
+        if (saved.topic && !params.has("topic")) setTopic(getTopic(saved.topic));
+        if (saved.a) setA({ ...emptyPerson, ...saved.a });
+        if (saved.b) setB({ ...emptyPerson, ...saved.b });
       }
     } catch {
       // Ignore a malformed local draft.
@@ -364,13 +368,13 @@ export function BirthForm() {
   useEffect(() => {
     if (!hydrated) return;
     try {
-      sessionStorage.setItem("between-stars-form", JSON.stringify({ a, b }));
+      sessionStorage.setItem("between-stars-form", JSON.stringify({ a, b, topic }));
     } catch {
       // Storage can be unavailable in private mode.
     }
-  }, [a, b, hydrated]);
+  }, [a, b, topic, hydrated]);
 
-  function validate() {
+  function validationErrors() {
     const next: Record<string, string> = {};
     for (const [prefix, person] of [
       ["a", a],
@@ -379,12 +383,15 @@ export function BirthForm() {
       if (!person.name.trim()) next[`${prefix}Name`] = "Add a name or nickname.";
       if (!person.date) next[`${prefix}Date`] = "Add a birth date.";
       else if (!isRealDate(person.date)) next[`${prefix}Date`] = "Use a real date between 1900 and today.";
-      if (person.timeKnown && !person.time) next[`${prefix}Time`] = "Add a birth time, or check the box below.";
+      if (person.timeKnown && !person.time) next[`${prefix}Time`] = "Add a birth time or turn off the optional time field.";
       if (!person.city) next[`${prefix}City`] = "Select a birth city from the list.";
     }
-    setErrors(next);
-    return Object.keys(next).length === 0;
+    return next;
   }
+
+  const fieldErrors = validationErrors();
+  const errors = showErrors ? fieldErrors : {};
+  const message = Object.keys(errors).length ? "Check the highlighted fields and try again." : serverError;
 
   function payload(person: PersonForm) {
     const city = person.city!;
@@ -404,7 +411,14 @@ export function BirthForm() {
   async function submit(event: React.FormEvent) {
     event.preventDefault();
     setServerError("");
-    if (!validate()) return;
+    track("form_submit");
+    const first = Object.keys(fieldErrors)[0];
+    if (first) {
+      setShowErrors(true);
+      document.getElementById(`${first[0]}-${first.slice(1).toLowerCase()}`)?.focus();
+      track("form_invalid");
+      return;
+    }
 
     setSubmitting(true);
     try {
@@ -412,6 +426,7 @@ export function BirthForm() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          topic,
           personA: payload(a),
           personB: payload(b),
         }),
@@ -422,11 +437,13 @@ export function BirthForm() {
         error?: string;
       };
       if (!response.ok || !json.orderId || !json.accessToken) {
+        track("form_error");
         setServerError(json.error || "Something went wrong. Please try again.");
         return;
       }
       router.push(`/preview/${json.orderId}?token=${json.accessToken}`);
     } catch {
+      track("form_error");
       setServerError("We could not reach the server. Check your connection and try again.");
     } finally {
       setSubmitting(false);
@@ -436,7 +453,8 @@ export function BirthForm() {
   return (
     <form
       onSubmit={submit}
-      onFocusCapture={() => {
+      onChangeCapture={() => {
+        setServerError("");
         if (!formStarted.current) {
           formStarted.current = true;
           track("form_start");
@@ -449,9 +467,9 @@ export function BirthForm() {
         <PersonFields index={2} person={b} onChange={setB} errors={errors} />
       </div>
 
-      {serverError ? (
+      {message ? (
         <div role="alert" className="mt-6 border border-wine/30 bg-blush/40 px-4 py-3 text-sm text-wine">
-          {serverError}
+          {message}
         </div>
       ) : null}
 

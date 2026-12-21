@@ -21,12 +21,12 @@ if (envFile) {
 const policy = retention();
 const orders = purgeExpiredOrders(policy.previewDays, policy.paidDays);
 const webhooks = purgeWebhookEvents(policy.webhookDays);
-const events = purgeEventCounters(policy.eventDays);
+const events = purgeEventCounters(policy.eventDays, policy.visitorDays);
 
 console.log(
   [
     `Retention: preview ${policy.previewDays}d, closed ${policy.paidDays}d,`,
-    `webhooks ${policy.webhookDays}d, counters ${policy.eventDays}d.`,
+    `webhooks ${policy.webhookDays}d, counters ${policy.eventDays}d, visits ${policy.visitorDays}d.`,
   ].join(" "),
 );
 console.log(`Removed ${orders} orders, ${webhooks} webhook rows, ${events} counter rows.`);

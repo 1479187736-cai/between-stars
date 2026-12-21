@@ -102,67 +102,67 @@ function dimensionAspect(aspects: SynastryAspect[], dimension: DimensionKey) {
 
 const EXPLANATIONS: Record<DimensionKey, Record<"high" | "mid" | "low", string>> = {
   emotional: {
-    high: "There is a felt sense of home here. You tend to read each other's mood before either of you explains it, and comfort arrives without much performance.",
-    mid: "Warmth is there, but it arrives in different languages. One of you needs words; the other needs presence. The connection grows when both are treated as valid.",
-    low: "This is the area that asks for the most patience. You may care deeply and still miss each other's emotional cues, especially when tired or stressed.",
+    high: "A short “home yet?” after a hard day can feel like an embrace. You may notice a change in each other’s voice before either of you mentions it.",
+    mid: "After a bad day, one of you may offer a plan while the other is still hoping for a hug. Both can leave that exchange feeling unheard.",
+    low: "A slower reply can feel like distance when you already feel vulnerable. The other person may have missed the moment you reached out.",
   },
   communication: {
-    high: "Conversation has a natural momentum. You can move from small talk to the real thing without much gear-shifting, and humor usually survives the serious parts.",
-    mid: "You can talk about almost anything, but not always in the same order. One of you processes out loud; the other needs time to name what is real.",
-    low: "Words can get tangled here. The intention is often better than the delivery, and silence can be read as something it isn't.",
+    high: "A joke in the middle of a serious conversation may help you both relax enough to say what has been on your mind.",
+    mid: "One of you may talk through several possibilities out loud. The other may hear the first idea as a decision already made.",
+    low: "A one-word reply like “fine” can send you back through the entire conversation, looking for the moment it went wrong.",
   },
   attraction: {
-    high: "The pull is obvious and doesn't need to be manufactured. You each bring a different kind of heat, which keeps the dynamic from feeling flat.",
-    mid: "The chemistry is real, though it runs hotter in some seasons than others. Novelty and shared challenges keep it from becoming routine.",
-    low: "The spark is not the issue; sustaining it is. Without novelty and direct desire, the connection can drift into friendly autopilot.",
+    high: "You say goodbye and then stand outside talking for another half hour. The spark may be easiest to feel when you have already run out of excuses to stay.",
+    mid: "You might feel closer on a spontaneous walk than on a carefully planned date. A change of setting can bring back your curiosity about each other.",
+    low: "You might trade messages all day and still wonder whether the other person is flirting. Subtle invitations can be easy to miss here.",
   },
   intimacy: {
-    high: "Closeness tends to deepen rather than dilute. You can be soft with each other without losing the edge that makes the connection interesting.",
-    mid: "Closeness is possible, but it asks for translation. One of you moves toward vulnerability quickly; the other tests the water first.",
-    low: "Vulnerability may feel riskier than it looks from the outside. One of you may reach for closeness while the other instinctively protects their independence.",
+    high: "Small admissions can come easily here. Sharing an embarrassing memory may make it easier for the other person to tell you what they worry about now.",
+    mid: "One of you might tell a very personal story early on. The other may show trust more slowly, by inviting you into everyday routines.",
+    low: "A request for a night alone can sound like a step away just when the other person feels ready to open up.",
   },
   conflict: {
-    high: "You repair well. Disagreements may still sting, but you tend to find your way back to the same side of the table.",
-    mid: "You can repair, but the route is not automatic. Under pressure, one of you wants immediacy and the other wants space.",
-    low: "Conflict is the growing edge. The same argument can return in new clothes until both of you change the choreography.",
+    high: "You may notice when a disagreement has gone off course. A small admission like “I said that badly” can soften the next few minutes.",
+    mid: "One of you may need a walk before talking. The other may spend that silence wondering whether the conversation will ever resume.",
+    low: "A fight about a late reply can turn into a list of every time someone felt forgotten. By then, the original request may be hard to hear.",
   },
   longTerm: {
-    high: "This is a connection that can hold a long horizon. The bond has enough structure to survive ordinary seasons, not just the cinematic ones.",
-    mid: "There is enough substance for something lasting, but the practical rhythms need conscious design. Love alone won't set the calendar.",
-    low: "The long view needs more scaffolding. Shared logistics, rhythm and repair habits matter more here than grand declarations.",
+    high: "“We should do that someday” may quickly become a date on the calendar. Following through on small promises can make bigger plans easier to discuss.",
+    mid: "You might agree on the big picture and still picture very different Sundays. One person imagines a house full of friends and the other wants a slow morning together.",
+    low: "If one person always makes the plans, a missed weekend can start to feel like a question of who cares more.",
   },
 };
 
 const ADVICE: Record<DimensionKey, Record<"high" | "mid" | "low", string>> = {
   emotional: {
-    high: "Protect the quiet rituals that make the bond feel like home — the check-in text, the shared meal, the walk without phones.",
-    mid: "Ask directly for the kind of comfort you want. Don't make the other person guess your language.",
-    low: "Name the feeling before the argument. 'I felt alone in that moment' lands differently than 'you don't care.'",
+    high: "Ask which small gesture made them feel cared for this week. Repeat it on a busy day.",
+    mid: "Try asking, “Would you like company, advice, or a little quiet?”",
+    low: "Be specific about the moment. “I felt alone after that meeting. Could we talk for ten minutes tonight?”",
   },
   communication: {
-    high: "Use the ease you have. Say the difficult thing early, while the goodwill is still in the room.",
-    mid: "Try a 'what I heard' check before responding. It slows the loop down enough to catch a misread.",
-    low: "Put the hard conversation on a walk or a drive. Side-by-side often works better than face-to-face.",
+    high: "Use a calm moment to bring up the small thing you have been rehearsing in your head.",
+    mid: "Open with “I’m still thinking this through. Can I try an idea out loud?”",
+    low: "Before you reread the thread, ask, “Did that land the way I meant it?” Try a call if the tone still feels unclear.",
   },
   attraction: {
-    high: "Keep some mystery and some separate life. Desire needs a little distance to stay awake.",
-    mid: "Plan something unfamiliar together once a month. Novelty is fuel for this dynamic.",
-    low: "Talk about desire directly, without turning it into a performance review. Specific beats vague.",
+    high: "Tell them which moment you kept thinking about on the way home. Give them room to share theirs.",
+    mid: "Take turns choosing a place neither of you has tried. Pick the first one together tonight.",
+    low: "Try a clear invitation they can comfortably decline. “Would you like to make Friday a date?”",
   },
   intimacy: {
-    high: "Let the softness be mutual. Don't let one person become the emotional manager.",
-    mid: "Trade one honest need each week. Small, specific, and reciprocal.",
-    low: "Start with safety, not intensity. Closeness grows faster when nobody is being tested.",
+    high: "Return to something personal they shared last week and ask how it feels today.",
+    mid: "Ask, “Is this a good time to talk about something personal?” Let the answer set the pace.",
+    low: "Pair a boundary with a time to reconnect. “I need tonight to myself. Can we have breakfast tomorrow?”",
   },
   conflict: {
-    high: "Keep doing the repair. The way you come back matters more than the fact that you argued.",
-    mid: "Agree on a pause phrase before the next argument. 'I need 30 minutes' is a bridge, not a door.",
-    low: "Separate the issue from the verdict on the relationship. One hard conversation is not the whole story.",
+    high: "Once things settle, ask what helped each of you feel heard. Save that phrase for next time.",
+    mid: "Agree on a time to come back before stepping away. “Can we pick this up at eight?”",
+    low: "Stay with one incident. Try “When plans changed, I felt left out. Could you text me next time?”",
   },
   longTerm: {
-    high: "Build the boring infrastructure: money talks, calendars, and what 'home' means. It will protect the romance.",
-    mid: "Put one recurring ritual on the calendar — monthly, not aspirational.",
-    low: "Talk about the practical future in small pieces. Big state-of-the-union talks create more heat than clarity.",
+    high: "Choose one ordinary routine you both want to keep when life gets busy. Put the next one on the calendar.",
+    mid: "Describe your ideal ordinary weekend to each other. Pick one part of each version to try.",
+    low: "Trade responsibility for planning the next two dates. Agree on a budget and a day first.",
   },
 };
 
@@ -204,16 +204,16 @@ const PAIR_THEMES: Record<string, { title: string; pattern: string; gift: string
     friction: "Under stress, the same energy becomes a power struggle. Put the competition outside the relationship.",
   },
   "mars-saturn": {
-    title: "Drive and resistance",
-    pattern: "One of you pushes forward; the other applies the brakes. The tension is between momentum and durability.",
-    gift: "You can turn raw impulse into something that actually holds. The relationship gets stronger when effort is shared.",
-    friction: "The brake can feel like doubt, and the push can feel like pressure. Name the fear underneath the pace.",
+    title: "When you want different speeds",
+    pattern: "One of you may be ready to book the tickets while the other is still checking dates and costs.",
+    gift: "Together you can turn a spur-of-the-moment idea into a plan you can both afford.",
+    friction: "A request for more time can sound like rejection. Ask which detail needs sorting out before you decide.",
   },
   "sun-saturn": {
-    title: "Commitment and weight",
-    pattern: "One of you brings direction; the other brings structure. The bond can feel serious quickly.",
-    gift: "You can build something that lasts, with real follow-through.",
-    friction: "Care can start to feel like duty. Make room for play so the structure doesn't become the whole story.",
+    title: "The promise in showing up",
+    pattern: "When one of you mentions a goal in passing, the other may remember it weeks later and ask how it went.",
+    gift: "Remembering the day of an interview or saving an evening to celebrate can make someone feel chosen.",
+    friction: "Checking in can feel like checking up. Ask how much support the other person wants.",
   },
   "moon-saturn": {
     title: "Care and boundaries",
@@ -283,9 +283,9 @@ const PAIR_THEMES: Record<string, { title: string; pattern: string; gift: string
   },
   "sun-mars": {
     title: "Spark and direction",
-    pattern: "Identity and drive are linked. You activate each other.",
-    gift: "You can motivate each other and make things happen.",
-    friction: "The same spark can become a contest. Cheer for each other out loud.",
+    pattern: "A playful challenge can get both of you moving, from signing up for a run to taking the first step on a project.",
+    gift: "An enthusiastic “I’ll go with you” can make a daunting first step feel possible.",
+    friction: "A suggestion can sound like a dare. Ask if they want encouragement before pushing them to try again.",
   },
   "moon-mars": {
     title: "Feeling and reaction",
@@ -318,9 +318,9 @@ function pairTheme(aspect: SynastryAspect) {
     PAIR_THEMES[`${aspect.aKey}-${aspect.bKey}`] ??
     PAIR_THEMES[`${aspect.bKey}-${aspect.aKey}`] ?? {
       title: `${aspect.aLabel} and ${aspect.bLabel}`,
-      pattern: "These two parts of your charts are in an active conversation.",
-      gift: "The exchange gives the relationship a distinct texture.",
-      friction: "Under stress, the same exchange can become a loop. Name it before it names you.",
+      pattern: "Notice who makes the first move when a plan changes and who waits to see what the other wants.",
+      gift: "A small change of plan can give you a chance to surprise each other with a thoughtful alternative.",
+      friction: "If you keep having the same debate, take turns naming the one thing each of you wants to protect.",
     }
   );
 }
@@ -347,7 +347,7 @@ function themeTitle(aspect: SynastryAspect) {
   if (["venus", "mars"].includes(aspect.aKey) && ["venus", "mars"].includes(aspect.bKey)) return "Magnetic, with a mind of its own";
   if (aspect.aKey === "mercury" || aspect.bKey === "mercury") return "The conversation that keeps going";
   if (aspect.aKey === "saturn" || aspect.bKey === "saturn") return "Slow-burning, built to last";
-  return "Two charts, one interesting weather";
+  return `${aspect.aLabel} and ${aspect.bLabel} in your relationship`;
 }
 
 export function buildDimensions(scores: Scores, aspects: SynastryAspect[]): Dimension[] {
@@ -355,8 +355,7 @@ export function buildDimensions(scores: Scores, aspects: SynastryAspect[]): Dime
     const score = scores[key];
     const b = band(score);
     const aspect = dimensionAspect(aspects, key);
-    const sentence = aspect ? aspectSentence(aspect).replace(/^Your /, "your ") : "";
-    const bridge = aspect ? ` The way ${sentence} is part of this pattern.` : "";
+    const bridge = aspect ? ` ${aspectSentence(aspect)}.` : "";
     return {
       key,
       label: DIMENSION_LABELS[key],
@@ -387,28 +386,41 @@ export function buildActions(scores: Scores, dimensions: Dimension[]): string[] 
   const actions = lowest.map((d) => d.advice);
   const extra =
     scores.attraction >= 78
-      ? "Keep a little separate life. The bond stays interesting when both of you remain slightly unknowable."
-      : "Put one recurring ritual on the calendar. Consistency is the quiet engine of this connection.";
+      ? "Choose an activity you each enjoy on your own. On your next date, share one detail the other person would never have guessed."
+      : "Set aside ten minutes on Sunday to tell each other one thing you appreciated this week.";
   return [...actions, extra].slice(0, 3);
 }
 
+const STRENGTHS: Record<DimensionKey, string> = {
+  emotional: "noticing when the other person needs comfort",
+  communication: "finding words for a difficult feeling",
+  attraction: "turning an ordinary moment into a reason to linger",
+  intimacy: "letting each other see the parts you usually keep private",
+  conflict: "reconnecting after a disagreement",
+  longTerm: "following through on small promises",
+};
+
+const QUESTIONS: Record<DimensionKey, string> = {
+  emotional: "What helps you feel cared for on a bad day?",
+  communication: "When a text feels cold, how do you check what it meant?",
+  attraction: "How do you each show someone you want to get closer?",
+  intimacy: "When do you feel safe enough to open up?",
+  conflict: "When one of you needs a pause, how will the other know you’re coming back?",
+  longTerm: "What would an ordinary Sunday together look like a year from now?",
+};
+
+function rankedDimensions(scores: Scores) {
+  return [...DIMENSION_ORDER].sort((a, b) => scores[b] - scores[a]);
+}
+
 export function buildTheme(scores: Scores, aspects: SynastryAspect[]) {
-  const top = aspects.find((aspect) => (aspect.stability ?? 1) >= 1) ?? aspects[0];
-  const highest = [...Object.entries(scores)]
-    .filter(([key]) => key !== "overall")
-    .sort((a, b) => b[1] - a[1])[0];
-  const lowest = [...Object.entries(scores)]
-    .filter(([key]) => key !== "overall")
-    .sort((a, b) => a[1] - b[1])[0];
-
-  const highLabel = DIMENSION_LABELS[highest[0] as DimensionKey] ?? "connection";
-  const lowLabel = DIMENSION_LABELS[lowest[0] as DimensionKey] ?? "growth";
-
+  const top = aspects.find((aspect) => (aspect.stability ?? 1) >= 1);
+  const ranked = rankedDimensions(scores);
+  const strongest = ranked[0];
+  const weakest = ranked[ranked.length - 1];
   return {
-    title: top ? themeTitle(top) : "Two charts, one interesting weather",
-    summary: `The strongest current is ${highLabel.toLowerCase()}; the growing edge is ${lowLabel.toLowerCase()}. ${
-      top ? `The defining note is this: ${aspectSentence(top)}.` : ""
-    } This is a connection that rewards attention more than assumption.`,
+    title: top ? themeTitle(top) : DIMENSION_LABELS[strongest],
+    summary: `Your charts highlight ${STRENGTHS[strongest]}. One question to explore together: ${QUESTIONS[weakest]}`,
   };
 }
 
@@ -422,15 +434,16 @@ export function buildPreview(
   const harmony = stable.find((a) => a.tone === "harmony");
   const tension = stable.find((a) => a.tone === "tension");
   const theme = buildTheme(scores, aspects);
+  const ranked = rankedDimensions(scores);
 
   return {
     theme: theme.title,
     strength: harmony
       ? `${aspectSentence(harmony)}. ${pairTheme(harmony).gift}`
-      : `${signLabel(chartA, "sun")} and ${signLabel(chartB, "sun")} bring different instincts to the same room.`,
+      : `${signLabel(chartA, "sun")} and ${signLabel(chartB, "sun")} may find common ground in ${STRENGTHS[ranked[0]]}.`,
     watch: tension
       ? `${aspectSentence(tension)}. ${pairTheme(tension).friction}`
-      : "The relationship asks for translation, not assumption.",
+      : QUESTIONS[ranked[ranked.length - 1]],
     teaser:
       "The full report reads all six dimensions, the three defining aspects, and the practical patterns behind them.",
   };

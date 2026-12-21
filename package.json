@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit",
     "smoke": "tsx scripts/test.mts",
     "stats": "tsx scripts/stats.mts",
+    "social:sync": "tsx scripts/social-sync.mts",
     "order:lookup": "tsx scripts/order-lookup.mts",
     "retention": "tsx scripts/retention.mts",
     "waffo:setup": "tsx scripts/waffo-setup.mts"
@@ -38,6 +39,7 @@
     "circular-natal-horoscope-js": "^1.1.0",
     "clsx": "^2.1.1",
     "luxon": "^3.7.2",
+    "maxmind": "^5.1.1",
     "next": "^15.5.29",
     "postcss": "^8.5.34",
     "react": "^19.3.1",

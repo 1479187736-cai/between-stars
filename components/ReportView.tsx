@@ -5,17 +5,22 @@ import { ShareCards } from "./ShareCards";
 import { PRODUCT } from "@/lib/config";
 import type { NatalChart, ReportData, SynastryAspect } from "@/lib/types";
 
+const questions = {
+  emotional: "What helps each of you feel understood?",
+  communication: "Where do your words get lost?",
+  attraction: "What keeps drawing you in?",
+  intimacy: "When does it feel safe to open up?",
+  conflict: "How do you find your way back after a fight?",
+  longTerm: "What helps love fit into ordinary life?",
+};
+
 const BODY = "text-base leading-[1.65] text-ink/90 md:text-[1.0625rem]";
 const LABEL = "text-[0.8125rem] font-semibold tracking-[0.04em] text-wine md:text-sm";
 
 function ScoreBar({ score }: { score: number }) {
   return (
-    <div className="mt-3 h-px w-full bg-ink/15">
-      <div
-        className="h-px bg-wine"
-        style={{ width: `${Math.max(4, Math.min(100, score))}%` }}
-        aria-hidden
-      />
+    <div className="score-track mt-3" aria-hidden="true">
+      <i style={{ width: Math.max(0, Math.min(100, score)) + "%" }} />
     </div>
   );
 }
@@ -42,7 +47,7 @@ export function ReportView({
   sharePageUrl?: string;
 }) {
   return (
-    <main className="bg-cream">
+    <main className="chart-page">
       <section className="mx-auto max-w-6xl px-5 pb-10 pt-8 md:px-8 md:pb-14 md:pt-12">
         <div className="mb-7 flex flex-col gap-4 sm:mb-9 sm:flex-row sm:items-center sm:justify-between">
           <div>
@@ -70,7 +75,7 @@ export function ReportView({
         </div>
 
         <div className="grid items-center gap-7 md:grid-cols-[1.15fr_0.85fr] md:gap-12">
-          <div className="min-w-0 animate-fadeUp">
+          <div className="min-w-0">
             <h1 className="break-words font-serif text-[3.25rem] leading-[0.98] tracking-[-0.02em] md:text-[5rem]">
               {report.people.a.name}
               <span className="mx-2 font-normal italic text-wine">&amp;</span>
@@ -98,8 +103,7 @@ export function ReportView({
           </div>
 
           <div className="mx-auto w-full max-w-[420px] animate-fadeUp [animation-delay:120ms]">
-            <div className="relative rounded-[2rem] border border-ink/10 bg-paper p-5 shadow-card md:p-7">
-              <div className="absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-gold/60 to-transparent" />
+            <div className="chart-plate p-5 md:p-7">
               <StarChart chartA={chartA} chartB={chartB} aspects={aspects} score={report.scores.overall} className="w-full" />
               <div className="mt-2 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[0.8125rem] text-muted">
                 <span className="flex items-center gap-2"><span className="h-1.5 w-1.5 rounded-full bg-gold" />Support</span>
@@ -115,10 +119,10 @@ export function ReportView({
           <div className="mb-10 flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div>
               <p className="eyebrow text-wine">01 · The reading</p>
-              <h2 className="mt-3 font-serif text-4xl leading-none md:text-5xl">Six dimensions</h2>
+              <h2 className="mt-3 font-serif text-4xl leading-none md:text-5xl">Six questions about you</h2>
             </div>
             <p className="max-w-sm text-base leading-relaxed text-muted">
-              Each score comes from the same aspect rules. The numbers are a map, not a grade.
+              Each number reflects the mix of planetary angles in your charts. Use the questions to see which patterns fit your experience.
             </p>
           </div>
 
@@ -130,8 +134,9 @@ export function ReportView({
                   <span className="font-serif text-3xl">{dimension.score}</span>
                 </div>
                 <ScoreBar score={dimension.score} />
+                <p className="mt-4 font-serif text-3xl font-semibold leading-tight">{questions[dimension.key]}</p>
                 <p className={`mt-4 break-words ${BODY}`}>{dimension.explanation}</p>
-                <div className="mt-4 border-l-2 border-wine/30 pl-4">
+                <div className="report-advice mt-4">
                   <p className={LABEL}>Try this</p>
                   <p className={`mt-1 break-words ${BODY}`}>{dimension.advice}</p>
                 </div>
@@ -148,7 +153,7 @@ export function ReportView({
             <h2 className="mt-3 font-serif text-4xl leading-none md:text-5xl">Three defining contacts</h2>
           </div>
           <p className="max-w-sm text-base leading-relaxed text-muted">
-            Three cross-chart contacts, each holding a gift and a growing edge together.
+            See how each pair of planets can bring you closer or pull you in different directions.
           </p>
         </div>
 

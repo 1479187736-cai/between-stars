@@ -1,3 +1,4 @@
+import { adminTime } from "@/lib/admin-display";
 import { ConfirmButton } from "@/components/admin/ConfirmButton";
 import { OPERATOR, PRODUCT, llmConfigured, retention, waffoConfigured } from "@/lib/config";
 import { cleanupAction } from "../../actions";
@@ -23,9 +24,9 @@ function formatUptime(seconds: number) {
   const days = Math.floor(seconds / 86_400);
   const hours = Math.floor((seconds % 86_400) / 3_600);
   const minutes = Math.floor((seconds % 3_600) / 60);
-  if (days > 0) return `${days}d ${hours}h`;
-  if (hours > 0) return `${hours}h ${minutes}m`;
-  return `${minutes}m`;
+  if (days > 0) return `${days} 天 ${hours} 小时`;
+  if (hours > 0) return `${hours} 小时 ${minutes} 分钟`;
+  return `${minutes} 分钟`;
 }
 
 function Check({ ok, label }: { ok: boolean; label: string }) {
@@ -37,7 +38,7 @@ function Check({ ok, label }: { ok: boolean; label: string }) {
           ok ? "border-green-700/30 bg-green-700/10 text-green-800" : "border-wine/30 bg-wine/10 text-wine"
         }`}
       >
-        {ok ? "OK" : "Missing"}
+        {ok ? "已配置" : "未配置"}
       </span>
     </div>
   );
@@ -57,40 +58,39 @@ export default async function AdminSystemPage({
 
   return (
     <div>
-      <p className="text-micro uppercase tracking-[0.24em] text-wine">System</p>
-      <h1 className="mt-2 font-serif text-4xl leading-none md:text-5xl">Health, retention and alerts.</h1>
+      <p className="text-micro uppercase tracking-[0.24em] text-wine">系统设置</p>
+      <h1 className="mt-2 font-serif text-4xl leading-none md:text-5xl">服务状态与数据保留</h1>
       <p className="mt-4 max-w-2xl text-sm leading-7 text-muted">
-        This page shows what the app can see. Uptime alerting belongs outside the app, because this page
-        cannot warn you when the server itself is down.
+        查看支付、报告生成、数据库和提醒配置。
       </p>
 
       {cleaned ? (
         <p className="mt-5 border border-green-700/30 bg-green-700/10 px-4 py-3 text-xs text-green-800">
-          Cleanup finished. {cleaned} expired record{cleaned === "1" ? "" : "s"} removed.
+          清理完成，已删除 {cleaned} 条过期记录。
         </p>
       ) : null}
 
       <div className="mt-6 grid gap-5 lg:grid-cols-2">
         <section className="border border-ink/12 bg-paper p-5">
-          <h2 className="font-serif text-2xl">Configuration</h2>
+          <h2 className="font-serif text-2xl">服务配置</h2>
           <div className="mt-3">
-            <Check ok={waffoConfigured()} label="Waffo payments" />
-            <Check ok={llmConfigured()} label="LLM interpretation" />
-            <Check ok={Boolean(OPERATOR.name)} label="Operator name" />
-            <Check ok={Boolean(OPERATOR.address)} label="Operator address" />
-            <Check ok={Boolean(process.env.ALERT_WEBHOOK_URL)} label="Failure alert webhook" />
-            <Check ok={Boolean(process.env.NEXT_PUBLIC_APP_URL)} label="Public app URL" />
+            <Check ok={waffoConfigured()} label="Waffo 支付" />
+            <Check ok={llmConfigured()} label="模型辅助解读" />
+            <Check ok={Boolean(OPERATOR.name)} label="运营方名称" />
+            <Check ok={Boolean(OPERATOR.address)} label="运营方地址" />
+            <Check ok={Boolean(process.env.ALERT_WEBHOOK_URL)} label="失败告警入口" />
+            <Check ok={Boolean(process.env.NEXT_PUBLIC_APP_URL)} label="公开网站地址" />
           </div>
           <p className="mt-4 text-xs leading-6 text-muted">
-            Support email: {PRODUCT.supportEmail}. Public URL: {process.env.NEXT_PUBLIC_APP_URL || "not set"}.
+            客服邮箱 {PRODUCT.supportEmail}。公开网站 {process.env.NEXT_PUBLIC_APP_URL || "未设置"}。
           </p>
         </section>
 
         <section className="border border-ink/12 bg-paper p-5">
-          <h2 className="font-serif text-2xl">Live checks</h2>
+          <h2 className="font-serif text-2xl">运行状态</h2>
           <dl className="mt-4 space-y-3 text-sm">
             <div className="flex justify-between gap-4">
-              <dt className="text-muted">Health endpoint</dt>
+              <dt className="text-muted">健康检查</dt>
               <dd className="text-right">
                 <a href="/api/health" target="_blank" rel="noreferrer" className="text-wine underline underline-offset-4">
                   /api/health
@@ -98,88 +98,87 @@ export default async function AdminSystemPage({
               </dd>
             </div>
             <div className="flex justify-between gap-4">
-              <dt className="text-muted">Database size</dt>
+              <dt className="text-muted">数据库大小</dt>
               <dd>{formatBytes(databaseSizeBytes())}</dd>
             </div>
             <div className="flex justify-between gap-4">
-              <dt className="text-muted">Process uptime</dt>
+              <dt className="text-muted">服务运行时间</dt>
               <dd>{formatUptime(process.uptime())}</dd>
             </div>
             <div className="flex justify-between gap-4">
-              <dt className="text-muted">Stuck orders (paid or generating)</dt>
+              <dt className="text-muted">待处理的已付款订单</dt>
               <dd>{stuckPaidCount()}</dd>
             </div>
             <div className="flex justify-between gap-4">
-              <dt className="text-muted">Failed reports (7 days)</dt>
+              <dt className="text-muted">近 7 天生成失败</dt>
               <dd>{failedOrdersSince(7)}</dd>
             </div>
             <div className="flex justify-between gap-4">
-              <dt className="text-muted">Webhook events</dt>
+              <dt className="text-muted">支付回调记录</dt>
               <dd>{webhookEventCount()}</dd>
             </div>
             <div className="flex justify-between gap-4">
-              <dt className="text-muted">Last webhook</dt>
+              <dt className="text-muted">最近支付回调</dt>
               <dd className="text-right">
-                {lastWebhook ? `${lastWebhook.event_type} · ${lastWebhook.created_at.slice(0, 16)}` : "None"}
+                {lastWebhook ? `${lastWebhook.event_type} · ${adminTime(lastWebhook.created_at)}` : "无"}
               </dd>
             </div>
           </dl>
         </section>
 
         <section className="border border-ink/12 bg-paper p-5">
-          <h2 className="font-serif text-2xl">Retention</h2>
+          <h2 className="font-serif text-2xl">数据保留</h2>
           <dl className="mt-4 space-y-3 text-sm">
             <div className="flex justify-between gap-4">
-              <dt className="text-muted">Unpaid previews / pending</dt>
-              <dd>{policy.previewDays} days</dd>
+              <dt className="text-muted">未付款预览及待支付订单</dt>
+              <dd>{policy.previewDays} 天</dd>
             </div>
             <div className="flex justify-between gap-4">
-              <dt className="text-muted">Delivered / closed orders</dt>
-              <dd>{policy.paidDays} days</dd>
+              <dt className="text-muted">已交付及已关闭订单</dt>
+              <dd>{policy.paidDays} 天</dd>
             </div>
             <div className="flex justify-between gap-4">
-              <dt className="text-muted">Webhook delivery records</dt>
-              <dd>{policy.webhookDays} days</dd>
+              <dt className="text-muted">支付回调记录</dt>
+              <dd>{policy.webhookDays} 天</dd>
             </div>
             <div className="flex justify-between gap-4">
-              <dt className="text-muted">Anonymous counters</dt>
-              <dd>{policy.eventDays} days</dd>
+              <dt className="text-muted">汇总事件统计</dt>
+              <dd>{policy.eventDays} 天</dd>
+            </div>
+            <div className="flex justify-between gap-4">
+              <dt className="text-muted">访客明细</dt>
+              <dd>{policy.visitorDays} 天</dd>
             </div>
             <div className="flex justify-between gap-4 border-t border-ink/10 pt-3">
-              <dt className="text-muted">Expired orders now</dt>
+              <dt className="text-muted">已过期订单</dt>
               <dd>{expiredOrders}</dd>
             </div>
             <div className="flex justify-between gap-4">
-              <dt className="text-muted">Expired webhook rows</dt>
+              <dt className="text-muted">已过期回调记录</dt>
               <dd>{expiredWebhooks}</dd>
             </div>
           </dl>
           <form action={cleanupAction} className="mt-4">
-            <ConfirmButton message="Delete all records older than the retention policy? This cannot be undone.">
-              Run cleanup now
+            <ConfirmButton message="永久删除超过保留期限的记录？">
+              立即清理
             </ConfirmButton>
           </form>
           <p className="mt-3 text-xs leading-5 text-muted">
-            A daily cleanup runs from the server cron. Active paid or generating orders are never removed
-            automatically.
+            服务器每天清理过期记录。已付款且待交付的订单需要先处理。
           </p>
         </section>
 
         <section className="border border-ink/12 bg-paper p-5">
-          <h2 className="font-serif text-2xl">Alerting</h2>
+          <h2 className="font-serif text-2xl">监控与提醒</h2>
           <div className="mt-3 space-y-3 text-sm leading-6 text-muted">
             <p>
-              Use an external uptime monitor (UptimeRobot, Better Stack, or similar) against{" "}
-              <code className="font-mono text-ink">{healthUrl || "/api/health"}</code> every minute. Point
-              its alert to email, Telegram, or SMS. This is the only way to hear about a dead server.
+              可用外部服务定期检查 <code className="break-all font-mono text-ink">{healthUrl || "/api/health"}</code>，并通过邮件或短信接收故障提醒。
             </p>
             <p>
-              Set <code className="font-mono text-ink">ALERT_WEBHOOK_URL</code> to a Slack or Discord
-              webhook to receive report-generation failures automatically.
+              配置 <code className="font-mono text-ink">ALERT_WEBHOOK_URL</code> 可将生成失败的通知发送到 Slack 或 Discord。
             </p>
             <p>
-              Logs: <code className="font-mono text-ink">journalctl -u between-stars -f</code>. Backups:
-              check the daily SQLite backup and test a restore before launch.
+              使用 <code className="font-mono text-ink">journalctl -u between-stars -f</code> 查看服务日志。定期检查 SQLite 备份及恢复。
             </p>
           </div>
         </section>

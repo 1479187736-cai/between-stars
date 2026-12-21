@@ -1,0 +1,29 @@
+"use client";
+
+import { useRef } from "react";
+import Link from "next/link";
+import { CreateLink } from "./CreateLink";
+
+export function SiteMenu({ home }: { home: boolean }) {
+  const base = home ? "" : "/";
+  const menu = useRef<HTMLDetailsElement>(null);
+  return <details className="site-menu" ref={menu}
+    onKeyDown={event => {
+      if (event.key === "Escape" && menu.current) {
+        menu.current.open = false;
+        menu.current.querySelector("summary")?.focus();
+      }
+    }}
+    onBlur={event => {
+      if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
+    }}>
+    <summary aria-label="Menu"><span /><span /></summary>
+    <nav onClick={() => { if (menu.current) menu.current.open = false; }}>
+      <Link href={`${base}#reading`}>Birthday reading</Link>
+      <Link href={`${base}#how-it-works`}>How it works</Link>
+      <Link href="/sample">Sample report</Link>
+      <Link href={`${base}#faq`}>FAQ</Link>
+      <CreateLink>Compare birth charts</CreateLink>
+    </nav>
+  </details>;
+}

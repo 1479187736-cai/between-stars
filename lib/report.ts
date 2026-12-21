@@ -1,3 +1,4 @@
+import { topics } from "./topics";
 import { buildTemplateReport } from "./interpretation";
 import { writeInterpretation } from "./llm";
 import { getOrder, updateOrder } from "./store";
@@ -34,6 +35,10 @@ export async function generateReport(orderId: string): Promise<Order | null> {
       base,
     );
     const report = interpreted ?? base;
+    if (order.topic) {
+      const focus = topics[order.topic].dimension;
+      report.dimensions.sort((a, b) => Number(b.key === focus) - Number(a.key === focus));
+    }
 
     // A refund or chargeback can land while the model is writing.
     // Never re-open a revoked report.

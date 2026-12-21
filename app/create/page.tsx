@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { BirthForm } from "@/components/BirthForm";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { Track } from "@/components/Track";
-import { PRODUCT } from "@/lib/config";
 
 export const metadata: Metadata = {
   title: "Create your report",
@@ -15,18 +14,18 @@ export default function CreatePage() {
     <>
       <SiteHeader />
       <Track event="create_view" />
-      <main className="bg-cream">
+      <main className="chart-page">
         <section className="mx-auto max-w-6xl px-5 pb-12 pt-7 md:px-8 md:pb-24 md:pt-16">
-          <div className="max-w-3xl">
+          <div className="chart-intro max-w-3xl">
             <h1 className="font-serif text-4xl leading-none tracking-[-0.02em] md:text-6xl">
-              Create your free preview
+              Compare your birth charts
             </h1>
             <p className="mt-4 max-w-xl text-base leading-relaxed text-muted">
-              Enter a name or nickname, birth date, and birth city for each person. You can continue if you
-              don&rsquo;t know the exact birth time.
+              Add a nickname and birth city for each of you. We’ll show you a strength and a possible misunderstanding for free. Birth times are optional.
             </p>
           </div>
 
+          <a className="mt-4 inline-block text-sm text-wine underline underline-offset-4" href="/#reading">Only know their birthday? Try the Sun sign reading</a>
           <div className="mt-7 md:mt-10">
             <BirthForm />
           </div>

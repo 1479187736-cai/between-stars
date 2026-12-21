@@ -6,16 +6,16 @@ import { adminConfigured, isAdmin } from "@/lib/admin-auth";
 import { loginAction } from "../actions";
 
 export const metadata: Metadata = {
-  title: "Operator login",
+  title: "运营后台登录",
   robots: { index: false, follow: false },
 };
 
 export const dynamic = "force-dynamic";
 
 const ERRORS: Record<string, string> = {
-  invalid: "That password is not correct.",
-  rate: "Too many attempts. Wait a few minutes and try again.",
-  disabled: "The operator password is not configured on this server.",
+  invalid: "密码不正确。",
+  rate: "尝试过于频繁，请稍后再试。",
+  disabled: "服务器尚未配置运营后台密码。",
 };
 
 export default async function AdminLoginPage({
@@ -28,19 +28,18 @@ export default async function AdminLoginPage({
   const configured = adminConfigured();
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-cream px-5 py-12">
+    <main lang="zh-CN" className="flex min-h-screen items-center justify-center bg-cream px-5 py-12">
       <div className="w-full max-w-sm border border-ink/15 bg-paper p-8">
         <div className="flex items-center gap-3">
           <BrandMark className="h-8 w-8" />
           <div>
             <p className="text-micro uppercase tracking-[0.24em] text-wine">Between Stars</p>
-            <p className="font-serif text-xl leading-none">Operator</p>
+            <p className="font-serif text-xl leading-none">运营后台</p>
           </div>
         </div>
 
         <p className="mt-6 text-sm leading-7 text-muted">
-          This area is private. It is not linked from the public site and is excluded from search
-          engines.
+          使用管理员密码登录。
         </p>
 
         {configured ? (
@@ -49,7 +48,7 @@ export default async function AdminLoginPage({
               htmlFor="admin-password"
               className="text-micro uppercase tracking-[0.18em] text-muted"
             >
-              Password
+              管理员密码
             </label>
             <input
               id="admin-password"
@@ -63,13 +62,12 @@ export default async function AdminLoginPage({
               type="submit"
               className="mt-4 w-full rounded-full bg-ink px-6 py-3 text-micro uppercase tracking-[0.18em] text-cream transition-colors hover:bg-wine"
             >
-              Sign in
+              登录
             </button>
           </form>
         ) : (
           <div className="mt-6 border border-wine/30 bg-wine/5 p-4 text-xs leading-6 text-ink/80">
-            Set <code className="font-mono">ADMIN_PASSWORD</code> in the server environment, then
-            restart the service. Until then, the operator area is disabled.
+            请在服务器环境中设置 <code className="font-mono">ADMIN_PASSWORD</code>，然后重启服务。
           </div>
         )}
 
@@ -83,7 +81,7 @@ export default async function AdminLoginPage({
           href="/"
           className="mt-6 inline-block text-micro uppercase tracking-[0.18em] text-muted underline decoration-ink/20 underline-offset-4 hover:text-wine"
         >
-          Back to the site
+          返回网站
         </Link>
       </div>
     </main>

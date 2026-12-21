@@ -1,3 +1,5 @@
+import { orderStatusLabel } from "@/lib/admin-display";
+
 export function StatusBadge({ status }: { status: string }) {
   let className = "border-ink/15 bg-cream text-muted";
   if (status === "ready") className = "border-green-700/30 bg-green-700/10 text-green-800";
@@ -7,7 +9,7 @@ export function StatusBadge({ status }: { status: string }) {
 
   return (
     <span className={`inline-block border px-2 py-0.5 text-micro uppercase tracking-[0.18em] ${className}`}>
-      {status}
+      {orderStatusLabel(status)}
     </span>
   );
 }

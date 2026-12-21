@@ -24,6 +24,19 @@ export type CityResult = {
 
 const rows = cities as CityRow[];
 const regions = new Intl.DisplayNames(["en"], { type: "region" });
+// The GeoNames dataset uses USPS codes for US subdivisions.
+const US_STATES: Record<string, string> = {
+  AL: "Alabama", AK: "Alaska", AZ: "Arizona", AR: "Arkansas", CA: "California",
+  CO: "Colorado", CT: "Connecticut", DE: "Delaware", DC: "District of Columbia", FL: "Florida",
+  GA: "Georgia", HI: "Hawaii", ID: "Idaho", IL: "Illinois", IN: "Indiana", IA: "Iowa",
+  KS: "Kansas", KY: "Kentucky", LA: "Louisiana", ME: "Maine", MD: "Maryland",
+  MA: "Massachusetts", MI: "Michigan", MN: "Minnesota", MS: "Mississippi", MO: "Missouri",
+  MT: "Montana", NE: "Nebraska", NV: "Nevada", NH: "New Hampshire", NJ: "New Jersey",
+  NM: "New Mexico", NY: "New York", NC: "North Carolina", ND: "North Dakota", OH: "Ohio",
+  OK: "Oklahoma", OR: "Oregon", PA: "Pennsylvania", RI: "Rhode Island", SC: "South Carolina",
+  SD: "South Dakota", TN: "Tennessee", TX: "Texas", UT: "Utah", VT: "Vermont",
+  VA: "Virginia", WA: "Washington", WV: "West Virginia", WI: "Wisconsin", WY: "Wyoming",
+};
 
 function countryName(code: string) {
   try {
@@ -37,13 +50,20 @@ export function searchCities(query: string, limit = 8): CityResult[] {
   const q = query.trim().toLowerCase();
   if (q.length < 2) return [];
 
-  const [cityPart, regionPart] = q.split(",").map((part) => part.trim());
+  const [cityPart, ...qualifiers] = q.split(",").map((part) => part.trim());
+  if (!cityPart) return [];
+  const regionParts = qualifiers.filter(Boolean);
   const matches = rows
     .filter((row) => row.name.toLowerCase().includes(cityPart))
     .filter((row) => {
-      if (!regionPart) return true;
+      if (!regionParts.length) return true;
       const country = countryName(row.country).toLowerCase();
-      return country.includes(regionPart) || row.country.toLowerCase() === regionPart;
+      const state = row.country === "US" ? US_STATES[row.adminCode]?.toLowerCase() : undefined;
+      return regionParts.every((part) =>
+        country.includes(part) || row.country.toLowerCase() === part ||
+        row.adminCode?.toLowerCase() === part || state === part ||
+        (row.country === "US" && part === "usa") || (row.country === "GB" && part === "uk"),
+      );
     })
     .map((row) => {
       const starts = row.name.toLowerCase().startsWith(cityPart) ? 2 : 1;
@@ -63,6 +83,7 @@ export function searchCities(query: string, limit = 8): CityResult[] {
       // Keep UTC only as a last resort; the form will still show it.
     }
     const country = countryName(row.country);
+    const province = (row.country === "US" ? US_STATES[row.adminCode] : row.adminCode) || "";
     const id = `${row.cityId}-${row.country}-${latitude.toFixed(3)}-${longitude.toFixed(3)}`;
     if (seen.has(id)) continue;
     seen.add(id);
@@ -70,11 +91,11 @@ export function searchCities(query: string, limit = 8): CityResult[] {
       id,
       city: row.name,
       country,
-      province: row.adminCode || "",
+      province,
       latitude,
       longitude,
       timezone,
-      label: [row.name, country].filter(Boolean).join(", "),
+      label: [row.name, row.country === "US" ? province : "", country].filter(Boolean).join(", "),
     });
     if (results.length >= limit) break;
   }

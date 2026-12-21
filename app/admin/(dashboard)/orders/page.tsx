@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { StatusBadge } from "@/components/admin/StatusBadge";
+import { adminTime, orderStatusLabel, paymentLabel } from "@/lib/admin-display";
 import { searchOrders } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
@@ -16,28 +17,28 @@ export default async function AdminOrdersPage({
 
   return (
     <div>
-      <p className="text-micro uppercase tracking-[0.24em] text-wine">Orders</p>
-      <h1 className="mt-2 font-serif text-4xl leading-none md:text-5xl">Every order.</h1>
+      <p className="text-micro uppercase tracking-[0.24em] text-wine">订单管理</p>
+      <h1 className="mt-2 font-serif text-4xl leading-none md:text-5xl">全部订单</h1>
       <p className="mt-4 max-w-2xl text-sm leading-7 text-muted">
-        Search by order ID, email, or name. Only the operator can see this list.
+        支持按订单号、邮箱或姓名搜索。
       </p>
 
       <form className="mt-6 flex flex-col gap-3 border border-ink/12 bg-paper p-4 sm:flex-row sm:items-end">
         <div className="flex-1">
           <label htmlFor="order-search" className="text-micro uppercase tracking-[0.18em] text-muted">
-            Search
+            搜索
           </label>
           <input
             id="order-search"
             name="q"
             defaultValue={q}
-            placeholder="order id, email or name"
+            placeholder="订单号、邮箱或姓名"
             className="mt-2 w-full border border-ink/20 bg-cream px-4 py-2.5 text-sm text-ink outline-none focus:border-wine"
           />
         </div>
         <div className="sm:w-44">
           <label htmlFor="order-status" className="text-micro uppercase tracking-[0.18em] text-muted">
-            Status
+            订单状态
           </label>
           <select
             id="order-status"
@@ -47,7 +48,7 @@ export default async function AdminOrdersPage({
           >
             {STATUSES.map((item) => (
               <option key={item || "all"} value={item}>
-                {item || "All statuses"}
+                {item ? orderStatusLabel(item) : "全部状态"}
               </option>
             ))}
           </select>
@@ -56,24 +57,24 @@ export default async function AdminOrdersPage({
           type="submit"
           className="rounded-full bg-ink px-6 py-2.5 text-micro uppercase tracking-[0.18em] text-cream hover:bg-wine"
         >
-          Filter
+          筛选
         </button>
       </form>
 
       <p className="mt-4 text-xs text-muted">
-        {orders.length === 100 ? "Showing the latest 100 matching orders." : `${orders.length} matching order${orders.length === 1 ? "" : "s"}.`}
+        {orders.length === 100 ? "显示最近 100 条匹配订单。" : `共 ${orders.length} 条匹配订单。`}
       </p>
 
       <div className="mt-3 overflow-x-auto border border-ink/12 bg-paper">
         <table className="w-full text-left text-sm">
           <thead className="text-micro uppercase tracking-[0.18em] text-muted">
             <tr className="border-b border-ink/10">
-              <th className="px-4 py-3 font-normal">Created</th>
-              <th className="px-4 py-3 font-normal">People</th>
-              <th className="px-4 py-3 font-normal">Status</th>
-              <th className="px-4 py-3 font-normal">Payment</th>
-              <th className="px-4 py-3 font-normal">Email</th>
-              <th className="px-4 py-3 font-normal">Order</th>
+              <th className="px-4 py-3 font-normal">创建时间</th>
+              <th className="px-4 py-3 font-normal">双方</th>
+              <th className="px-4 py-3 font-normal">状态</th>
+              <th className="px-4 py-3 font-normal">支付方式</th>
+              <th className="px-4 py-3 font-normal">邮箱</th>
+              <th className="px-4 py-3 font-normal">订单号</th>
               <th className="px-4 py-3 font-normal" />
             </tr>
           </thead>
@@ -89,7 +90,7 @@ export default async function AdminOrdersPage({
                 <td className="px-4 py-3">
                   <StatusBadge status={order.status} />
                 </td>
-                <td className="px-4 py-3 text-xs text-muted">{order.paymentMode}</td>
+                <td className="px-4 py-3 text-xs text-muted">{paymentLabel(order.paymentMode)}</td>
                 <td className="max-w-[220px] truncate px-4 py-3 text-xs text-muted">
                   {order.email ?? "—"}
                 </td>
@@ -101,7 +102,7 @@ export default async function AdminOrdersPage({
                     href={`/admin/orders/${order.id}`}
                     className="text-micro uppercase tracking-[0.18em] text-wine"
                   >
-                    View
+                    查看
                   </Link>
                 </td>
               </tr>
@@ -109,7 +110,7 @@ export default async function AdminOrdersPage({
             {orders.length === 0 ? (
               <tr>
                 <td colSpan={7} className="px-4 py-8 text-center text-sm text-muted">
-                  No orders match this search.
+                  没有符合条件的订单。
                 </td>
               </tr>
             ) : null}

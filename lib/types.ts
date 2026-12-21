@@ -168,6 +168,7 @@ export type Consent = {
 };
 
 export type Order = {
+  topic?: import("./topics").Topic;
   id: string;
   accessToken: string;
   status: OrderStatus;

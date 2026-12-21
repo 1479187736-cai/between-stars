@@ -1,230 +1,247 @@
+import { topics, topicKeys } from "@/lib/topics";
 import Link from "next/link";
 import { StatusBadge } from "@/components/admin/StatusBadge";
-import { OPERATOR, PRODUCT, llmConfigured, waffoConfigured } from "@/lib/config";
-import {
-  activePaidCount,
-  databaseSizeBytes,
-  failedOrdersSince,
-  lastWebhookEvent,
-  orderStatusCounts,
-  recentOrders,
-  stuckPaidCount,
-  todayFunnel,
-} from "@/lib/store";
+import { adminTime } from "@/lib/admin-display";
+import { analyticsDay, analyticsRangeStart } from "@/lib/analytics-day";
+import { activePaidCount, failedOrdersSince, recentOrders, stuckPaidCount, trafficOverview } from "@/lib/store";
+import { TRAFFIC_SOURCES, TRAFFIC_STEPS } from "@/lib/traffic";
 
-export const dynamic = "force-dynamic";
+const countries = new Intl.DisplayNames(["zh-CN"], { type: "region", fallback: "none" });
+const DEVICES: Record<string, string> = {
+  "instagram-app": "Instagram 内置浏览器",
+  "tiktok-app": "TikTok 内置浏览器",
+  "facebook-app": "Facebook 内置浏览器",
+  desktop: "电脑",
+  mobile: "手机",
+  tablet: "平板",
+  unknown: "未知设备",
+};
 
-const STATUS_ORDER = ["preview", "pending", "paid", "generating", "ready", "failed", "refunded", "disputed"];
+const funnel = [
+  ["quick_start", "开始输入生日"],
+  ["quick_result", "看到生日解读"],
+  ["quick_share", "分享或下载卡片"],
+  ["create_click", "点击详细合盘"],
+  ["create_view", "打开表单"],
+  ["form_start", "开始填写"],
+  ["form_submit", "提交表单"],
+  ["preview_view", "打开预览"],
+  ["checkout_click", "点击付款"],
+  ["report_view", "打开完整报告"],
+] as const;
 
-function formatBytes(bytes: number) {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+function countryLabel(code: string | null) {
+  return code ? countries.of(code) ?? code : "未知";
 }
 
-export default function AdminOverviewPage() {
-  const counts = new Map(orderStatusCounts().map((row) => [row.status, row.count]));
-  const total = [...counts.values()].reduce((sum, count) => sum + count, 0);
-  const recent = recentOrders(8);
-  const failed = failedOrdersSince(7);
-  const stuck = stuckPaidCount();
-  const lastWebhook = lastWebhookEvent();
-  const waffoActive = activePaidCount("waffo");
-  const demoActive = activePaidCount("demo");
-  const today = todayFunnel();
+function sourceLabel(code: string | null) {
+  return code ? TRAFFIC_SOURCES[code] ?? "未知" : "无历史明细";
+}
 
-  const attention: { label: string; detail: string; href?: string }[] = [];
-  if (!waffoConfigured()) {
-    attention.push({
-      label: "Waffo is not configured",
-      detail: "Production checkout will return 503 until the merchant ID, key and product ID are set.",
-      href: "/admin/system",
-    });
-  }
-  if (!llmConfigured()) {
-    attention.push({
-      label: "LLM key is not set",
-      detail: "Every paid report will use the fixed template interpretation.",
-      href: "/admin/system",
-    });
-  }
-  if (stuck > 0) {
-    attention.push({
-      label: `${stuck} order${stuck === 1 ? "" : "s"} stuck before delivery`,
-      detail: "Open the order and regenerate it, or check the webhook logs.",
-      href: "/admin/orders?status=paid",
-    });
-  }
-  if (failed > 0) {
-    attention.push({
-      label: `${failed} failed report${failed === 1 ? "" : "s"} in the last 7 days`,
-      detail: "Check the error on each order before regenerating.",
-      href: "/admin/orders?status=failed",
-    });
-  }
-  if (!OPERATOR.name) {
-    attention.push({
-      label: "Operator identity is incomplete",
-      detail: "Set OPERATOR_NAME and OPERATOR_ADDRESS for the legal pages.",
-    });
-  }
+function activity(steps: number) {
+  if (steps & TRAFFIC_STEPS.report_view) return "已打开完整报告";
+  if (steps & TRAFFIC_STEPS.checkout_click) return "已点击付款";
+  if (steps & TRAFFIC_STEPS.preview_view) return "已打开预览";
+  if (steps & TRAFFIC_STEPS.form_error) return "预览请求失败";
+  if (steps & TRAFFIC_STEPS.form_invalid) return "表单校验未通过";
+  if (steps & TRAFFIC_STEPS.form_submit) return "已提交表单";
+  if (steps & TRAFFIC_STEPS.form_start) return "已开始填写";
+  if (steps & TRAFFIC_STEPS.create_view) return "已打开表单";
+  if (steps & TRAFFIC_STEPS.create_click) return "已点击免费预览";
+  if (steps & TRAFFIC_STEPS.quick_share) return "已分享或下载卡片";
+  if (steps & TRAFFIC_STEPS.quick_result) return "已看到生日解读";
+  if (steps & TRAFFIC_STEPS.quick_invalid) return "生日校验未通过";
+  if (steps & TRAFFIC_STEPS.quick_start) return "已开始输入生日";
+  return steps & TRAFFIC_STEPS.sample_view ? "已查看样例" : "已访问";
+}
+
+export default async function AdminOverviewPage({ searchParams }: {
+  searchParams: Promise<{ days?: string }>;
+}) {
+  const params = await searchParams;
+  const days = params.days === "1" ? 1 : params.days === "30" ? 30 : 7;
+  const now = new Date();
+  const from = analyticsRangeStart(days, now);
+  const to = analyticsDay(now);
+  const { counts, previews, entries, sources, regions } = trafficOverview(from, to);
+  const recent = recentOrders(5);
+  const stuck = stuckPaidCount(5);
+  const failed = failedOrdersSince(7);
 
   return (
     <div>
-      <p className="text-micro uppercase tracking-[0.24em] text-wine">Overview</p>
-      <h1 className="mt-2 font-serif text-4xl leading-none md:text-5xl">The operational picture.</h1>
-      <p className="mt-4 max-w-2xl text-sm leading-7 text-muted">
-        Orders, delivery health and the settings that affect payment and report quality. This page is
-        visible only after operator sign-in.
-      </p>
-
-      <section className="mt-8 border border-ink/12 bg-paper p-5" aria-label="Today's funnel">
-        <h2 className="font-serif text-2xl">Today’s funnel</h2>
-        <p className="mt-1 text-sm text-muted">{today.day} · UTC+8</p>
-        <dl className="mt-4 grid gap-5 sm:grid-cols-2">
-          <div>
-            <dt className="text-sm text-muted">Unique visitors</dt>
-            <dd className="mt-2 text-3xl font-semibold tabular-nums">{today.visitors}</dd>
-          </div>
-          <div>
-            <dt className="text-sm text-muted">Free previews created</dt>
-            <dd className="mt-2 text-3xl font-semibold tabular-nums">{today.previews}</dd>
-          </div>
-        </dl>
-        <p className="mt-3 text-sm text-muted">One visit per browser per day. Previews count each successful creation.</p>
-      </section>
-
-      <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {[
-          { label: "All orders", value: total },
-          { label: "Reports ready", value: counts.get("ready") ?? 0 },
-          { label: "Waffo paid (active)", value: waffoActive },
-          { label: "Demo paid (not revenue)", value: demoActive },
-        ].map((card) => (
-          <div key={card.label} className="border border-ink/12 bg-paper p-5">
-            <p className="text-micro uppercase tracking-[0.18em] text-muted">{card.label}</p>
-            <p className="mt-2 font-serif text-4xl leading-none">{card.value}</p>
-          </div>
-        ))}
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-ink/15 pb-5">
+        <div>
+          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">流量与转化</h1>
+          <p className="mt-2 text-sm text-muted">{from === to ? to : `${from} 至 ${to}`} · 北京时间</p>
+        </div>
+        <nav aria-label="统计日期范围" className="flex border border-ink/15 bg-paper p-1">
+          {[1, 7, 30].map((value) => (
+            <Link key={value} href={`/admin?days=${value}`} aria-current={days === value ? "page" : undefined}
+              className={`px-3 py-1.5 text-sm ${days === value ? "bg-wine text-white" : "text-muted hover:text-wine"}`}>
+              {value === 1 ? "今天" : `近 ${value} 天`}
+            </Link>
+          ))}
+        </nav>
       </div>
 
-      <div className="mt-8 grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
-        <section className="border border-ink/12 bg-paper p-5">
-          <div className="flex items-center justify-between">
-            <h2 className="font-serif text-2xl">Needs attention</h2>
-            <Link href="/admin/system" className="text-micro uppercase tracking-[0.18em] text-wine">
-              System
-            </Link>
+      <dl className="mt-5 grid grid-cols-2 divide-x divide-y divide-ink/10 border border-ink/10 bg-paper sm:grid-cols-4 sm:divide-y-0">
+        {[
+          ["访客记录", counts.visits],
+          ["看到生日解读", counts.quick_result],
+          ["填写详细合盘", counts.form_start],
+          ["生成合盘预览", previews],
+        ].map(([label, value]) => (
+          <div key={label} className="p-4 sm:p-5">
+            <dt className="text-sm text-muted">{label}</dt>
+            <dd className="mt-1 text-3xl font-semibold tabular-nums">{value}</dd>
           </div>
-          {attention.length === 0 ? (
-            <p className="mt-4 text-sm leading-7 text-muted">
-              No active warnings. Payment, generation and configuration checks look normal.
-            </p>
-          ) : (
-            <ul className="mt-4 space-y-3">
-              {attention.map((item) => (
-                <li key={item.label} className="border-l-2 border-gold pl-4">
-                  <p className="text-sm text-ink">{item.label}</p>
-                  <p className="mt-1 text-xs leading-5 text-muted">{item.detail}</p>
-                  {item.href ? (
-                    <Link
-                      href={item.href}
-                      className="mt-1 inline-block text-micro uppercase tracking-[0.18em] text-wine"
-                    >
-                      Open
-                    </Link>
-                  ) : null}
-                </li>
-              ))}
-            </ul>
-          )}
+        ))}
+      </dl>
+      <p className="mt-2 text-xs leading-5 text-muted">
+        访客按浏览器和日期去重，并排除已登录管理员和可识别的爬虫。合盘预览按实际创建的订单计数。生日解读在浏览器内完成。
+        {counts.detailed < counts.visits ? ` 其中 ${counts.visits - counts.detailed} 条旧记录没有访问明细。` : ""}
+      </p>
+
+      <div className="mt-6 grid gap-4 lg:grid-cols-2">
+        <section className="min-w-0 border border-ink/10 bg-paper p-4 sm:p-5">
+          <h2 className="text-lg font-semibold">访客操作</h2>
+          <dl className="mt-4 grid gap-3 text-sm">
+            {funnel.map(([key, label]) => (
+              <div key={key} className="grid grid-cols-[6.5rem_1fr_2.5rem] items-center gap-2">
+                <dt className="text-muted">{label}</dt>
+                <div aria-hidden="true" className="h-2 bg-ink/5">
+                  <div className="h-full bg-wine/75" style={{ width: `${100 * counts[key] / Math.max(1, counts.visits)}%` }} />
+                </div>
+                <dd className="text-right font-semibold tabular-nums">{counts[key]}</dd>
+              </div>
+            ))}
+          </dl>
+          <dl className="mt-4 flex flex-wrap gap-x-5 gap-y-2 border-t border-ink/10 pt-3 text-xs text-muted">
+            <div className="flex gap-2"><dt>生日校验未通过</dt><dd>{counts.quick_invalid}</dd></div>
+            <div className="flex gap-2"><dt>查看样例</dt><dd>{counts.sample_view}</dd></div>
+            <div className="flex gap-2"><dt>表单校验未通过</dt><dd>{counts.form_invalid}</dd></div>
+            <div className="flex gap-2"><dt>预览请求失败</dt><dd>{counts.form_error}</dd></div>
+          </dl>
         </section>
 
-        <section className="border border-ink/12 bg-paper p-5">
-          <h2 className="font-serif text-2xl">System snapshot</h2>
-          <dl className="mt-4 space-y-3 text-sm">
-            <div className="flex justify-between gap-4">
-              <dt className="text-muted">Database</dt>
-              <dd>{formatBytes(databaseSizeBytes())}</dd>
-            </div>
-            <div className="flex justify-between gap-4">
-              <dt className="text-muted">Waffo</dt>
-              <dd>{waffoConfigured() ? "Configured" : "Missing"}</dd>
-            </div>
-            <div className="flex justify-between gap-4">
-              <dt className="text-muted">LLM</dt>
-              <dd>{llmConfigured() ? "Configured" : "Template only"}</dd>
-            </div>
-            <div className="flex justify-between gap-4">
-              <dt className="text-muted">Support email</dt>
-              <dd className="text-right">{PRODUCT.supportEmail}</dd>
-            </div>
-            <div className="flex justify-between gap-4">
-              <dt className="text-muted">Last webhook</dt>
-              <dd className="text-right">
-                {lastWebhook ? `${lastWebhook.event_type} · ${lastWebhook.created_at.slice(0, 16)}` : "None"}
-              </dd>
-            </div>
+        <section className="min-w-0 border border-ink/10 bg-paper p-4 sm:p-5">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-lg font-semibold">国家或地区</h2>
+            <span className="text-xs text-muted">按网络位置估算</span>
+          </div>
+          {regions.length ? (
+            <dl className="mt-2 divide-y divide-ink/10 text-sm">
+              {regions.map(({ country, visits }) => (
+                <div key={country ?? "unknown"} className="flex justify-between gap-2 py-2">
+                  <dt>{countryLabel(country)}</dt><dd className="tabular-nums">{visits}</dd>
+                </div>
+              ))}
+            </dl>
+          ) : <p className="mt-4 text-sm text-muted">这段时间还没有访问记录。</p>}
+          {!process.env.ANALYTICS_COUNTRY_HEADER && !process.env.ANALYTICS_COUNTRY_DB ? (
+            <p className="mt-3 text-xs leading-5 text-muted">服务器尚未配置国家或地区识别。</p>
+          ) : null}
+          {process.env.ANALYTICS_COUNTRY_DB ? (
+            <a href="https://db-ip.com" className="mt-3 inline-block text-xs text-muted underline underline-offset-4">IP 地理数据来自 DB-IP</a>
+          ) : null}
+          <h2 className="mt-6 border-t border-ink/10 pt-4 text-lg font-semibold">感兴趣的主题</h2>
+          <p className="mt-1 text-xs text-muted">按主动切换或生成解读统计，一位访客可以体验多个主题。</p>
+          <dl className="mt-2 divide-y divide-ink/10 text-sm">
+            {topicKeys.map(key => <div key={key} className="flex justify-between py-2">
+              <dt>{topics[key].admin}</dt><dd>{counts[`topic_${key}`]}</dd>
+            </div>)}
           </dl>
         </section>
       </div>
 
-      <section className="mt-8 border border-ink/12 bg-paper">
-        <div className="flex items-center justify-between border-b border-ink/10 px-5 py-4">
-          <h2 className="font-serif text-2xl">Recent orders</h2>
-          <Link href="/admin/orders" className="text-micro uppercase tracking-[0.18em] text-wine">
-            All orders
-          </Link>
+      <section className="mt-5 border border-ink/10 bg-paper">
+        <div className="flex items-center justify-between gap-3 px-4 py-4 sm:px-5">
+          <h2 className="text-lg font-semibold">流量来源</h2>
+          <Link href="/admin/videos" className="text-sm text-wine underline-offset-4 hover:underline">推广链接 →</Link>
         </div>
-        {recent.length === 0 ? (
-          <p className="px-5 py-6 text-sm text-muted">No orders yet.</p>
-        ) : (
+        {sources.length ? (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="text-micro uppercase tracking-[0.18em] text-muted">
-                <tr className="border-b border-ink/10">
-                  <th className="px-5 py-3 font-normal">Created</th>
-                  <th className="px-5 py-3 font-normal">People</th>
-                  <th className="px-5 py-3 font-normal">Status</th>
-                  <th className="px-5 py-3 font-normal">Email</th>
-                  <th className="px-5 py-3 font-normal" />
-                </tr>
+            <table className="w-full min-w-[52rem] text-left text-sm">
+              <thead className="border-y border-ink/10 bg-cream/60 text-xs text-muted">
+                <tr>{["来源", "推广活动", "访问", "生日解读", "填写合盘", "打开合盘预览", "点击付款", "打开完整报告"].map((label) => (
+                  <th key={label} scope="col" className="px-4 py-2 font-medium">{label}</th>
+                ))}</tr>
               </thead>
-              <tbody>
-                {recent.map((order) => (
-                  <tr key={order.id} className="border-b border-ink/5 last:border-0">
-                    <td className="whitespace-nowrap px-5 py-3 text-xs text-muted">
-                      {order.createdAt.slice(0, 10)}
-                    </td>
-                    <td className="px-5 py-3">
-                      {order.chartA.input.name} &amp; {order.chartB.input.name}
-                    </td>
-                    <td className="px-5 py-3">
-                      <StatusBadge status={order.status} />
-                    </td>
-                    <td className="max-w-[220px] truncate px-5 py-3 text-xs text-muted">
-                      {order.email ?? "—"}
-                    </td>
-                    <td className="px-5 py-3 text-right">
-                      <Link
-                        href={`/admin/orders/${order.id}`}
-                        className="text-micro uppercase tracking-[0.18em] text-wine"
-                      >
-                        View
-                      </Link>
-                    </td>
+              <tbody className="divide-y divide-ink/10">
+                {sources.map((row) => (
+                  <tr key={`${row.source}/${row.campaign}`}>
+                    <td className="px-4 py-2">{sourceLabel(row.source)}</td>
+                    <td className="max-w-[18rem] break-all px-4 py-2 font-mono text-xs">{row.campaign ?? "—"}</td>
+                    <td className="px-4 py-2 tabular-nums">{row.visits}</td>
+                    <td className="px-4 py-2 tabular-nums">{row.readings}</td>
+                    <td className="px-4 py-2 tabular-nums">{row.starts}</td>
+                    <td className="px-4 py-2 tabular-nums">{row.previews}</td>
+                    <td className="px-4 py-2 tabular-nums">{row.checkouts}</td>
+                    <td className="px-4 py-2 tabular-nums">{row.reports}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-        )}
+        ) : <p className="px-4 pb-5 text-sm text-muted sm:px-5">这段时间还没有来源数据。</p>}
       </section>
 
-      <p className="mt-6 text-xs leading-6 text-muted">
-        Statuses tracked: {STATUS_ORDER.join(" · ")}. Revenue is not calculated here because refunds and
-        taxes are handled by Waffo; use the Waffo dashboard for money.
-      </p>
+      <section className="mt-5 border border-ink/10 bg-paper">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-4 sm:px-5">
+          <h2 className="text-lg font-semibold">访问明细</h2>
+          <p className="text-xs text-muted">最近 {entries.length} 条 · 每日首次访问</p>
+        </div>
+        {entries.length ? (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[53rem] text-left text-sm">
+              <thead className="border-y border-ink/10 bg-cream/60 text-xs text-muted">
+                <tr>{["进入时间", "国家或地区", "来源", "设备", "入口", "访客操作"].map((label) => (
+                  <th key={label} scope="col" className="px-4 py-2 font-medium">{label}</th>
+                ))}</tr>
+              </thead>
+              <tbody className="divide-y divide-ink/10">
+                {entries.map((entry, index) => (
+                  <tr key={index}>
+                    <td className="whitespace-nowrap px-4 py-2 text-xs tabular-nums">{entry.first_seen_at ? adminTime(entry.first_seen_at) : entry.day}</td>
+                    <td className="px-4 py-2">{countryLabel(entry.country)}</td>
+                    <td className="max-w-xs px-4 py-2">
+                      {sourceLabel(entry.source)}
+                      {entry.referrer || entry.campaign ? <span className="block break-all text-xs text-muted">{[entry.referrer, entry.campaign].filter(Boolean).join(" · ")}</span> : null}
+                    </td>
+                    <td className="px-4 py-2">{entry.device ? DEVICES[entry.device] ?? "—" : "—"}</td>
+                    <td className="px-4 py-2 font-mono text-xs">{entry.landing ?? "—"}</td>
+                    <td className="px-4 py-2">{entry.steps ? activity(entry.steps) : entry.first_seen_at ? "已访问" : "—"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : <p className="px-4 pb-5 text-sm text-muted sm:px-5">这段时间还没有访问记录。</p>}
+      </section>
+
+      <section className="mt-5 border border-ink/10 bg-paper p-4 sm:p-5">
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="text-lg font-semibold">近期订单</h2>
+          <Link href="/admin/orders" className="text-sm text-wine underline-offset-4 hover:underline">查看全部 →</Link>
+        </div>
+        <p className="mt-2 text-sm text-muted">
+          当前有效的 Waffo 付款 {activePaidCount("waffo")} 笔
+          {stuck > 0 || failed > 0 ? ` · ${stuck} 笔待处理 · 近 7 天 ${failed} 份报告生成失败` : ""}
+        </p>
+        {recent.length ? (
+          <ul className="mt-3 divide-y divide-ink/10 text-sm">
+            {recent.map((order) => (
+              <li key={order.id}>
+                <Link href={`/admin/orders/${order.id}`} className="flex items-center justify-between gap-3 py-2 hover:text-wine">
+                  <span className="min-w-0 truncate">{order.chartA.input.name} · {order.chartB.input.name}</span>
+                  <StatusBadge status={order.status} />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+      </section>
     </div>
   );
 }

@@ -27,6 +27,7 @@ export function retention() {
     paidDays: positiveInt(process.env.PAID_RETENTION_DAYS, 730),
     webhookDays: positiveInt(process.env.WEBHOOK_RETENTION_DAYS, 90),
     eventDays: positiveInt(process.env.EVENT_RETENTION_DAYS, 365),
+    visitorDays: positiveInt(process.env.VISITOR_RETENTION_DAYS, 30),
   };
 }
 

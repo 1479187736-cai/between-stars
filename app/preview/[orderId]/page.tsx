@@ -1,3 +1,5 @@
+import { topics } from "@/lib/topics";
+import { buildDimensions } from "@/lib/interpretation";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -29,11 +31,14 @@ export default async function PreviewPage({
 
   if (!order || !tokensMatch(order.accessToken, token)) notFound();
 
+  const topic = order.topic && topics[order.topic];
+  const focus = topic && buildDimensions(order.scores, order.topAspects).find(item => item.key === topic.dimension);
+
   return (
     <>
       <SiteHeader />
       <Track event="preview_view" />
-      <main className="bg-cream">
+      <main className="chart-page">
         <section className="mx-auto max-w-6xl px-5 pb-14 pt-7 md:px-8 md:pb-20 md:pt-14">
           <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div>
@@ -54,8 +59,13 @@ export default async function PreviewPage({
 
           <div className="mt-6 grid gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)] lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-14">
             <div>
+              {topic && focus && <section className="chart-focus">
+                <p>{focus.label} · {focus.score}/100</p>
+                <h2>{topic.title} {topic.accent}</h2>
+                <div>{focus.explanation}</div>
+              </section>}
               <div className="border-t border-ink/15 pt-4">
-                <p className="text-micro uppercase tracking-[0.18em] text-muted">The relationship theme</p>
+                <p className="text-micro uppercase tracking-[0.18em] text-muted">What comes naturally</p>
                 <p className="mt-3 font-serif text-4xl leading-none text-wine md:text-5xl">
                   {order.preview.theme}
                 </p>
@@ -63,7 +73,7 @@ export default async function PreviewPage({
               </div>
 
               <div className="mt-5 border-t border-ink/15 pt-4">
-                <p className="text-micro uppercase tracking-[0.18em] text-muted">Worth noticing</p>
+                <p className="text-micro uppercase tracking-[0.18em] text-muted">Where you might misread each other</p>
                 <p className="mt-2 max-w-xl text-base leading-relaxed text-ink/90">{order.preview.watch}</p>
               </div>
 
@@ -90,10 +100,10 @@ export default async function PreviewPage({
                 </ul>
               </div>
 
-              <div id="unlock-report" className="mt-8 scroll-mt-20 border border-ink/15 bg-paper p-5 md:p-7">
-                <p className="font-serif text-2xl leading-tight">One report. {PRODUCT.priceLabel}, once.</p>
+              <div id="unlock-report" className="rounded-2xl mt-8 scroll-mt-20 border border-ink/15 bg-paper p-5 md:p-7">
+                <p className="font-serif text-2xl leading-tight">Your full reading · {PRODUCT.priceLabel}</p>
                 <p className="mt-2 text-xs leading-5 text-muted">
-                  In USD, plus any tax shown at checkout. No subscription or account required.
+                  One payment in USD, plus any tax shown at checkout. No subscription or account required.
                 </p>
                 <p className="mt-3 text-sm leading-6 text-muted">
                   If the report is missing, fails to generate, or differs materially from what you bought,
@@ -123,7 +133,7 @@ export default async function PreviewPage({
             </div>
 
             <div className="md:pt-4 lg:sticky lg:top-24 lg:self-start lg:pt-2">
-              <div className="border border-ink/10 bg-paper p-5 shadow-card md:p-7">
+              <div className="chart-plate p-5 md:p-7">
                 <div className="flex items-center justify-between border-b border-ink/10 pb-4 text-micro uppercase tracking-[0.18em] text-muted">
                   <span>Preview chart</span>
                   <span>{order.scores.overall}/100</span>

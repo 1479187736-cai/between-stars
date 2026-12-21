@@ -1,11 +1,11 @@
 export function BrandMark({ className = "" }: { className?: string }) {
   return (
     <svg viewBox="0 0 40 40" fill="none" aria-hidden="true" className={className}>
-      {/* Two chart circles. The overlap is filled gold: the space between them
-          is the only place the reading happens. */}
-      <path d="M20 12.4A9 9 0 0 1 20 27.6 9 9 0 0 1 20 12.4Z" fill="#B08A54" fillOpacity="0.92" />
-      <circle cx="15.2" cy="20" r="9" stroke="currentColor" strokeWidth="2" />
-      <circle cx="24.8" cy="20" r="9" stroke="currentColor" strokeWidth="2" opacity="0.45" />
+      <circle cx="13.5" cy="20" r="10.5" stroke="currentColor" strokeWidth="1.4" />
+      <circle cx="26.5" cy="20" r="10.5" stroke="currentColor" strokeWidth="1.4" />
+      <path d="M20 11.75a10.5 10.5 0 0 1 0 16.5 10.5 10.5 0 0 1 0-16.5Z" fill="currentColor" opacity=".28" />
+      <path d="M20 13.5Q20.5 19.5 24 20Q20.5 20.5 20 26.5Q19.5 20.5 16 20Q19.5 19.5 20 13.5Z" fill="currentColor" />
+      <path d="M30.5 2Q31 7 34.5 7.5Q31 8 30.5 13Q30 8 26.5 7.5Q30 7 30.5 2Z" fill="currentColor" />
     </svg>
   );
 }

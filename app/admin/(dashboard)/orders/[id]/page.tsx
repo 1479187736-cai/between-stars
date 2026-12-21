@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ConfirmButton } from "@/components/admin/ConfirmButton";
 import { StatusBadge } from "@/components/admin/StatusBadge";
 import { CopyLinkButton } from "@/components/CopyLinkButton";
+import { adminTime, orderStatusLabel, paymentLabel } from "@/lib/admin-display";
 import { appUrl, PRODUCT } from "@/lib/config";
 import { getOrder } from "@/lib/store";
 import { deleteOrderAction, regenerateReportAction } from "../../../actions";
@@ -10,7 +11,7 @@ import { deleteOrderAction, regenerateReportAction } from "../../../actions";
 export const dynamic = "force-dynamic";
 
 function yesNo(value: boolean | undefined) {
-  return value ? "Yes" : "No";
+  return value ? "是" : "否";
 }
 
 export default async function AdminOrderPage({
@@ -42,7 +43,7 @@ export default async function AdminOrderPage({
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link href="/admin/orders" className="text-micro uppercase tracking-[0.18em] text-wine">
-          ← Orders
+          ← 返回订单
         </Link>
         <StatusBadge status={order.status} />
       </div>
@@ -54,44 +55,44 @@ export default async function AdminOrderPage({
 
       <div className="mt-6 grid gap-5 lg:grid-cols-2">
         <section className="border border-ink/12 bg-paper p-5">
-          <h2 className="font-serif text-2xl">Order</h2>
+          <h2 className="font-serif text-2xl">订单详情</h2>
           <dl className="mt-4 space-y-3 text-sm">
             <div className="flex justify-between gap-4">
-              <dt className="text-muted">Status</dt>
-              <dd>{order.status}</dd>
+              <dt className="text-muted">状态</dt>
+              <dd>{orderStatusLabel(order.status)}</dd>
             </div>
             <div className="flex justify-between gap-4">
-              <dt className="text-muted">Payment mode</dt>
-              <dd>{order.paymentMode}</dd>
+              <dt className="text-muted">支付方式</dt>
+              <dd>{paymentLabel(order.paymentMode)}</dd>
             </div>
             <div className="flex justify-between gap-4">
-              <dt className="text-muted">Email</dt>
-              <dd className="text-right">{order.email ?? "Not provided"}</dd>
+              <dt className="text-muted">邮箱</dt>
+              <dd className="text-right">{order.email ?? "未提供"}</dd>
             </div>
             <div className="flex justify-between gap-4">
-              <dt className="text-muted">Created</dt>
-              <dd>{order.createdAt.slice(0, 16).replace("T", " ")}</dd>
+              <dt className="text-muted">创建时间</dt>
+              <dd>{adminTime(order.createdAt)}</dd>
             </div>
             <div className="flex justify-between gap-4">
-              <dt className="text-muted">Updated</dt>
-              <dd>{order.updatedAt.slice(0, 16).replace("T", " ")}</dd>
+              <dt className="text-muted">更新时间</dt>
+              <dd>{adminTime(order.updatedAt)}</dd>
             </div>
             <div className="flex justify-between gap-4">
-              <dt className="text-muted">Price</dt>
+              <dt className="text-muted">价格</dt>
               <dd>{PRODUCT.priceLabel}</dd>
             </div>
             {order.report ? (
               <>
                 <div className="flex justify-between gap-4">
-                  <dt className="text-muted">Report version</dt>
-                  <dd>{order.report.interpretationMode}</dd>
+                  <dt className="text-muted">解读方式</dt>
+                  <dd>{order.report.interpretationMode === "llm" ? "模型辅助" : "模板"}</dd>
                 </div>
                 <div className="flex justify-between gap-4">
-                  <dt className="text-muted">Generated</dt>
-                  <dd>{order.report.generatedAt.slice(0, 16).replace("T", " ")}</dd>
+                  <dt className="text-muted">生成时间</dt>
+                  <dd>{adminTime(order.report.generatedAt)}</dd>
                 </div>
                 <div className="flex justify-between gap-4">
-                  <dt className="text-muted">Overall score</dt>
+                  <dt className="text-muted">综合评分</dt>
                   <dd>{order.report.scores.overall}/100</dd>
                 </div>
               </>
@@ -103,73 +104,71 @@ export default async function AdminOrderPage({
         </section>
 
         <section className="border border-ink/12 bg-paper p-5">
-          <h2 className="font-serif text-2xl">Delivery links</h2>
+          <h2 className="font-serif text-2xl">交付链接</h2>
           <p className="mt-2 text-xs leading-5 text-muted">
-            These links are private. Anyone with a link can open the report.
+            持有私密链接的人可访问对应内容。
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
-            <CopyLinkButton url={successUrl} label="Copy success link" />
-            {reportUrl ? <CopyLinkButton url={reportUrl} label="Copy report link" /> : null}
-            {pdfUrl ? <CopyLinkButton url={pdfUrl} label="Copy PDF link" /> : null}
-            {shareUrl ? <CopyLinkButton url={shareUrl} label="Copy share card" /> : null}
-            {storyUrl ? <CopyLinkButton url={storyUrl} label="Copy story card" /> : null}
+            <CopyLinkButton url={successUrl} label="复制订单进度链接" copiedLabel="已复制" />
+            {reportUrl ? <CopyLinkButton url={reportUrl} label="复制报告链接" copiedLabel="已复制" /> : null}
+            {pdfUrl ? <CopyLinkButton url={pdfUrl} label="复制 PDF 链接" copiedLabel="已复制" /> : null}
+            {shareUrl ? <CopyLinkButton url={shareUrl} label="复制方形分享图链接" copiedLabel="已复制" /> : null}
+            {storyUrl ? <CopyLinkButton url={storyUrl} label="复制竖版分享图链接" copiedLabel="已复制" /> : null}
           </div>
           <div className="mt-4 flex flex-wrap gap-4 text-micro uppercase tracking-[0.18em] text-wine">
-            {reportUrl ? <a href={reportUrl} target="_blank" rel="noreferrer">Open report</a> : null}
-            {pdfUrl ? <a href={pdfUrl} target="_blank" rel="noreferrer">Open PDF</a> : null}
-            {emailHref ? <a href={emailHref}>Email the link</a> : null}
+            {reportUrl ? <a href={reportUrl} target="_blank" rel="noreferrer">打开报告</a> : null}
+            {pdfUrl ? <a href={pdfUrl} target="_blank" rel="noreferrer">打开 PDF</a> : null}
+            {emailHref ? <a href={emailHref}>通过邮件发送链接</a> : null}
           </div>
         </section>
 
         <section className="border border-ink/12 bg-paper p-5">
-          <h2 className="font-serif text-2xl">Consent record</h2>
+          <h2 className="font-serif text-2xl">同意记录</h2>
           {order.consent ? (
             <dl className="mt-4 space-y-3 text-sm">
               <div className="flex justify-between gap-4">
-                <dt className="text-muted">Recorded</dt>
-                <dd>{order.consent.at.slice(0, 16).replace("T", " ")}</dd>
+                <dt className="text-muted">记录时间</dt>
+                <dd>{adminTime(order.consent.at)}</dd>
               </div>
               <div className="flex justify-between gap-4">
-                <dt className="text-muted">Version</dt>
+                <dt className="text-muted">版本</dt>
                 <dd>{order.consent.version}</dd>
               </div>
               <div className="flex justify-between gap-4">
-                <dt className="text-muted">Third-party permission</dt>
+                <dt className="text-muted">获准使用对方资料</dt>
                 <dd>{yesNo(order.consent.thirdParty)}</dd>
               </div>
               <div className="flex justify-between gap-4">
-                <dt className="text-muted">Immediate delivery</dt>
+                <dt className="text-muted">同意立即交付</dt>
                 <dd>{yesNo(order.consent.immediateDelivery)}</dd>
               </div>
             </dl>
           ) : (
             <p className="mt-4 text-sm leading-7 text-muted">
-              No consent record on this order. Orders created before consent recording was added will
-              not have one.
+              该订单暂无同意记录。
             </p>
           )}
         </section>
 
         <section className="border border-ink/12 bg-paper p-5">
-          <h2 className="font-serif text-2xl">Birth details</h2>
+          <h2 className="font-serif text-2xl">出生资料</h2>
           <p className="mt-2 text-xs leading-5 text-muted">
-            Private data, shown only inside the operator area. Delete the order when support is done if
-            the buyer asks.
+            此处包含客户的私人出生资料。
           </p>
           <details className="mt-3">
             <summary className="cursor-pointer text-micro uppercase tracking-[0.18em] text-wine">
-              Show entered details
+              展开资料
             </summary>
             <div className="mt-4 grid gap-4 text-sm sm:grid-cols-2">
               {[
-                { label: "Person A", input: order.chartA.input },
-                { label: "Person B", input: order.chartB.input },
+                { label: "第一位", input: order.chartA.input },
+                { label: "第二位", input: order.chartB.input },
               ].map(({ label, input }) => (
                 <div key={label}>
                   <p className="text-micro uppercase tracking-[0.18em] text-muted">{label}</p>
                   <p className="mt-1">{input.name}</p>
                   <p className="text-xs text-muted">
-                    {input.date} · {input.timeKnown ? input.time : "time unknown"}
+                    {input.date} · {input.timeKnown ? input.time : "时间未知"}
                   </p>
                   <p className="text-xs text-muted">
                     {input.city}, {input.country}
@@ -189,12 +188,12 @@ export default async function AdminOrderPage({
               type="submit"
               className="rounded-full bg-ink px-5 py-2 text-micro uppercase tracking-[0.18em] text-cream hover:bg-wine"
             >
-              Regenerate report
+              重新生成报告
             </button>
           </form>
         ) : (
           <p className="text-xs text-muted">
-            Refunded and disputed orders cannot be regenerated.
+            只有付款完成且未退款、无支付争议的订单可以重新生成。
           </p>
         )}
 
@@ -204,13 +203,13 @@ export default async function AdminOrderPage({
           rel="noreferrer"
           className="text-micro uppercase tracking-[0.18em] text-wine"
         >
-          Refund in Waffo
+          前往 Waffo 处理退款
         </a>
 
         <form action={deleteOrderAction} className="ml-auto">
           <input type="hidden" name="orderId" value={order.id} />
-          <ConfirmButton message="Delete this order, report and birth details permanently?">
-            Delete data
+          <ConfirmButton message="永久删除此订单、报告和出生资料？">
+            删除订单数据
           </ConfirmButton>
         </form>
       </div>

@@ -64,6 +64,19 @@ PREVIEW_RETENTION_DAYS=${PREVIEW_RETENTION_DAYS:-30}
 PAID_RETENTION_DAYS=${PAID_RETENTION_DAYS:-730}
 WEBHOOK_RETENTION_DAYS=${WEBHOOK_RETENTION_DAYS:-90}
 EVENT_RETENTION_DAYS=${EVENT_RETENTION_DAYS:-365}
+VISITOR_RETENTION_DAYS=${VISITOR_RETENTION_DAYS:-30}
+
+# Visitor country and daily social media sync.
+# Set the MMDB path for a directly exposed Caddy server.
+ANALYTICS_COUNTRY_HEADER=${ANALYTICS_COUNTRY_HEADER:-}
+ANALYTICS_COUNTRY_DB=${ANALYTICS_COUNTRY_DB:-}
+ANALYTICS_CLIENT_IP_HEADER=${ANALYTICS_CLIENT_IP_HEADER:-X-Visitor-IP}
+INSTAGRAM_USER_ID=${INSTAGRAM_USER_ID:-}
+INSTAGRAM_ACCESS_TOKEN=${INSTAGRAM_ACCESS_TOKEN:-}
+INSTAGRAM_API_VERSION=${INSTAGRAM_API_VERSION:-v24.0}
+TIKTOK_CLIENT_KEY=${TIKTOK_CLIENT_KEY:-}
+TIKTOK_CLIENT_SECRET=${TIKTOK_CLIENT_SECRET:-}
+TIKTOK_REFRESH_TOKEN=${TIKTOK_REFRESH_TOKEN:-}
 
 # Optional AI interpretation.
 OPENAI_API_KEY=${OPENAI_API_KEY:-}
@@ -84,7 +97,8 @@ Wants=network-online.target
 Type=simple
 WorkingDirectory=$APP_DIR
 EnvironmentFile=$APP_DIR/.env
-ExecStart=/usr/bin/npm start
+ExecStart=/usr/bin/npm start -- -H 127.0.0.1
+UMask=0077
 Restart=always
 RestartSec=3
 
@@ -106,7 +120,9 @@ cat > /etc/caddy/Caddyfile <<EOF
 # To change the domain, re-run this script with APP_URL=https://your-domain.
 $APP_DOMAIN {
   encode gzip
-  reverse_proxy 127.0.0.1:3000
+  reverse_proxy 127.0.0.1:3000 {
+    header_up X-Visitor-IP {remote_host}
+  }
 }
 EOF
 
@@ -123,6 +139,34 @@ fi
 
 systemctl enable --now caddy
 systemctl reload caddy || systemctl restart caddy
+
+cat > "/etc/systemd/system/$SERVICE-social.service" <<EOF
+[Unit]
+Description=Between Stars video analytics
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=$APP_DIR
+ExecStart=/usr/bin/npm run social:sync
+UMask=0077
+EOF
+
+cat > "/etc/systemd/system/$SERVICE-social.timer" <<EOF
+[Unit]
+Description=Collect daily Between Stars video statistics
+
+[Timer]
+OnCalendar=*-*-* 09:15:00 Asia/Shanghai
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+EOF
+
+systemctl daemon-reload
+systemctl enable --now "$SERVICE-social.timer"
 
 cat > /etc/cron.d/between-stars-backup <<EOF
 0 3 * * * root mkdir -p /var/backups/between-stars && sqlite3 $DATA_DIR/between-stars.db ".backup '/var/backups/between-stars/\$(date +\%F).db'" && find /var/backups/between-stars -type f -mtime +14 -delete

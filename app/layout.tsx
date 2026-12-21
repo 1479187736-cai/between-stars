@@ -3,10 +3,12 @@ import { Cormorant_Garamond, Inter } from "next/font/google";
 import { appUrl } from "@/lib/config";
 import { TrackVisitor } from "@/components/TrackVisitor";
 import "./globals.css";
+import "./sky.css";
 
 const serif = Cormorant_Garamond({
   subsets: ["latin"],
   weight: ["400", "500", "600"],
+  style: ["normal", "italic"],
   variable: "--font-serif",
   display: "swap",
 });
@@ -20,23 +22,23 @@ const sans = Inter({
 export const metadata: Metadata = {
   metadataBase: new URL(appUrl()),
   title: {
-    default: "Between Stars — Two charts. The space between them, made readable.",
+    default: "Between Stars — Free astrology compatibility reading for two",
     template: "%s · Between Stars",
   },
   description:
-    "A private, instant synastry report for two people. Real chart calculations, six relationship dimensions, three defining aspects, and a beautiful PDF. One-time $9.90.",
+    "Explore your connection with two birthdays. Get a free Sun sign reading and share card, then compare your birth charts.",
   keywords: ["synastry", "birth chart compatibility", "relationship astrology", "couples report"],
   openGraph: {
-    title: "Between Stars — Two charts. The space between them, made readable.",
+    title: "Between Stars — Free astrology compatibility reading for two",
     description:
-      "A private, instant synastry report for two people. Real chart calculations, a beautiful PDF, one-time $9.90.",
+      "Explore your connection with two birthdays. Get a free Sun sign reading and share card, then compare your birth charts.",
     type: "website",
     siteName: "Between Stars",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Between Stars — Two charts. The space between them, made readable.",
-    description: "A private, instant synastry report for two people. One-time $9.90.",
+    title: "Between Stars — Free astrology compatibility reading for two",
+    description: "Explore your connection with two birthdays. Get a free Sun sign reading and share card, then compare your birth charts.",
   },
   robots: { index: true, follow: true },
 };

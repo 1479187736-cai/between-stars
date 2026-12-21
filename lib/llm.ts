@@ -82,8 +82,8 @@ export async function writeInterpretation(
     dimensions: dimensions.map((d) => ({ key: d.key, label: d.label, score: d.score, baseline: d.explanation, baselineAdvice: d.advice })),
     aspects: aspects.slice(0, 3).map(compactAspect),
     requirements: {
-      theme: "Return a 2-6 word title and a 2-3 sentence summary. The summary must mention the strongest dimension and the growing edge.",
-      dimensions: `Return exactly 6 items in this key order: ${DIMENSION_ORDER.join(", ")}. Each explanation 2-3 sentences. Each advice 1-2 sentences. Use the baseline as raw material but rewrite it so it feels specific to these two people and these aspects.`,
+      theme: "Return a 2-6 word title and a 2-3 sentence summary. Illustrate the strongest dimension with an everyday moment. End with a question about the weakest dimension.",
+      dimensions: `Return exactly 6 items in this key order: ${DIMENSION_ORDER.join(", ")}. Each explanation 2-3 sentences. Give each dimension a different everyday situation. Each advice item should offer a specific action or a phrase to try in 1-2 sentences. Use the baseline as raw material but rewrite it so it feels specific to these two people and these aspects.`,
       aspects:
         "Return exactly 3 items in the same order as the provided aspects. Each has pattern, gift, friction. Never rename an aspect: the title is calculated and must stay exactly as given. Pattern 2-3 sentences. Gift and friction 1-2 sentences each.",
       actions: "Return exactly 3 concrete actions. Each 1-2 sentences. No vague advice like 'communicate better'.",

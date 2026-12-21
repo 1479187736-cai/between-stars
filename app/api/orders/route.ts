@@ -78,6 +78,7 @@ export async function POST(request: Request) {
       id: crypto.randomUUID(),
       accessToken: crypto.randomBytes(24).toString("base64url"),
       status: "preview",
+      topic: parsed.data.topic,
       paymentMode: activePaymentMode(),
       personA,
       personB,

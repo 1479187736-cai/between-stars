@@ -19,7 +19,7 @@ export default function PrivacyPage() {
         <section className="mx-auto max-w-3xl px-5 py-16 md:px-8 md:py-24">
           <p className="eyebrow text-wine">Privacy</p>
           <h1 className="mt-5 font-serif text-5xl leading-none md:text-6xl">A short, honest policy.</h1>
-          <p className="mt-5 text-xs uppercase tracking-[0.18em] text-muted">Last updated 15 December 2026</p>
+          <p className="mt-5 text-xs uppercase tracking-[0.18em] text-muted">Last updated 21 December 2026</p>
 
           <div className="report-prose mt-10 text-sm leading-7 text-ink/80">
             <h2 className="mt-8 font-serif text-2xl leading-tight text-ink">Who is responsible</h2>
@@ -36,6 +36,12 @@ export default function PrivacyPage() {
             </p>
 
             <h2 className="mt-8 font-serif text-2xl leading-tight text-ink">What we collect</h2>
+            <p>
+              The birthday reading runs on your device. Your browser can keep the dates in this tab for
+              the detailed form. The free card includes Sun signs and a reading, with no names or dates.
+              We count which reading topics people choose and whether they start or finish the reading.
+              The birthday values are excluded from analytics.
+            </p>
             <p>
               To calculate a synastry report we collect two names or nicknames, two birth dates, two birth
               times (or a note that the time is unknown), and two birth cities. We use the city to derive
@@ -55,6 +61,13 @@ export default function PrivacyPage() {
               path for security and reliability. A request path can include your private report token.
               Access to those logs is limited to the operator and they are kept only as long as needed for
               security and troubleshooting.
+            </p>
+            <p>
+              Site analytics records a browser’s first visit each day, its approximate country from the
+              network connection, referring domain, campaign tag, device category, entry page type and
+              steps such as opening or submitting the preview form. A random daily browser ID stored
+              locally is hashed on the server to count repeat activity once per day. These analytics
+              records do not include full IP addresses, birth details, or private link tokens.
             </p>
 
             <h2 className="mt-8 font-serif text-2xl leading-tight text-ink">Why we use it, and on what basis</h2>
@@ -104,8 +117,9 @@ export default function PrivacyPage() {
               previews and abandoned checkouts are deleted after {policy.previewDays} days. Delivered or
               closed orders, including birth details and the private report, are deleted after{" "}
               {policy.paidDays} days unless you ask us to delete them sooner. Webhook delivery records are
-              kept for {policy.webhookDays} days, and anonymous counters for {policy.eventDays} days. A
-              daily cleanup job enforces these periods.
+              kept for {policy.webhookDays} days. Visit details are kept for {policy.visitorDays} days
+              and aggregate event counts for {policy.eventDays} days. A daily cleanup job enforces
+              these periods.
             </p>
             <p>
               When you ask for deletion, we remove the order record and the birth details it contains. We
@@ -140,10 +154,9 @@ export default function PrivacyPage() {
             <p>
               We do not use advertising cookies or third-party trackers. We use a small amount of local
               browser storage to keep your form draft while you move between pages. The operator console uses
-              one essential, HTTP-only session cookie so the operator can stay signed in; it is not used for
-              tracking or advertising. To count one visit per browser per day, we generate a random daily
-              code in your browser and keep its hash with the date for up to seven days. Visitor counts
-              do not use names, birth details, IP addresses or report tokens.
+              an HTTP-only session cookie for administrator sign-in. Site analytics uses a random daily
+              browser ID to count visits and activity within each day. The server keeps the hashed ID
+              and visit record for {policy.visitorDays} days.
             </p>
 
             <h2 className="mt-8 font-serif text-2xl leading-tight text-ink">Children</h2>
