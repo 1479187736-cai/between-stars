@@ -1,7 +1,10 @@
+import { PeriodNav } from "@/components/admin/PeriodNav";
+import { platformScans } from "@/lib/social-dashboard";
+import { SOCIAL_NAMES } from "@/lib/social";
 import { topics, topicKeys } from "@/lib/topics";
 import Link from "next/link";
 import { StatusBadge } from "@/components/admin/StatusBadge";
-import { adminTime } from "@/lib/admin-display";
+import { adminTime, startRate } from "@/lib/admin-display";
 import { analyticsDay, analyticsRangeStart } from "@/lib/analytics-day";
 import { activePaidCount, failedOrdersSince, recentOrders, stuckPaidCount, trafficOverview } from "@/lib/store";
 import { TRAFFIC_SOURCES, TRAFFIC_STEPS } from "@/lib/traffic";
@@ -94,6 +97,7 @@ export default async function AdminOverviewPage({ searchParams }: {
   const from = analyticsRangeStart(days, now);
   const to = analyticsDay(now);
   const { counts, previews, entries, sources, regions } = trafficOverview(from, to);
+  const warnings = platformScans(now).filter(scan => scan.warning);
   const recent = recentOrders(5);
   const stuck = stuckPaidCount(5);
   const failed = failedOrdersSince(7);
@@ -105,31 +109,34 @@ export default async function AdminOverviewPage({ searchParams }: {
           <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">流量与转化</h1>
           <p className="mt-2 text-sm text-muted">{from === to ? to : `${from} 至 ${to}`} · 北京时间</p>
         </div>
-        <nav aria-label="统计日期范围" className="flex border border-ink/15 bg-paper p-1">
-          {[1, 7, 30].map((value) => (
-            <Link key={value} href={`/admin?days=${value}`} aria-current={days === value ? "page" : undefined}
-              className={`px-3 py-1.5 text-sm ${days === value ? "bg-wine text-white" : "text-muted hover:text-wine"}`}>
-              {value === 1 ? "今天" : `近 ${value} 天`}
-            </Link>
-          ))}
-        </nav>
+        <PeriodNav days={days} href={value => "/admin?days=" + value} />
       </div>
+
+      {warnings.length > 0 && (
+        <Link href={"/admin/videos?days=" + days} className="mt-4 flex flex-wrap justify-between gap-2 border border-amber-800/20 bg-amber-50 px-4 py-3 text-sm text-amber-900 hover:underline">
+          <span>{warnings.map(scan => SOCIAL_NAMES[scan.platform] + " · " + scan.label).join("　")}</span>
+          <span>查看采集状态 →</span>
+        </Link>
+      )}
 
       <dl className="mt-5 grid grid-cols-2 divide-x divide-y divide-ink/10 border border-ink/10 bg-paper sm:grid-cols-4 sm:divide-y-0">
         {[
           ["访客记录", counts.visits],
-          ["看到生日解读", counts.quick_result],
-          ["填写详细合盘", counts.form_start],
+          ["开始体验", counts.attempts],
+          ["查看结果", counts.results],
           ["生成合盘预览", previews],
         ].map(([label, value]) => (
           <div key={label} className="p-4 sm:p-5">
             <dt className="text-sm text-muted">{label}</dt>
-            <dd className="mt-1 text-3xl font-semibold tabular-nums">{value}</dd>
+            <dd className="mt-1 flex flex-wrap items-baseline gap-x-2 text-3xl font-semibold tabular-nums">
+              {value}
+              {label === "开始体验" && <span className="text-xs font-normal text-muted">体验率 {startRate(counts)}</span>}
+            </dd>
           </div>
         ))}
       </dl>
       <p className="mt-2 text-xs leading-5 text-muted">
-        访客按浏览器和日期去重，并排除已登录管理员和可识别的爬虫。合盘预览按实际创建的订单计数。生日解读在浏览器内完成。
+        访客按浏览器和日期去重，并排除已登录管理员和可识别的爬虫。体验包含生日、月相、人格、星座和合盘，直接打开结果页也计入查看结果。合盘预览按实际创建的订单计数。
         {counts.detailed < counts.visits ? ` 其中 ${counts.visits - counts.detailed} 条旧记录没有访问明细。` : ""}
       </p>
 
@@ -212,13 +219,13 @@ export default async function AdminOverviewPage({ searchParams }: {
       <section className="mt-5 border border-ink/10 bg-paper">
         <div className="flex items-center justify-between gap-3 px-4 py-4 sm:px-5">
           <h2 className="text-lg font-semibold">流量来源</h2>
-          <Link href="/admin/videos" className="text-sm text-wine underline-offset-4 hover:underline">推广链接 →</Link>
+          <Link href={"/admin/videos?days=" + days} className="text-sm text-wine underline-offset-4 hover:underline">视频推广成效 →</Link>
         </div>
         {sources.length ? (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[52rem] text-left text-sm">
+            <table className="w-full min-w-[62rem] text-left text-sm">
               <thead className="border-y border-ink/10 bg-cream/60 text-xs text-muted">
-                <tr>{["来源", "推广活动", "访问", "生日解读", "填写合盘", "打开合盘预览", "点击付款", "打开完整报告"].map((label) => (
+                <tr>{["来源", "推广活动", "访问", "开始体验", "查看结果", "生日解读", "填写合盘", "打开合盘预览", "点击付款", "打开完整报告"].map((label) => (
                   <th key={label} scope="col" className="px-4 py-2 font-medium">{label}</th>
                 ))}</tr>
               </thead>
@@ -228,6 +235,8 @@ export default async function AdminOverviewPage({ searchParams }: {
                     <td className="px-4 py-2">{sourceLabel(row.source)}</td>
                     <td className="max-w-[18rem] break-all px-4 py-2 font-mono text-xs">{row.campaign ?? "—"}</td>
                     <td className="px-4 py-2 tabular-nums">{row.visits}</td>
+                    <td className="px-4 py-2 tabular-nums">{row.attempts}</td>
+                    <td className="px-4 py-2 tabular-nums">{row.results}</td>
                     <td className="px-4 py-2 tabular-nums">{row.readings}</td>
                     <td className="px-4 py-2 tabular-nums">{row.starts}</td>
                     <td className="px-4 py-2 tabular-nums">{row.previews}</td>

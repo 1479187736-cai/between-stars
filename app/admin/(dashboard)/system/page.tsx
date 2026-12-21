@@ -1,3 +1,6 @@
+import Link from "next/link";
+import { SOCIAL_NAMES } from "@/lib/social";
+import { platformScans } from "@/lib/social-dashboard";
 import { adminTime } from "@/lib/admin-display";
 import { ConfirmButton } from "@/components/admin/ConfirmButton";
 import { OPERATOR, PRODUCT, llmConfigured, retention, waffoConfigured } from "@/lib/config";
@@ -58,11 +61,10 @@ export default async function AdminSystemPage({
 
   return (
     <div>
-      <p className="text-micro uppercase tracking-[0.24em] text-wine">系统设置</p>
-      <h1 className="mt-2 font-serif text-4xl leading-none md:text-5xl">服务状态与数据保留</h1>
-      <p className="mt-4 max-w-2xl text-sm leading-7 text-muted">
-        查看支付、报告生成、数据库和提醒配置。
-      </p>
+      <div className="border-b border-ink/15 pb-5">
+        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">系统设置</h1>
+        <p className="mt-2 text-sm text-muted">服务状态、定时采集和数据保留</p>
+      </div>
 
       {cleaned ? (
         <p className="mt-5 border border-green-700/30 bg-green-700/10 px-4 py-3 text-xs text-green-800">
@@ -71,9 +73,16 @@ export default async function AdminSystemPage({
       ) : null}
 
       <div className="mt-6 grid gap-5 lg:grid-cols-2">
-        <section className="border border-ink/12 bg-paper p-5">
-          <h2 className="font-serif text-2xl">服务配置</h2>
+        <section className="min-w-0 break-words border border-ink/10 bg-paper p-5">
+          <h2 className="text-lg font-semibold">服务配置</h2>
           <div className="mt-3">
+            {platformScans().map(scan => (
+              <Link key={scan.platform} href={"/admin/videos?platform=" + scan.platform}
+                className="flex flex-wrap items-center justify-between gap-2 border-b border-ink/10 py-3 text-sm hover:underline">
+                <span className="text-muted">{SOCIAL_NAMES[scan.platform]} 视频采集{scan.handle && " · HasData"}</span>
+                <span className={scan.warning ? "text-amber-900" : "text-wine"}>{scan.label} →</span>
+              </Link>
+            ))}
             <Check ok={waffoConfigured()} label="Waffo 支付" />
             <Check ok={llmConfigured()} label="模型辅助解读" />
             <Check ok={Boolean(OPERATOR.name)} label="运营方名称" />
@@ -86,8 +95,8 @@ export default async function AdminSystemPage({
           </p>
         </section>
 
-        <section className="border border-ink/12 bg-paper p-5">
-          <h2 className="font-serif text-2xl">运行状态</h2>
+        <section className="min-w-0 break-words border border-ink/10 bg-paper p-5">
+          <h2 className="text-lg font-semibold">运行状态</h2>
           <dl className="mt-4 space-y-3 text-sm">
             <div className="flex justify-between gap-4">
               <dt className="text-muted">健康检查</dt>
@@ -126,8 +135,8 @@ export default async function AdminSystemPage({
           </dl>
         </section>
 
-        <section className="border border-ink/12 bg-paper p-5">
-          <h2 className="font-serif text-2xl">数据保留</h2>
+        <section className="min-w-0 break-words border border-ink/10 bg-paper p-5">
+          <h2 className="text-lg font-semibold">数据保留</h2>
           <dl className="mt-4 space-y-3 text-sm">
             <div className="flex justify-between gap-4">
               <dt className="text-muted">未付款预览及待支付订单</dt>
@@ -168,8 +177,8 @@ export default async function AdminSystemPage({
           </p>
         </section>
 
-        <section className="border border-ink/12 bg-paper p-5">
-          <h2 className="font-serif text-2xl">监控与提醒</h2>
+        <section className="min-w-0 break-words border border-ink/10 bg-paper p-5">
+          <h2 className="text-lg font-semibold">监控与提醒</h2>
           <div className="mt-3 space-y-3 text-sm leading-6 text-muted">
             <p>
               可用外部服务定期检查 <code className="break-all font-mono text-ink">{healthUrl || "/api/health"}</code>，并通过邮件或短信接收故障提醒。

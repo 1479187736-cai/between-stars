@@ -1,162 +1,254 @@
+import Link from "next/link";
+import { PeriodNav } from "@/components/admin/PeriodNav";
 import { PromotionLink } from "@/components/admin/PromotionLink";
-import { adminTime } from "@/lib/admin-display";
+import { adminTime, startRate } from "@/lib/admin-display";
+import { analyticsDay, analyticsRangeStart } from "@/lib/analytics-day";
 import { appUrl } from "@/lib/config";
 import { promotionLink, SOCIAL_NAMES, SOCIAL_PLATFORMS } from "@/lib/social";
-import { socialConfigured } from "@/lib/social-sync";
-import { socialPosts, socialSyncStates } from "@/lib/store";
-import { saveVideoAction } from "../../actions";
+import { platformScans, videoReport, viewChange } from "@/lib/social-dashboard";
+import type { SocialSnapshot } from "@/lib/store";
 
 const numbers = new Intl.NumberFormat("zh-CN");
-const inputClass = "mt-1 w-full min-w-0 border border-ink/20 bg-cream px-3 py-2 text-base focus:border-wine focus:outline-none";
-const SYNC_STATUS: Record<string, string> = {
-  ok: "同步成功",
-  partial: "部分视频缺少数据",
-  running: "同步中",
-  failed: "同步失败，请检查账号授权或接口配置",
-};
+const pageSize = 10;
+const sortOptions = { recent: "最新发布", views: "累计播放", visits: "到站访问" } as const;
 
 function metric(value: number | null | undefined) {
   return value == null ? "—" : numbers.format(value);
 }
 
-function difference(current: number | null | undefined, previous: number | null | undefined) {
-  if (current == null || previous == null) return "—";
-  const change = current - previous;
-  return `${change > 0 ? "+" : ""}${numbers.format(change)}`;
+function signed(value: number | null) {
+  return value != null && value > 0 ? "+" + metric(value) : metric(value);
 }
 
-export default async function AdminVideosPage({ searchParams }: {
-  searchParams: Promise<{ error?: string; saved?: string }>;
-}) {
-  const { error, saved } = await searchParams;
-  const posts = socialPosts();
-  const states = socialSyncStates();
+function History({ snapshots, caption }: { snapshots: SocialSnapshot[]; caption: string }) {
+  const max = Math.max(1, ...snapshots.map(item => item.views ?? 0));
+  return (
+    <details className="mt-3 text-xs">
+      <summary className="w-fit cursor-pointer py-1 font-medium text-wine hover:underline">发布文案与采集记录（{snapshots.length}）</summary>
+      {caption && <p className="mt-2 max-w-3xl whitespace-pre-wrap break-words leading-6 text-muted">{caption}</p>}
+      {snapshots.length > 0 && (
+        <div className="mt-3 overflow-x-auto">
+          <table className="block w-full text-right tabular-nums md:table md:min-w-[46rem]">
+            <thead className="hidden bg-cream text-muted md:table-header-group"><tr>
+              {["采集时间", "累计播放", "播放增量", "触达", "点赞", "评论", "分享", "来源"].map(label => (
+                <th key={label} scope="col" className="px-3 py-2 font-medium first:text-left">{label}</th>
+              ))}
+            </tr></thead>
+            <tbody className="block divide-y divide-ink/10 md:table-row-group">
+              {snapshots.map((sample, index) => (
+                <tr key={sample.day} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3 md:table-row">
+                  <td className="mr-auto whitespace-nowrap text-left text-muted md:px-3 md:py-2">{adminTime(sample.captured_at).slice(0, 16)}</td>
+                  <td className="order-1 w-full font-medium md:w-1/4 md:px-3 md:py-2">
+                    <div className="flex items-center justify-end gap-3">
+                      <span className="md:hidden">累计播放</span>
+                      <div aria-hidden="true" className="h-1.5 flex-1 bg-ink/5">
+                        <div className="h-full bg-wine/65" style={{ width: (sample.views ?? 0) * 100 / max + "%" }} />
+                      </div>
+                      {metric(sample.views)}
+                    </div>
+                  </td>
+                  <td className="order-2 text-wine md:px-3 md:py-2">
+                    <span className="md:hidden">增量 </span>{signed(viewChange(sample.views, snapshots[index + 1]?.views))}
+                  </td>
+                  {([["触达", sample.reach], ["点赞", sample.likes], ["评论", sample.comments], ["分享", sample.shares]] as const).map(([label, value]) => (
+                    <td key={label} className={"order-2 md:table-cell md:px-3 md:py-2" + (value == null ? " hidden" : "")}>
+                      <span className="md:hidden">{label} </span>{metric(value)}
+                    </td>
+                  ))}
+                  <td className="text-muted md:px-3 md:py-2">{sample.origin === "manual" ? "历史补录" : "自动采集"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </details>
+  );
+}
+
+type Filter = { days?: string; platform?: string; sort?: string; page?: string };
+
+export default async function AdminVideosPage({ searchParams }: { searchParams: Promise<Filter> }) {
+  const params = await searchParams;
+  const days = params.days === "1" ? 1 : params.days === "30" ? 30 : 7;
+  const platform = SOCIAL_PLATFORMS.find(value => value === params.platform);
+  const sort = params.sort === "views" || params.sort === "visits" ? params.sort : "recent";
+  const now = new Date();
+  const from = analyticsRangeStart(days, now);
+  const to = analyticsDay(now);
+  const scans = platformScans(now);
+  const { videos, totals, channels } = videoReport(from, to, platform);
   const site = appUrl();
+  if (sort === "visits") videos.sort((a, b) => (b.traffic?.visits ?? -1) - (a.traffic?.visits ?? -1));
+  if (sort === "views") videos.sort((a, b) => (b.snapshots[0]?.views ?? -1) - (a.snapshots[0]?.views ?? -1));
+  const pages = Math.max(1, Math.ceil(videos.length / pageSize));
+  const page = Math.min(pages, Math.max(1, Math.floor(Number(params.page)) || 1));
+  const visible = videos.slice((page - 1) * pageSize, page * pageSize);
+  function href(changes: Filter) {
+    const query = new URLSearchParams({ days: String(days), platform: platform ?? "all", sort, ...changes });
+    return "/admin/videos?" + query;
+  }
 
   return (
     <div>
-      <div className="border-b border-ink/15 pb-5">
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">视频推广</h1>
-        <p className="mt-2 text-sm leading-6 text-muted">查看发布时间、播放表现和推广链接。所有时间均为北京时间。</p>
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-ink/15 pb-5">
+        <div>
+          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">视频推广</h1>
+          <p className="mt-2 text-sm text-muted">站内访问 · {from === to ? to : from + " 至 " + to} · 北京时间</p>
+        </div>
+        <PeriodNav days={days} href={value => href({ days: String(value) })} />
       </div>
 
-      <div className="mt-5 grid gap-4 sm:grid-cols-2">
-        {SOCIAL_PLATFORMS.map((platform) => {
-          const state = states.find((entry) => entry.platform === platform);
-          const connected = socialConfigured(platform);
+      <nav aria-label="推广平台" className="mt-5 flex gap-5 text-sm sm:gap-7">
+        {(["all", ...SOCIAL_PLATFORMS] as const).map(value => {
+          const active = value === (platform ?? "all");
+          return <Link key={value} href={href({ platform: value })} aria-current={active ? "page" : undefined}
+            className={"border-b-2 pb-2 " + (active ? "border-wine font-semibold text-wine" : "border-transparent text-muted hover:text-ink")}>
+            {value === "all" ? "全部平台" : SOCIAL_NAMES[value]}
+          </Link>;
+        })}
+      </nav>
+      <section aria-label="推广成效" className="border border-ink/10 bg-paper">
+        <dl className="grid grid-cols-2 gap-y-4 py-5 sm:grid-cols-4 sm:divide-x sm:divide-ink/10">
+          {[
+            ["到站访问", totals.visits], ["开始体验", totals.attempts],
+            ["查看结果", totals.results], ["点击付款", totals.checkouts],
+          ].map(([label, value]) => (
+            <div key={label} className="px-4 sm:px-6">
+              <dt className="text-sm text-muted">{label}</dt>
+              <dd className="mt-1 flex flex-wrap items-baseline gap-x-2 text-3xl font-semibold tabular-nums text-wine">
+                {metric(Number(value))}
+                {label === "开始体验" && <span className="text-xs font-normal text-muted">体验率 {startRate(totals)}</span>}
+              </dd>
+            </div>
+          ))}
+        </dl>
+        <div className="overflow-x-auto border-t border-ink/10 px-4 py-1 sm:px-6">
+          <table className="w-full min-w-[18rem] text-right text-xs tabular-nums sm:text-sm">
+            <caption className="sr-only">不同推广入口的站内转化</caption>
+            <thead className="text-muted"><tr>
+              {[["推广入口", "入口"], ["到站访问", "到站"], ["开始体验", "开始"], ["体验率", "体验率"], ["查看结果", "结果"], ["点击付款", "点付款"]].map(([label, short]) => (
+                <th key={label} scope="col" className="py-2 font-normal first:text-left">
+                  <span className="hidden sm:inline">{label}</span><span className="sm:hidden">{short}</span>
+                </th>
+              ))}
+            </tr></thead>
+            <tbody className="divide-y divide-ink/10">
+              {([
+                ["视频专属链接", "视频链接", channels.video], ["账号主页链接", "主页链接", channels.profile], ["其他或未知标记", "其他", channels.other],
+              ] as const).map(([label, short, row]) => (
+                <tr key={label}>
+                  <th scope="row" className="py-2 text-left font-medium">
+                    <span className="hidden sm:inline">{label}</span><span className="sm:hidden">{short}</span>
+                  </th>
+                  <td>{metric(row.visits)}</td>
+                  <td>{metric(row.attempts)}</td>
+                  <td className="font-medium text-wine">{startRate(row)}</td>
+                  <td>{metric(row.results)}</td>
+                  <td>{metric(row.checkouts)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <p className="mt-2 text-xs leading-5 text-muted">按浏览器每天首次来源统计。体验包含生日解读、月相、人格、星座及合盘。直接打开结果页也会计入查看结果。</p>
+
+      <div className="mb-3 mt-7 flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-lg font-semibold">自动采集</h2>
+        <span className="text-xs text-muted">默认计划 · 每天 09:15（北京时间）</span>
+      </div>
+      <div className="grid gap-3 lg:grid-cols-2">
+        {scans.filter(scan => !platform || scan.platform === platform).map(scan => {
+          const { platform: source, state, configured, handle, label, hint, warning } = scan;
+          const provider = handle ? "HasData · @" + handle : SOCIAL_NAMES[source] + " 官方接口";
+          const success = state?.status === "ok" || state?.status === "partial";
           return (
-            <section key={platform} className="min-w-0 border border-ink/10 bg-paper p-4 sm:p-5">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 className="text-lg font-semibold">{SOCIAL_NAMES[platform]}</h2>
-                <span className="border border-ink/15 px-2 py-1 text-xs text-muted">{connected ? "已配置授权" : "待配置授权"}</span>
+            <section key={source} className={"min-w-0 border border-ink/10 bg-paper p-4 sm:p-5 " + (platform ? "lg:col-span-2" : "")}>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="font-semibold">{SOCIAL_NAMES[source]}</h3>
+                <span className={"flex items-center gap-2 text-xs " + (warning ? "text-amber-900" : configured ? "text-emerald-800" : "text-muted")}>
+                  <span className="h-2 w-2 rounded-full bg-current" />{label}
+                </span>
               </div>
-              <p className="mt-3 text-sm text-muted">
-                {!connected ? "可先手动登记视频和数据。"
-                  : !state ? "等待第一次数据同步。"
-                  : `${SYNC_STATUS[state.status]} · ${adminTime(state.finished_at ?? state.started_at)}`}
+              <p className="mt-2 break-words text-xs leading-5 text-muted">
+                {configured ? provider : "配置接口后，定时任务会自动采集公开视频。"}
+                {handle && " · 每次最多 12 条短视频"}
               </p>
-              {connected && state?.status === "partial" ? <p className="mt-1 text-xs text-muted">已保存 {state.total} 条视频。缺少播放量或视频明细的记录有 {state.missing} 条。</p> : null}
+              {state && <p className="mt-1 text-xs tabular-nums text-muted">
+                {state.status === "running" ? "开始于 " : "最近扫描 "}{adminTime(state.finished_at ?? state.started_at)}
+                {success && " · 已保存 " + state.total + " 条"}
+              </p>}
+              {hint && <p className="mt-1 text-xs text-amber-900">{hint}</p>}
               <div className="mt-4">
-                <PromotionLink url={promotionLink(site, platform, "profile")} label="复制主页推广链接" />
+                <PromotionLink url={promotionLink(site, source, "profile")} label="复制主页链接" />
               </div>
             </section>
           );
         })}
       </div>
 
-      <section className="mt-5 border border-ink/10 bg-paper">
-        <div className="px-4 py-4 sm:px-5">
-          <h2 className="text-lg font-semibold">已登记的视频 <span className="ml-1 text-sm font-normal text-muted">{posts.length}</span></h2>
-          <p className="mt-2 text-xs leading-5 text-muted">播放量是平台累计值。增量和上一次快照比较。Instagram 触达人数按平台口径显示。</p>
-        </div>
-        {posts.length ? (
-          <ul className="divide-y divide-ink/10 border-t border-ink/10">
-            {posts.map((post) => {
-              const [latest, previous] = post.snapshots;
-              return (
-                <li key={`${post.platform}/${post.id}`} className="px-4 py-5 sm:px-5">
-                  <div className="grid gap-4 lg:grid-cols-[minmax(14rem,1.1fr)_minmax(22rem,1fr)_auto] lg:items-start">
-                    <div className="min-w-0">
-                      <p className="text-xs text-muted">{SOCIAL_NAMES[post.platform]} · {adminTime(post.publishedAt)}</p>
-                      <a href={post.url} target="_blank" rel="noreferrer" className="mt-2 line-clamp-2 block break-words font-medium text-wine underline-offset-4 hover:underline">
-                        {post.caption || "查看平台原视频"} ↗
-                      </a>
-                      <p className="mt-1 break-all font-mono text-xs text-muted">{post.campaign}</p>
-                    </div>
-                    <dl className="grid grid-cols-3 gap-3 text-xs text-muted">
-                      <div><dt>累计播放</dt><dd className="mt-1 text-lg font-semibold tabular-nums text-ink">{metric(latest?.views)}</dd></div>
-                      <div><dt>播放增量</dt><dd className="mt-1 text-lg font-semibold tabular-nums text-ink">{difference(latest?.views, previous?.views)}</dd></div>
-                      {post.platform === "instagram" ? <div><dt>触达人数</dt><dd className="mt-1 text-lg font-semibold tabular-nums text-ink">{metric(latest?.reach)}</dd></div> : null}
-                    </dl>
-                    <PromotionLink url={promotionLink(site, post.platform, post.campaign)} label="复制视频推广链接" />
+      <div className="mb-2 mt-7 flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-lg font-semibold">视频表现 <span className="ml-1 text-sm font-normal text-muted">{videos.length} 条</span></h2>
+        {videos.length > 1 && <nav aria-label="视频排序" className="flex gap-4 text-xs">
+          {Object.entries(sortOptions).map(([key, name]) => (
+            <Link key={key} href={href({ sort: key })} aria-current={key === sort ? "page" : undefined}
+              className={key === sort ? "font-semibold text-wine underline underline-offset-4" : "text-muted hover:text-wine"}>{name}</Link>
+          ))}
+        </nav>}
+      </div>
+      <p className="mb-3 text-xs leading-5 text-muted">播放和互动为最近采集的累计值，增量对比前一次快照。只有使用视频专属链接的访客才能归到单条视频。</p>
+      {visible.length ? (
+        <ul className="divide-y divide-ink/15 border border-ink/10 bg-paper">
+          {visible.map(post => {
+            const [latest, previous] = post.snapshots;
+            const scan = scans.find(item => item.platform === post.platform);
+            const stale = latest && scan?.configured && scan.state?.finished_at && latest.day < analyticsDay(new Date(scan.state.finished_at));
+            const stats = [
+              ["累计播放", metric(latest?.views)], ["播放增量", signed(post.change)],
+              ["点赞", metric(latest?.likes)], ["评论", metric(latest?.comments)],
+              ["到站访问", metric(post.traffic?.visits)], ["开始体验", metric(post.traffic?.attempts)],
+              ["查看结果", metric(post.traffic?.results)], ["点击付款", metric(post.traffic?.checkouts)],
+            ];
+            return (
+              <li key={post.platform + "/" + post.id} className="p-4 sm:p-5">
+                <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_auto]">
+                  <div className="min-w-0">
+                    <p className="text-xs text-muted">{SOCIAL_NAMES[post.platform]} · {adminTime(post.publishedAt).slice(0, 16)} 发布</p>
+                    <a href={post.url} target="_blank" rel="noreferrer" className="mt-1 line-clamp-2 break-words font-semibold text-wine underline-offset-4 hover:underline">
+                      {post.caption || "查看平台原视频"} ↗
+                    </a>
                   </div>
-                  {latest ? (
-                    <details className="mt-3 text-sm">
-                      <summary className="cursor-pointer text-wine">按日快照 · 最近更新 {adminTime(latest.captured_at)}</summary>
-                      <div className="mt-3 overflow-x-auto">
-                        <table className="w-full min-w-[31rem] text-left text-xs">
-                          <thead className="bg-cream text-muted">
-                            <tr>{["日期", "播放", "触达", "点赞", "评论", "分享", "数据来源"].map((label) => (
-                              <th key={label} scope="col" className="px-2 py-2 font-medium">{label}</th>
-                            ))}</tr>
-                          </thead>
-                          <tbody className="divide-y divide-ink/10">
-                            {post.snapshots.map((sample) => (
-                              <tr key={sample.day} className="tabular-nums">
-                                <td className="px-2 py-2">{sample.day}</td>
-                                {[sample.views, sample.reach, sample.likes, sample.comments, sample.shares].map((value, index) =>
-                                  <td key={index} className="px-2 py-2">{metric(value)}</td>
-                                )}
-                                <td className="px-2 py-2">{sample.origin === "manual" ? "手动录入" : "平台接口"}</td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      </div>
-                    </details>
-                  ) : null}
-                </li>
-              );
-            })}
-          </ul>
-        ) : <p className="px-4 pb-5 text-sm text-muted sm:px-5">视频同步后会显示在这里。也可以先登记已经发布的视频。</p>}
-      </section>
-
-      <section className="mt-5 border border-ink/10 bg-paper p-4 sm:p-5">
-        <h2 className="text-lg font-semibold">登记视频或补录数据</h2>
-        <p className="mt-1 text-xs leading-5 text-muted">同一条视频使用相同原链接。填写播放或触达会更新当天的快照。</p>
-        {saved === "1" ? <p role="status" className="mt-3 text-sm text-green-800">已保存。</p> : null}
-        {error ? <p role="alert" className="mt-3 text-sm text-wine">保存失败。请检查平台原链接、发布时间、推广标记和累计数据。</p> : null}
-        <form action={saveVideoAction} className="mt-4 grid gap-4 sm:grid-cols-2">
-          <label className="min-w-0 text-sm">平台
-            <select name="platform" className={inputClass}>
-              {SOCIAL_PLATFORMS.map((platform) => <option key={platform} value={platform}>{SOCIAL_NAMES[platform]}</option>)}
-            </select>
-          </label>
-          <label className="min-w-0 text-sm">发布时间
-            <input name="published" type="datetime-local" required className={inputClass} />
-          </label>
-          <label className="min-w-0 text-sm sm:col-span-2">视频原链接
-            <input name="url" type="url" required maxLength={500} className={inputClass} />
-          </label>
-          <label className="min-w-0 text-sm sm:col-span-2">标题或发布文案（选填）
-            <textarea name="caption" rows={2} maxLength={2500} className={inputClass} />
-          </label>
-          <label className="min-w-0 text-sm">累计播放（选填）
-            <input name="views" type="number" min={0} step={1} className={inputClass} />
-          </label>
-          <label className="min-w-0 text-sm">Instagram 累计触达（选填）
-            <input name="reach" type="number" min={0} step={1} className={inputClass} />
-          </label>
-          <label className="min-w-0 text-sm">推广标记（选填）
-            <input name="campaign" type="text" maxLength={60} pattern="[a-zA-Z0-9]([a-zA-Z0-9_]|-)*" className={inputClass} />
-            <span className="mt-1 block text-xs text-muted">可用英文字母、数字、下划线和连字符。</span>
-          </label>
-          <div className="self-end">
-            <button type="submit" className="rounded-full bg-wine px-6 py-2.5 text-sm text-white hover:bg-ink">保存视频</button>
-          </div>
-        </form>
-      </section>
+                  {post.traffic ? <PromotionLink url={promotionLink(site, post.platform, post.campaign)} label="复制视频链接" />
+                    : <span className="text-xs text-amber-900">推广标记共用，无法单独归因</span>}
+                </div>
+                <dl className="mt-4 grid grid-cols-4 gap-y-3 border-y border-ink/10 py-3 lg:grid-cols-8">
+                  {stats.map(([label, value], index) => (
+                    <div key={label} className={index >= 4 ? "text-wine" : "text-ink"}>
+                      <dt className="text-xs text-muted">{label}</dt>
+                      <dd className="mt-1 break-all text-base font-semibold tabular-nums sm:text-xl">{value}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted">
+                  <span className={stale ? "text-amber-900" : ""}>{latest ? "采集于 " + adminTime(latest.captured_at).slice(0, 16) : "暂无采集数据"}{stale && " · 本次未更新"}</span>
+                  {post.traffic && post.traffic.visits > 0 && <span>体验率 {startRate(post.traffic)}</span>}
+                  {previous && post.change !== null && <span>增量对比 {previous.day}</span>}
+                  {latest?.reach != null && <span>触达 {metric(latest.reach)}</span>}
+                  {latest?.shares != null && <span>分享 {metric(latest.shares)}</span>}
+                  <span className="break-all">推广标记 {post.campaign}</span>
+                </div>
+                <History snapshots={post.snapshots} caption={post.caption} />
+              </li>
+            );
+          })}
+        </ul>
+      ) : <p className="border border-ink/10 bg-paper px-4 py-8 text-center text-sm text-muted">暂无视频。扫描到公开视频后，播放和互动数据会自动显示在这里。</p>}
+      {pages > 1 && <nav aria-label="视频分页" className="mt-5 flex justify-center gap-5 text-sm text-wine">
+        {page > 1 && <Link href={href({ page: String(page - 1) })}>上一页</Link>}
+        <span className="text-muted">第 {page} / {pages} 页</span>
+        {page < pages && <Link href={href({ page: String(page + 1) })}>下一页</Link>}
+      </nav>}
     </div>
   );
 }

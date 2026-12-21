@@ -17,11 +17,10 @@ export default async function AdminOrdersPage({
 
   return (
     <div>
-      <p className="text-micro uppercase tracking-[0.24em] text-wine">订单管理</p>
-      <h1 className="mt-2 font-serif text-4xl leading-none md:text-5xl">全部订单</h1>
-      <p className="mt-4 max-w-2xl text-sm leading-7 text-muted">
-        支持按订单号、邮箱或姓名搜索。
-      </p>
+      <div className="border-b border-ink/15 pb-5">
+        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">订单管理</h1>
+        <p className="mt-2 text-sm text-muted">按订单号、邮箱或姓名搜索，时间均为北京时间。</p>
+      </div>
 
       <form className="mt-6 flex flex-col gap-3 border border-ink/12 bg-paper p-4 sm:flex-row sm:items-end">
         <div className="flex-1">
@@ -66,7 +65,7 @@ export default async function AdminOrdersPage({
       </p>
 
       <div className="mt-3 overflow-x-auto border border-ink/12 bg-paper">
-        <table className="w-full text-left text-sm">
+        <table className="w-full min-w-[50rem] text-left text-sm">
           <thead className="text-micro uppercase tracking-[0.18em] text-muted">
             <tr className="border-b border-ink/10">
               <th className="px-4 py-3 font-normal">创建时间</th>
@@ -82,7 +81,7 @@ export default async function AdminOrdersPage({
             {orders.map((order) => (
               <tr key={order.id} className="border-b border-ink/5 align-top last:border-0">
                 <td className="whitespace-nowrap px-4 py-3 text-xs text-muted">
-                  {order.createdAt.slice(0, 10)}
+                  {adminTime(order.createdAt).slice(0, 16)}
                 </td>
                 <td className="px-4 py-3">
                   {order.chartA.input.name} &amp; {order.chartB.input.name}

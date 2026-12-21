@@ -22,6 +22,12 @@ const time = new Intl.DateTimeFormat("sv-SE", {
   hour: "2-digit", minute: "2-digit", second: "2-digit",
 });
 
+const percent = new Intl.NumberFormat("zh-CN", { style: "percent", maximumFractionDigits: 1 });
+
+export function startRate({ attempts, visits }: { attempts: number; visits: number }) {
+  return visits ? percent.format(attempts / visits) : "—";
+}
+
 export function adminTime(value: string | null | undefined) {
   return value ? time.format(new Date(value)) : "—";
 }

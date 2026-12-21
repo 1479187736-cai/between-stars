@@ -4,7 +4,7 @@ import { DatabaseSync } from "node:sqlite";
 import { createHash } from "node:crypto";
 import { analyticsDay } from "./analytics-day";
 import { TRAFFIC_STEPS, type EntryMetadata } from "./traffic";
-import { videoCampaign, type SocialCounts, type SocialPlatform, type SocialPost } from "./social";
+import type { SocialCounts, SocialPlatform, SocialPost } from "./social";
 import type { Order } from "./types";
 
 type OrderRow = {
@@ -113,6 +113,8 @@ function db() {
       if (!columns.has(name)) database.exec(`ALTER TABLE daily_visitors ADD COLUMN ${name} TEXT`);
     }
     if (!columns.has("steps")) database.exec("ALTER TABLE daily_visitors ADD COLUMN steps INTEGER NOT NULL DEFAULT 0");
+    const syncColumns = database.prepare("PRAGMA table_info(social_sync)").all();
+    if (!syncColumns.some((row) => row.name === "failure")) database.exec("ALTER TABLE social_sync ADD COLUMN failure TEXT");
     database.exec("COMMIT");
   } catch (error) {
     database.exec("ROLLBACK");
@@ -230,6 +232,15 @@ type VisitorRow = {
   steps: number;
 };
 
+const attemptSteps = TRAFFIC_STEPS.quick_start | TRAFFIC_STEPS.moon_start | TRAFFIC_STEPS.quiz_start |
+  TRAFFIC_STEPS.zodiac_start | TRAFFIC_STEPS.form_start;
+const resultSteps = TRAFFIC_STEPS.quick_result | TRAFFIC_STEPS.moon_result | TRAFFIC_STEPS.quiz_result |
+  TRAFFIC_STEPS.zodiac_result | TRAFFIC_STEPS.preview_view;
+const engagementColumns = `
+  COUNT(CASE WHEN steps & ${attemptSteps} THEN 1 END) AS attempts,
+  COUNT(CASE WHEN steps & ${resultSteps} THEN 1 END) AS results
+`;
+
 export function trafficOverview(from: string, to: string) {
   const database = db();
   const start = new Date(`${from}T00:00:00+08:00`);
@@ -237,9 +248,9 @@ export function trafficOverview(from: string, to: string) {
   const filter = "day BETWEEN ? AND ?";
   const columns = Object.entries(TRAFFIC_STEPS).map(([name, bit]) => `COUNT(CASE WHEN steps & ${bit} THEN 1 END) AS ${name}`);
   const counts = database.prepare(`
-    SELECT COUNT(*) AS visits, COUNT(first_seen_at) AS detailed, ${columns.join(", ")}
+    SELECT COUNT(*) AS visits, COUNT(first_seen_at) AS detailed, ${engagementColumns}, ${columns.join(", ")}
     FROM daily_visitors WHERE ${filter}
-  `).get(from, to) as Record<keyof typeof TRAFFIC_STEPS | "visits" | "detailed", number>;
+  `).get(from, to) as Record<keyof typeof TRAFFIC_STEPS | "visits" | "detailed" | "attempts" | "results", number>;
   const previews = database.prepare("SELECT COUNT(*) AS count FROM orders WHERE created_at >= ? AND created_at < ?")
     .get(start.toISOString(), end.toISOString()) as { count: number };
   const entries = database.prepare(`
@@ -248,7 +259,7 @@ export function trafficOverview(from: string, to: string) {
     ORDER BY day DESC, first_seen_at DESC, browser_hash LIMIT 100
   `).all(from, to) as VisitorRow[];
   const sources = database.prepare(`
-    SELECT source, campaign, COUNT(*) AS visits,
+    SELECT source, campaign, COUNT(*) AS visits, ${engagementColumns},
            COUNT(CASE WHEN steps & ${TRAFFIC_STEPS.quick_result} THEN 1 END) AS readings,
            COUNT(CASE WHEN steps & ${TRAFFIC_STEPS.form_start} THEN 1 END) AS starts,
            COUNT(CASE WHEN steps & ${TRAFFIC_STEPS.preview_view} THEN 1 END) AS previews,
@@ -256,7 +267,7 @@ export function trafficOverview(from: string, to: string) {
            COUNT(CASE WHEN steps & ${TRAFFIC_STEPS.report_view} THEN 1 END) AS reports
     FROM daily_visitors WHERE ${filter} GROUP BY source, campaign
     ORDER BY visits DESC, source, campaign LIMIT 20
-  `).all(from, to) as { source: string | null; campaign: string | null; visits: number; readings: number; starts: number; previews: number; checkouts: number; reports: number }[];
+  `).all(from, to) as { source: string | null; campaign: string | null; visits: number; attempts: number; results: number; readings: number; starts: number; previews: number; checkouts: number; reports: number }[];
   const regions = database.prepare(`
     SELECT country, COUNT(*) AS visits FROM daily_visitors WHERE ${filter}
     GROUP BY country ORDER BY visits DESC, country LIMIT 10
@@ -264,13 +275,24 @@ export function trafficOverview(from: string, to: string) {
   return { counts, previews: previews.count, entries, sources, regions };
 }
 
-type SocialSnapshot = SocialCounts & {
+export type PromotionTraffic = { visits: number; attempts: number; results: number; checkouts: number };
+
+export function promotionTraffic(from: string, to: string) {
+  return db().prepare(`
+    SELECT source, campaign, COUNT(*) AS visits, ${engagementColumns},
+           COUNT(CASE WHEN steps & ${TRAFFIC_STEPS.checkout_click} THEN 1 END) AS checkouts
+    FROM daily_visitors WHERE day BETWEEN ? AND ? AND source IN ('instagram', 'tiktok')
+    GROUP BY source, campaign
+  `).all(from, to) as (PromotionTraffic & { source: SocialPlatform; campaign: string | null })[];
+}
+
+export type SocialSnapshot = SocialCounts & {
   day: string;
   captured_at: string;
   origin: "api" | "manual";
 };
 
-export function saveSocialPost(post: SocialPost, counts: SocialCounts | null, origin: SocialSnapshot["origin"]) {
+export function saveSocialPost(post: SocialPost, counts: SocialCounts | null) {
   const database = db();
   const now = new Date();
   database.exec("BEGIN IMMEDIATE");
@@ -279,10 +301,8 @@ export function saveSocialPost(post: SocialPost, counts: SocialCounts | null, or
       INSERT INTO social_posts (platform, id, url, caption, published_at, campaign) VALUES (?, ?, ?, ?, ?, ?)
       ON CONFLICT(platform, id) DO UPDATE SET url = excluded.url,
         caption = CASE WHEN excluded.caption != '' THEN excluded.caption ELSE caption END,
-        published_at = excluded.published_at,
-        campaign = CASE WHEN ? THEN excluded.campaign ELSE campaign END
-    `).run(post.platform, post.id, post.url, post.caption, post.publishedAt,
-      post.campaign || videoCampaign(post.platform, post.id), Number(origin === "manual" && Boolean(post.campaign)));
+        published_at = excluded.published_at
+    `).run(post.platform, post.id, post.url, post.caption, post.publishedAt, post.campaign);
     if (counts && Object.values(counts).some((value) => value !== null)) {
       database.prepare(`
         INSERT INTO social_metrics (platform, id, day, captured_at, origin, views, reach, likes, comments, shares)
@@ -291,7 +311,7 @@ export function saveSocialPost(post: SocialPost, counts: SocialCounts | null, or
           views = COALESCE(excluded.views, views), reach = COALESCE(excluded.reach, reach),
           likes = COALESCE(excluded.likes, likes), comments = COALESCE(excluded.comments, comments),
           shares = COALESCE(excluded.shares, shares)
-      `).run(post.platform, post.id, analyticsDay(now), now.toISOString(), origin,
+      `).run(post.platform, post.id, analyticsDay(now), now.toISOString(), "api",
         counts.views, counts.reach, counts.likes, counts.comments, counts.shares);
     }
     database.exec("COMMIT");
@@ -305,7 +325,7 @@ export function socialPosts() {
   const database = db();
   const posts = database.prepare(`
     SELECT platform, id, url, caption, published_at AS publishedAt, campaign
-    FROM social_posts ORDER BY published_at DESC LIMIT 250
+    FROM social_posts ORDER BY published_at DESC, platform, id
   `).all() as SocialPost[];
   const snapshots = database.prepare(`
     SELECT day, captured_at, origin, views, reach, likes, comments, shares
@@ -314,36 +334,39 @@ export function socialPosts() {
   return posts.map((post) => ({ ...post, snapshots: snapshots.all(post.platform, post.id) as SocialSnapshot[] }));
 }
 
-type SocialSyncState = {
+export type SocialSyncState = {
   platform: SocialPlatform;
   started_at: string;
   finished_at: string | null;
   status: string;
   total: number;
   missing: number;
+  failure: string | null;
 };
 
 export function socialSyncStates() {
   return db().prepare("SELECT * FROM social_sync").all() as SocialSyncState[];
 }
 
+export const SYNC_TIMEOUT_MS = 30 * 60_000;
+
 export function claimSocialSync(platform: SocialPlatform) {
   const now = new Date();
   const started = now.toISOString();
-  const stale = new Date(now.getTime() - 30 * 60_000).toISOString();
+  const stale = new Date(now.getTime() - SYNC_TIMEOUT_MS).toISOString();
   const result = db().prepare(`
     INSERT INTO social_sync (platform, started_at, status) VALUES (?, ?, 'running')
-    ON CONFLICT(platform) DO UPDATE SET started_at = excluded.started_at, finished_at = NULL, status = 'running'
+    ON CONFLICT(platform) DO UPDATE SET started_at = excluded.started_at, finished_at = NULL, status = 'running', failure = NULL
     WHERE status != 'running' OR started_at < ?
   `).run(platform, started, stale);
   return result.changes ? started : null;
 }
 
-export function finishSocialSync(platform: SocialPlatform, started: string, status: string, total: number, missing: number) {
+export function finishSocialSync(platform: SocialPlatform, started: string, status: string, total: number, missing: number, failure: string | null = null) {
   db().prepare(`
-    UPDATE social_sync SET status = ?, finished_at = ?, total = ?, missing = ?
+    UPDATE social_sync SET status = ?, finished_at = ?, total = ?, missing = ?, failure = ?
     WHERE platform = ? AND started_at = ?
-  `).run(status, new Date().toISOString(), total, missing, platform, started);
+  `).run(status, new Date().toISOString(), total, missing, failure, platform, started);
 }
 
 export function getSocialCredential(platform: SocialPlatform, key: string) {

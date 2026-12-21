@@ -108,15 +108,16 @@ Refunds are not executed in the console. Use the Waffo dashboard, then the webho
 
 - 通过 Cloudflare 代理时，开启 IP Geolocation 并设置 `ANALYTICS_COUNTRY_HEADER=CF-IPCountry`。只有可信代理可访问应用源站时才启用此选项。
 - 现有 Caddy 直接反代可以使用 [DB-IP Country Lite](https://db-ip.com/db/lite.php) 的 MMDB 文件。把解压的文件放到服务器，将绝对路径配置为 `ANALYTICS_COUNTRY_DB`。在 Caddy 的 `reverse_proxy` 块内添加 `header_up X-Visitor-IP {remote_host}`，将 Next.js 端口限制在本机，并设置 `ANALYTICS_CLIENT_IP_HEADER=X-Visitor-IP`。这个 Caddy 示例适用于直接面向访客的部署。国家查询在本机完成，统计表只存国家代码。更新 MMDB 后重启应用。
-- `/admin/videos` 支持登记已经发布的视频、补录当天数据、复制每条视频或账号主页的 UTM 推广链接。只有实际用了对应链接的访问才能归到具体视频。平台没有传递来源时，后台会显示“直接访问或来源未传递”。
+- `/admin/videos` 展示自动扫描结果和每条视频最近 14 次按日快照，保留历史补录和原推广标记。主页与单条视频都能复制带 UTM 的首页、生日主题、月相、人格、星座、合盘或样例链接。按北京时间每日首访的平台和推广标记统计访问、开始体验、查看结果和点击付款。按视频专属链接、主页链接和其他来源拆分转化，体验率为开始体验的访客记录数除以到站记录数。同一访客当日使用多个工具只计一次。共用标记或仅有平台来源的访问无法分配到单条视频。后台按默认每日 09:15 计划在 09:45 后提示缺失的扫描，实际运行记录可用 `journalctl -u between-stars-social` 核对。
 
 **自动同步**
 
-1. Instagram 使用 [Meta Instagram API with Instagram Login](https://www.postman.com/meta/instagram/overview)。用已授权的专业账号（商业或创作者）取得账号 ID 和新签发的长期用户令牌，授权 `instagram_business_basic` 和 `instagram_business_manage_insights`。在服务器 `.env` 配置 `INSTAGRAM_USER_ID` 和 `INSTAGRAM_ACCESS_TOKEN`。默认 Graph 版本为 `v24.0`，可通过 `INSTAGRAM_API_VERSION` 调整。
+1. 监控公开 Instagram 账号时，在服务器 `.env` 填入 `INSTAGRAM_PUBLIC_HANDLE`（例如 `donnetta2155321`）和 [HasData](https://docs.hasdata.com/apis/instagram/reels) 的 `HASDATA_API_KEY`。每次同步请求一页，最多 12 条 Reel，记录累计播放、点赞和评论。两项同时配置时，Instagram 同步优先使用 HasData。
+   已授权的专业账号也可以使用 [Meta Instagram API with Instagram Login](https://www.postman.com/meta/instagram/overview)。在服务器 `.env` 配置 `INSTAGRAM_USER_ID` 和新签发的长期令牌 `INSTAGRAM_ACCESS_TOKEN`，令牌需要 `instagram_business_basic` 和 `instagram_business_manage_insights` 权限。默认 Graph 版本为 `v24.0`，可通过 `INSTAGRAM_API_VERSION` 调整。
 2. TikTok 使用 [Display API](https://developers.tiktok.com/doc/display-api-get-started/) 的 `video.list` 授权。取得账号的刷新令牌后在服务器 `.env` 配置 `TIKTOK_CLIENT_KEY`、`TIKTOK_CLIENT_SECRET` 和 `TIKTOK_REFRESH_TOKEN`。同步会保存轮换后的令牌。
 3. 在服务器运行 `npm run social:sync` 并在后台确认首次结果。Ubuntu 安装脚本启用 `between-stars-social.timer` 每天北京时间 09:15 采集。已有部署可把该脚本中的两个 systemd 单元部署到 `/etc/systemd/system/`，然后运行 `systemctl daemon-reload` 和 `systemctl enable --now between-stars-social.timer`。
 
-每次同步最多读取 Instagram 最近 125 条媒体中属于视频的帖子，以及 TikTok 最近 100 条公开视频。授权可用的指标按日保留快照，历史增量从第二个采集日开始显示。Instagram 提供播放量和触达人数，TikTok Display API 提供播放次数。轮换令牌保存在服务器 SQLite，数据库和备份应限制为仅服务运维用户可读。
+Meta Instagram API 每次最多读取最近 125 条媒体中属于视频的帖子，可以采集触达人数。TikTok Display API 每次最多读取最近 100 条公开视频。指标按日保留快照，历史增量从第二个采集日开始显示。轮换令牌保存在服务器 SQLite，数据库和备份应限制为仅服务运维用户可读。
 
 ### Uptime and delivery alerts
 

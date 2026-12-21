@@ -6,16 +6,24 @@ function required(name: string) {
   return process.env[name]?.trim() ?? "";
 }
 
+export function instagramPublicHandle() {
+  return required("HASDATA_API_KEY") ? required("INSTAGRAM_PUBLIC_HANDLE").replace(/^@/, "") : "";
+}
+
 export function socialConfigured(platform: SocialPlatform) {
-  if (platform === "instagram") return Boolean(required("INSTAGRAM_ACCESS_TOKEN") && required("INSTAGRAM_USER_ID"));
+  if (platform === "instagram") {
+    return Boolean(instagramPublicHandle() || (required("INSTAGRAM_ACCESS_TOKEN") && required("INSTAGRAM_USER_ID")));
+  }
   return Boolean(
     required("TIKTOK_CLIENT_KEY") && required("TIKTOK_CLIENT_SECRET") && required("TIKTOK_REFRESH_TOKEN"),
   );
 }
 
-async function json(url: URL, options: RequestInit = {}) {
-  const response = await fetch(url, { ...options, signal: AbortSignal.timeout(15_000), cache: "no-store" });
-  if (!response.ok) throw new Error("platform request failed");
+class PlatformError extends Error {}
+
+async function json(url: URL, options: RequestInit = {}, timeoutMs = 15_000) {
+  const response = await fetch(url, { ...options, signal: AbortSignal.timeout(timeoutMs), cache: "no-store" });
+  if (!response.ok) throw new PlatformError(String(response.status));
   return response.json();
 }
 
@@ -23,7 +31,8 @@ function count(value: unknown) {
   return typeof value === "number" && Number.isSafeInteger(value) && value >= 0 ? value : null;
 }
 
-function iso(value: string | number) {
+function iso(value: unknown) {
+  if (typeof value !== "string" && typeof value !== "number") return null;
   const date = new Date(typeof value === "number" ? value * 1000 : value);
   return Number.isFinite(date.getTime()) ? date.toISOString() : null;
 }
@@ -84,7 +93,41 @@ type InstagramMedia = {
   comments_count?: number;
 };
 
+async function syncPublicInstagram(handle: string) {
+  if (!/^[a-z0-9._]{1,30}$/i.test(handle)) throw new Error("invalid public Instagram handle");
+
+  const url = new URL("https://api.hasdata.com/scrape/instagram/reels");
+  url.search = new URLSearchParams({ handle, limit: "12" }).toString();
+  const result = await json(url, { headers: { "x-api-key": required("HASDATA_API_KEY") } }, 60_000);
+  if (!Array.isArray(result?.reels)) throw new PlatformError("response");
+
+  let total = 0;
+  let missing = 0;
+  for (const reel of result.reels) {
+    const link = socialPostLink(reel?.url, "instagram");
+    const publishedAt = iso(reel?.timestamp);
+    if (!link || !publishedAt) {
+      missing++;
+      continue;
+    }
+    const views = count(reel.playsCount);
+    saveSocialPost({
+      ...link, platform: "instagram", publishedAt,
+      caption: typeof reel.caption === "string" ? reel.caption : "",
+      campaign: videoCampaign("instagram", link.id),
+    }, {
+      views, reach: null, likes: count(reel.likesCount), comments: count(reel.commentsCount), shares: null,
+    });
+    if (views === null) missing++;
+    total++;
+  }
+  return { total, missing };
+}
+
 async function syncInstagram() {
+  const publicHandle = instagramPublicHandle();
+  if (publicHandle) return syncPublicInstagram(publicHandle);
+
   const token = await instagramToken();
   const version = required("INSTAGRAM_API_VERSION") || "v24.0";
   const user = required("INSTAGRAM_USER_ID");
@@ -100,7 +143,7 @@ async function syncInstagram() {
   let missing = 0;
   for (let page = 0; page < MAX_PAGES; page++) {
     const data = await json(url, options);
-    if (!Array.isArray(data.data)) throw new Error("Instagram media unavailable");
+    if (!Array.isArray(data.data)) throw new PlatformError("response");
     const media = (data.data as InstagramMedia[]).filter((item) => item.media_type === "VIDEO");
     for (let index = 0; index < media.length; index += 4) {
       await Promise.all(media.slice(index, index + 4).map(async (item) => {
@@ -117,22 +160,23 @@ async function syncInstagram() {
         };
         const insightUrl = new URL(`${item.id}/insights`, base);
         insightUrl.searchParams.set("metric", "views,reach,shares");
-        let metrics: SocialCounts | null = null;
+        const metrics: SocialCounts = {
+          views: null, reach: null, shares: null, likes: count(item.like_count), comments: count(item.comments_count),
+        };
         try {
           const result = await json(insightUrl, options);
           if (!Array.isArray(result.data)) throw new Error("Instagram insights unavailable");
           const values = new Map<string, unknown>(result.data.map((metric: { name: string; values?: { value?: number }[]; total_value?: { value?: number } }) => [
             metric.name, metric.values?.[0]?.value ?? metric.total_value?.value,
           ]));
-          metrics = {
-            views: count(values.get("views")), reach: count(values.get("reach")),
-            likes: count(item.like_count), comments: count(item.comments_count), shares: count(values.get("shares")),
-          };
+          metrics.views = count(values.get("views"));
+          metrics.reach = count(values.get("reach"));
+          metrics.shares = count(values.get("shares"));
           if (metrics.views === null) missing++;
         } catch {
           missing++;
         }
-        saveSocialPost(post, metrics, "api");
+        saveSocialPost(post, metrics);
         total++;
       }));
     }
@@ -155,7 +199,7 @@ async function syncTikTok() {
       headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
       body: JSON.stringify({ max_count: 20, cursor }),
     });
-    if (result.error?.code !== "ok" || !Array.isArray(result.data?.videos)) throw new Error("TikTok videos unavailable");
+    if (result.error?.code !== "ok" || !Array.isArray(result.data?.videos)) throw new PlatformError("response");
     for (const video of result.data.videos) {
       const link = socialPostLink(video.share_url, "tiktok");
       const publishedAt = iso(video.create_time);
@@ -169,7 +213,7 @@ async function syncTikTok() {
         caption: video.video_description || video.title || "",
       }, {
         views, reach: null, likes: count(video.like_count), comments: count(video.comment_count), shares: count(video.share_count),
-      }, "api");
+      });
       if (views === null) missing++;
       total++;
     }
@@ -190,9 +234,15 @@ export async function syncSocial() {
       const status = missing ? "partial" : "ok";
       finishSocialSync(platform, attempt, status, total, missing);
       return { platform, status, total, missing };
-    } catch {
-      finishSocialSync(platform, attempt, "failed", 0, 0);
-      return { platform, status: "failed" };
+    } catch (error) {
+      // Only store a category or HTTP status. API exceptions can contain private request parameters.
+      let failure = "unknown";
+      if (error instanceof PlatformError) failure = error.message;
+      else if (error instanceof Error && error.name === "TimeoutError") failure = "timeout";
+      else if (error instanceof TypeError && error.message === "fetch failed") failure = "network";
+      else if (error instanceof SyntaxError) failure = "response";
+      finishSocialSync(platform, attempt, "failed", 0, 0, failure);
+      return { platform, status: "failed", failure };
     }
   }));
 }
