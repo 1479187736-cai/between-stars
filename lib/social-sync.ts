@@ -10,10 +10,15 @@ export function instagramPublicHandle() {
   return required("HASDATA_API_KEY") ? required("INSTAGRAM_PUBLIC_HANDLE").replace(/^@/, "") : "";
 }
 
+export function tiktokPublicHandle() {
+  return required("HASDATA_API_KEY") ? required("TIKTOK_PUBLIC_HANDLE").replace(/^@/, "") : "";
+}
+
 export function socialConfigured(platform: SocialPlatform) {
   if (platform === "instagram") {
     return Boolean(instagramPublicHandle() || (required("INSTAGRAM_ACCESS_TOKEN") && required("INSTAGRAM_USER_ID")));
   }
+  if (tiktokPublicHandle()) return true;
   return Boolean(
     required("TIKTOK_CLIENT_KEY") && required("TIKTOK_CLIENT_SECRET") && required("TIKTOK_REFRESH_TOKEN"),
   );
@@ -187,6 +192,9 @@ async function syncInstagram() {
 }
 
 async function syncTikTok() {
+  const publicHandle = tiktokPublicHandle();
+  if (publicHandle) return syncPublicTikTok(publicHandle);
+
   const token = await tiktokToken();
   const url = new URL("https://open.tiktokapis.com/v2/video/list/");
   url.searchParams.set("fields", "id,create_time,title,video_description,share_url,view_count,like_count,comment_count,share_count");
@@ -224,25 +232,57 @@ async function syncTikTok() {
   return { total, missing };
 }
 
-export async function syncSocial() {
-  return Promise.all(SOCIAL_PLATFORMS.map(async (platform) => {
-    if (!socialConfigured(platform)) return { platform, status: "unconfigured" };
-    const attempt = claimSocialSync(platform);
-    if (!attempt) return { platform, status: "running" };
-    try {
-      const { total, missing } = await (platform === "instagram" ? syncInstagram() : syncTikTok());
-      const status = missing ? "partial" : "ok";
-      finishSocialSync(platform, attempt, status, total, missing);
-      return { platform, status, total, missing };
-    } catch (error) {
-      // Only store a category or HTTP status. API exceptions can contain private request parameters.
-      let failure = "unknown";
-      if (error instanceof PlatformError) failure = error.message;
-      else if (error instanceof Error && error.name === "TimeoutError") failure = "timeout";
-      else if (error instanceof TypeError && error.message === "fetch failed") failure = "network";
-      else if (error instanceof SyntaxError) failure = "response";
-      finishSocialSync(platform, attempt, "failed", 0, 0, failure);
-      return { platform, status: "failed", failure };
+async function syncPublicTikTok(handle: string) {
+  if (!/^[a-z0-9._]{1,24}$/i.test(handle)) throw new PlatformError("configuration");
+  const url = new URL("https://api.hasdata.com/scrape/tiktok/posts");
+  url.search = new URLSearchParams({ handle }).toString();
+  const result = await json(url, { headers: { "x-api-key": required("HASDATA_API_KEY") } }, 60_000);
+  if (!Array.isArray(result?.posts)) throw new PlatformError("response");
+
+  let total = 0;
+  let missing = 0;
+  for (const video of result.posts.filter((post: { mediaType?: string }) => post.mediaType === "video")) {
+    const link = socialPostLink(video?.url, "tiktok");
+    const publishedAt = iso(video?.createTime);
+    if (!link || !publishedAt || (video.author?.username && video.author.username.toLowerCase() !== handle.toLowerCase())) {
+      missing++;
+      continue;
     }
-  }));
+    const views = count(video.plays);
+    saveSocialPost({
+      ...link, platform: "tiktok", publishedAt,
+      caption: typeof video.description === "string" ? video.description : "",
+      campaign: videoCampaign("tiktok", link.id),
+    }, {
+      views, reach: null, likes: count(video.likes), comments: count(video.comments), shares: count(video.shares),
+    });
+    if (views === null) missing++;
+    total++;
+  }
+  return { total, missing };
+}
+
+export async function syncSocialPlatform(platform: SocialPlatform) {
+  if (!socialConfigured(platform)) return { platform, status: "unconfigured" };
+  const attempt = claimSocialSync(platform);
+  if (!attempt) return { platform, status: "running" };
+  try {
+    const { total, missing } = await (platform === "instagram" ? syncInstagram() : syncTikTok());
+    const status = missing ? "partial" : "ok";
+    finishSocialSync(platform, attempt, status, total, missing);
+    return { platform, status, total, missing };
+  } catch (error) {
+    // Only store a category or HTTP status. API exceptions can contain private request parameters.
+    let failure = "unknown";
+    if (error instanceof PlatformError) failure = error.message;
+    else if (error instanceof Error && error.name === "TimeoutError") failure = "timeout";
+    else if (error instanceof TypeError && error.message === "fetch failed") failure = "network";
+    else if (error instanceof SyntaxError) failure = "response";
+    finishSocialSync(platform, attempt, "failed", 0, 0, failure);
+    return { platform, status: "failed", failure };
+  }
+}
+
+export async function syncSocial() {
+  return Promise.all(SOCIAL_PLATFORMS.map(syncSocialPlatform));
 }
