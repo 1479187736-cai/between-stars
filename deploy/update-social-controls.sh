@@ -13,7 +13,7 @@ systemctl cat "$timer" >/dev/null
 test -s .next/BUILD_ID
 
 release=$(git rev-parse --verify "${1:-FETCH_HEAD}^{commit}")
-base=$(git rev-parse "$release^")
+base=63f6d790536aa4cf0b0ff3089f689dc2351dd521
 files=(app/admin/actions.ts 'app/admin/(dashboard)/videos/page.tsx' components/admin/SyncSocialButton.tsx lib/social-dashboard.ts lib/social-sync.ts)
 work=$(mktemp -d /opt/between-stars-social.XXXXXXXX)
 stage="$work/stage"
@@ -60,7 +60,10 @@ for file in "${files[@]}"; do
   git show "$release:$file" > "$work/release-file"
   if [[ -f "$file" ]]; then
     cp -a -- "$file" "$work/original/$file"
-    if git show "$base:$file" > "$work/base-file" 2>/dev/null; then
+    if [[ "$file" == lib/social-sync.ts && $(git hash-object "$file") == 3fcec57089a1407c937097e795ec714902a07430 ]]; then
+      # The earlier TikTok-only deployment added the same adapter next to the changed entry point.
+      cp -- "$work/release-file" "$stage/$file"
+    elif git show "$base:$file" > "$work/base-file" 2>/dev/null; then
       if ! git merge-file -p "$file" "$work/base-file" "$work/release-file" > "$stage/$file"; then
         printf '无法自动合并 %s，线上服务继续运行。\n' "$file" >&2
         exit 1
