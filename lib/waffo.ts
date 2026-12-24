@@ -1,4 +1,4 @@
-import { WaffoPancake, verifyWebhook, type WebhookEvent, type WebhookEventData } from "@waffo/pancake-ts";
+import { TaxCategory, WaffoPancake, verifyWebhook, type WebhookEvent, type WebhookEventData } from "@waffo/pancake-ts";
 import { appUrl, PRODUCT, waffoConfigured } from "./config";
 import type { Order } from "./types";
 
@@ -31,14 +31,19 @@ export async function createWaffoCheckout(order: Order): Promise<{ mode: "waffo"
     {
       productId: process.env.WAFFO_PRODUCT_ID!,
       currency: PRODUCT.currency,
+      priceSnapshot: {
+        amount: (PRODUCT.priceCents / 100).toFixed(2),
+        taxCategory: TaxCategory.DigitalGoods,
+      },
       language: "en",
       successUrl: `${appUrl()}/success/${order.id}?token=${order.accessToken}`,
-      metadata: { orderId: order.id },
+      metadata: { orderId: order.id, priceCents: String(PRODUCT.priceCents) },
       orderMerchantExternalId: order.id,
-      expiresInSeconds: 60 * 60,
+      // Match the provider's idempotency window so retries can reopen checkout later that day.
+      expiresInSeconds: 24 * 60 * 60,
     },
-    // A retry or double click returns the same session instead of creating another one.
-    { idempotencyKey: `checkout-${order.id}` },
+    // Keep retries on the same offer without reusing a session from an earlier price.
+    { idempotencyKey: `checkout-${order.id}-${PRODUCT.priceCents}` },
   );
 
   if (!session.checkoutUrl) {

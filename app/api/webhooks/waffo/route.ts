@@ -76,9 +76,10 @@ export async function POST(request: Request) {
     return NextResponse.json({ received: true, ignored: true, reason: "currency_mismatch" });
   }
 
-  // Amounts are display strings and include tax; only reject an amount clearly below the price.
-  const charged = data.chargedAmount ?? data.listPrice?.total;
-  if (charged != null && Number(charged) < PRODUCT.priceCents / 100) {
+  // Earlier sessions did not attach the offer price. Their signed callbacks still use $9.90.
+  const offerCents = Number(data.orderMetadata?.priceCents ?? PRODUCT.previousPriceCents);
+  const charged = Number(data.chargedAmount ?? data.listPrice?.total ?? data.amount);
+  if (!Number.isSafeInteger(offerCents) || offerCents <= 0 || !Number.isFinite(charged) || charged < offerCents / 100) {
     return NextResponse.json({ received: true, ignored: true, reason: "amount_too_low" });
   }
 
@@ -92,7 +93,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ received: true, ignored: true, reason: "revoked" });
   }
 
-  if (order.status === "ready" || order.status === "generating") {
+  if (["paid", "generating", "ready", "failed"].includes(order.status)) {
     return NextResponse.json({ received: true, duplicate: true });
   }
 

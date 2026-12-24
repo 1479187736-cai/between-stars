@@ -100,7 +100,7 @@ export function BirthdayReading() {
           <p>{reading.practice}</p>
         </>}
         <p className="solar-note">{reading.uncertain ? "A birthday falls near a sign change. Add birth cities and times to check the signs." : "Based on approximate Sun signs at noon UTC. Add birth cities for a two-chart preview."}</p>
-        <CreateLink className="sky-action" topic={topic}>Compare our birth charts free <span aria-hidden="true">→</span></CreateLink>
+        <CreateLink className="sky-action" topic={topic} fromBirthdays>Compare our birth charts free <span aria-hidden="true">→</span></CreateLink>
         <div className="sky-tools">
           <ConnectionCard reading={reading} />
           <button type="button" className="sky-link" onClick={editBirthdays}>Edit birthdays</button>
@@ -108,9 +108,9 @@ export function BirthdayReading() {
       </div> : <>
         <p className="engraved">Free birthday reading</p>
         <h1 key={topic}>{current.title}<br /><em>{current.accent}</em></h1>
-        <p className="sky-subtitle">{current.hint}</p>
+        <p className="sky-subtitle">Enter two birthdays for a free astrology reading. {current.hint}</p>
         <BirthdayForm dates={dates} onResult={reveal} />
-        <p className="sky-note">No sign-up needed <span>·</span> <Link href="/compatibility">Only know your signs?</Link></p>
+        <p className="sky-note">No birth time or sign-up needed <span>·</span> <Link href="/compatibility">Only know your signs?</Link></p>
       </>}
     </section>
     <section className="sky-topics" id="questions">

@@ -1,5 +1,6 @@
 import { existsSync } from "node:fs";
 import { TaxCategory, WaffoPancake } from "@waffo/pancake-ts";
+import { PRODUCT } from "../lib/config.ts";
 
 // Load the local env file so the script matches `next dev` or the systemd service.
 const envFile = [".env.local", ".env"].find((file) => existsSync(file));
@@ -39,7 +40,7 @@ async function main() {
       name: "Between Stars — Synastry Report",
       description:
         "A one-time, private synastry reading for two people: six scored dimensions, three defining aspects and three practical experiments.",
-      prices: { USD: { amount: "9.90", taxCategory: TaxCategory.DigitalGoods } },
+      prices: { [PRODUCT.currency]: { amount: (PRODUCT.priceCents / 100).toFixed(2), taxCategory: TaxCategory.DigitalGoods } },
       metadata: { product: "synastry-report" },
     });
     productId = product.id;

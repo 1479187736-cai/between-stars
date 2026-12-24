@@ -10,7 +10,7 @@ import { getSample } from "@/lib/sample";
 import { connection } from "next/server";
 
 const faqs = [
-  ["What can I see for free?", "Start with two birthdays for a Sun sign reading and a shareable card. Add nicknames and birth cities for a chart preview with one strength and one possible misunderstanding. Both steps are free."],
+  ["What can I see for free?", "Start with two birthdays for a Sun sign reading and a shareable card. Add birth cities for a chart preview with one strength and one possible misunderstanding. Both steps are free."],
   ["What if I don’t know a birth time?", "Leave it blank. For the chart preview we use local noon and compare the start and end of the day. We flag placements that may change and leave out unknown rising signs."],
   ["How is the reading written?", "The birthday reading pairs your approximate Sun signs with one of 78 stories. The relationship themes also draw on the distance between your signs. For the full comparison, we calculate planetary positions and angles from birth details and generate the text automatically. Astrology is a prompt for reflection and entertainment. Only the other person can tell you how they feel."],
   ["How private is this?", "The birthday reading runs in this browser. The free card shows signs and a short reading. When you submit the detailed form, your details go to our server to calculate the charts. You can use nicknames. Keep your private report link safe."],
@@ -29,7 +29,6 @@ export default async function HomePage() {
       <div className="night">
         <BirthdayReading />
       </div>
-      <Collection />
       <section className="sample-spread" id="sample">
         <div className="sample-copy">
           <p className="eyebrow text-wine">Inside a full reading</p>
@@ -51,6 +50,7 @@ export default async function HomePage() {
           <CreateLink className="sky-action">Get a free chart preview <span aria-hidden="true">→</span></CreateLink>
         </div>
       </section>
+      <Collection />
       <section id="faq" className="reading-faq">
         <h2>Questions before you start</h2>
         {faqs.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}

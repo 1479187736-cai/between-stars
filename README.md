@@ -4,7 +4,7 @@ A complete, runnable MVP for a paid English-language synastry report site.
 
 **Promise:** Two charts. One deeper connection.
 
-Two birthdays unlock a free Sun sign reading and a shareable card in the browser. The calculation uses noon UTC and flags dates near a sign change. Adding nicknames and birth cities unlocks a two-chart preview. Birth times are optional. The private online report, four-page PDF and full share cards cost $9.90 once.
+Two birthdays unlock a free Sun sign reading and a shareable card in the browser. The calculation uses noon UTC and flags dates near a sign change. Adding birth cities unlocks a two-chart preview. Nicknames and birth times are optional. The private online report, four-page PDF and full share cards cost $4.90 once.
 
 ---
 
@@ -208,7 +208,7 @@ Waffo Pancake is the Merchant of Record for the site.
 
 1. Create a Merchant API key in the Waffo dashboard.
 2. Set `WAFFO_MERCHANT_ID` (the `MER_…` merchant ID) and `WAFFO_PRIVATE_KEY` (RSA PEM). `WAFFO_PRIVATE_KEY_BASE64` is also accepted.
-3. Run `npm run waffo:setup`. It creates a $9.90 digital-goods product in store `STO_6HC2tdHPwtBIPBVmEE7p2N`, publishes it, and prints the `WAFFO_PRODUCT_ID`.
+3. Run `npm run waffo:setup`. If no product is configured, it creates and publishes a $4.90 digital-goods product in store `STO_6HC2tdHPwtBIPBVmEE7p2N` and prints the `WAFFO_PRODUCT_ID`. The app sets the advertised price on each new checkout session, including with an existing product ID.
 4. Add the printed `WAFFO_PRODUCT_ID` to your environment.
 5. Add a webhook pointing to `https://betweenstars.cc/api/webhooks/waffo` and subscribe to `order.completed`, `refund.succeeded`, `chargeback.filed` and `chargeback.updated`.
 6. Set `NEXT_PUBLIC_APP_URL=https://betweenstars.cc` in the production environment and test in Waffo test mode before switching to live.

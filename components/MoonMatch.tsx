@@ -58,7 +58,7 @@ export function MoonMatch() {
           title.current?.focus();
         }}>Edit birthdays</button>
       </div>
-      <CreateLink className="sky-action">Compare our birth charts free <span aria-hidden="true">→</span></CreateLink>
+      <CreateLink className="sky-action" fromBirthdays>Compare our birth charts free <span aria-hidden="true">→</span></CreateLink>
     </> : <>
       <p className="tool-lead">Put your birthdays side by side to see how the Moon looked on each day.</p>
       <BirthdayForm dates={dates} moon onResult={reveal} />

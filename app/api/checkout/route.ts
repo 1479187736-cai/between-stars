@@ -4,6 +4,7 @@ import { tokensMatch } from "@/lib/auth";
 import { CONSENT_VERSION, appUrl, waffoConfigured } from "@/lib/config";
 import { createCheckout } from "@/lib/payments";
 import { getOrder, updateOrder } from "@/lib/store";
+import type { Order } from "@/lib/types";
 
 const Body = z.object({
   orderId: z.string().uuid(),
@@ -13,24 +14,14 @@ const Body = z.object({
   immediateDeliveryConsent: z.literal(true),
 });
 
-export async function POST(request: Request) {
-  const parsed = Body.safeParse(await request.json().catch(() => null));
-  if (!parsed.success) {
-    return NextResponse.json({ error: "Invalid checkout request." }, { status: 400 });
-  }
-
-  const order = getOrder(parsed.data.orderId);
-  if (!order || !tokensMatch(order.accessToken, parsed.data.token)) {
-    return NextResponse.json({ error: "Order not found." }, { status: 404 });
-  }
-
+function checkoutUnavailable(order: Order) {
   if (order.status === "ready") {
     return NextResponse.json({ url: `${appUrl()}/report/${order.accessToken}`, mode: order.paymentMode });
   }
 
   // A second click after payment must not open a second payment session.
   // A disputed order stays on the status page until the case is resolved.
-  if (order.status === "paid" || order.status === "generating" || order.status === "disputed") {
+  if (["paid", "generating", "failed", "disputed"].includes(order.status)) {
     return NextResponse.json({
       url: `${appUrl()}/success/${order.id}?token=${order.accessToken}`,
       mode: order.paymentMode,
@@ -43,6 +34,20 @@ export async function POST(request: Request) {
       { status: 409 },
     );
   }
+}
+
+export async function POST(request: Request) {
+  const parsed = Body.safeParse(await request.json().catch(() => null));
+  if (!parsed.success) {
+    return NextResponse.json({ error: "Invalid checkout request." }, { status: 400 });
+  }
+
+  const order = getOrder(parsed.data.orderId);
+  if (!order || !tokensMatch(order.accessToken, parsed.data.token)) {
+    return NextResponse.json({ error: "Order not found." }, { status: 404 });
+  }
+  const unavailable = checkoutUnavailable(order);
+  if (unavailable) return unavailable;
 
   const demoAllowed =
     process.env.NODE_ENV !== "production" || process.env.ALLOW_DEMO_CHECKOUT === "1";
@@ -55,6 +60,10 @@ export async function POST(request: Request) {
 
   try {
     const checkout = await createCheckout(order);
+    const current = getOrder(order.id);
+    if (!current) return NextResponse.json({ error: "Order not found." }, { status: 404 });
+    const unavailable = checkoutUnavailable(current);
+    if (unavailable) return unavailable;
     const email = parsed.data.email?.trim().toLowerCase();
     updateOrder(order.id, {
       paymentMode: checkout.mode,

@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import { BirthForm } from "@/components/BirthForm";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { Track } from "@/components/Track";
+import { PRODUCT } from "@/lib/config";
 
 export const metadata: Metadata = {
-  title: "Create your report",
+  title: "Free birth chart comparison",
   description:
-    "Enter two birth moments and see a free synastry preview. Unlock the full 4-page report for one-time $9.90.",
+    `Compare two birth charts for free. The full relationship reading is an optional one-time ${PRODUCT.priceLabel} USD purchase.`,
 };
 
 export default function CreatePage() {
@@ -21,7 +22,7 @@ export default function CreatePage() {
               Compare your birth charts
             </h1>
             <p className="mt-4 max-w-xl text-base leading-relaxed text-muted">
-              Add a nickname and birth city for each of you. We’ll show you a strength and a possible misunderstanding for free. Birth times are optional.
+              Enter each person’s birthday and birth city to see what draws you together and where you might misread each other. Birth times and nicknames are optional.
             </p>
           </div>
 

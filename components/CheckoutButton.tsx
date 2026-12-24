@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { track } from "@/lib/track";
 
 export function CheckoutButton({
@@ -14,20 +14,13 @@ export function CheckoutButton({
 }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [email, setEmail] = useState("");
-  const [thirdParty, setThirdParty] = useState(false);
-  const [immediate, setImmediate] = useState(false);
+  const emailId = `checkout-email-${orderId}`;
 
-  async function startCheckout() {
-    if (!thirdParty || !immediate) {
-      setError("Please confirm both statements before continuing.");
-      return;
-    }
-    const trimmedEmail = email.trim();
-    if (trimmedEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
-      setError("That email does not look right. You can also leave it blank.");
-      return;
-    }
+  async function startCheckout(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (loading) return;
+    const fields = new FormData(event.currentTarget);
+    const email = String(fields.get("email") ?? "").trim();
 
     track("checkout_click");
     setLoading(true);
@@ -39,63 +32,40 @@ export function CheckoutButton({
         body: JSON.stringify({
           orderId,
           token,
-          email: trimmedEmail || undefined,
-          thirdPartyConsent: true,
-          immediateDeliveryConsent: true,
+          email: email || undefined,
+          thirdPartyConsent: fields.has("thirdPartyConsent"),
+          immediateDeliveryConsent: fields.has("immediateDeliveryConsent"),
         }),
       });
       const json = (await response.json()) as { url?: string; error?: string };
       if (!response.ok || !json.url) {
         setError(json.error || "Checkout is temporarily unavailable.");
+        setLoading(false);
         return;
       }
       window.location.href = json.url;
     } catch {
       setError("We could not start checkout. Check your connection and try again.");
-    } finally {
       setLoading(false);
     }
   }
 
   return (
-    <div className="w-full">
-      <label
-        htmlFor={`checkout-email-${orderId}`}
-        className="text-micro uppercase tracking-[0.18em] text-muted"
-      >
-        Email (optional)
-      </label>
-      <input
-        id={`checkout-email-${orderId}`}
-        type="email"
-        inputMode="email"
-        autoComplete="email"
-        spellCheck={false}
-        maxLength={254}
-        value={email}
-        onChange={(event) => setEmail(event.target.value)}
-        aria-describedby={`checkout-email-hint-${orderId}`}
-        placeholder="you@example.com"
-        className="mt-2 w-full border border-ink/20 bg-cream px-4 py-3 text-sm text-ink outline-none transition-colors placeholder:text-muted/50 focus:border-wine"
-      />
-      <p id={`checkout-email-hint-${orderId}`} className="mt-1.5 text-micro leading-5 text-muted">
-        Only used if you need help recovering your link. You can leave it blank; we do not email the
-        report automatically.
-      </p>
-      <div className="mt-4 space-y-3 text-xs leading-6 text-ink/75">
-        <label className="flex cursor-pointer items-start gap-2.5">
+    <form className="mt-4" onSubmit={startCheckout} onChange={() => setError("")}>
+      <fieldset disabled={loading} className="min-w-0 space-y-3 text-sm leading-5 text-ink/90">
+        <legend className="sr-only">Confirm before checkout</legend>
+        <label className="flex min-h-11 cursor-pointer items-start gap-3">
           <input
             type="checkbox"
-            checked={thirdParty}
-            onChange={(event) => setThirdParty(event.target.checked)}
-            className="mt-0.5 h-3.5 w-3.5 shrink-0 accent-wine"
+            name="thirdPartyConsent"
+            required
+            className="h-5 w-5 shrink-0 accent-wine"
           />
           <span>
-            I confirm I have permission to use the birth details I entered for the other person. See the{" "}
+            I have permission to use the other person’s birth details. See the{" "}
             <a
               href="/privacy"
               target="_blank"
-              onClick={(event) => event.stopPropagation()}
               className="text-wine underline decoration-wine/30 underline-offset-4"
             >
               privacy policy
@@ -104,20 +74,18 @@ export function CheckoutButton({
           </span>
         </label>
 
-        <label className="flex cursor-pointer items-start gap-2.5">
+        <label className="flex min-h-11 cursor-pointer items-start gap-3">
           <input
             type="checkbox"
-            checked={immediate}
-            onChange={(event) => setImmediate(event.target.checked)}
-            className="mt-0.5 h-3.5 w-3.5 shrink-0 accent-wine"
+            name="immediateDeliveryConsent"
+            required
+            className="h-5 w-5 shrink-0 accent-wine"
           />
           <span>
-            I want immediate access and understand that once the report is available, I lose the 14-day
-            right to withdraw. See the{" "}
+            I want immediate access and understand my 14-day right to withdraw ends once the report is available. See the{" "}
             <a
               href="/terms"
               target="_blank"
-              onClick={(event) => event.stopPropagation()}
               className="text-wine underline decoration-wine/30 underline-offset-4"
             >
               terms
@@ -125,21 +93,41 @@ export function CheckoutButton({
             .
           </span>
         </label>
-      </div>
+        <details className="border-t border-ink/10">
+          <summary className="min-h-11 cursor-pointer py-3 text-wine">Add a recovery email (optional)</summary>
+          <label htmlFor={emailId} className="sr-only">Recovery email</label>
+          <input
+            id={emailId}
+            name="email"
+            type="email"
+            inputMode="email"
+            autoComplete="email"
+            spellCheck={false}
+            maxLength={254}
+            onInvalid={(event) => {
+              const details = event.currentTarget.closest("details");
+              if (details) details.open = true;
+            }}
+            aria-describedby={`${emailId}-hint`}
+            placeholder="you@example.com"
+            className="w-full rounded-lg border border-ink/20 bg-cream px-3 py-2.5 text-base text-ink placeholder:text-muted"
+          />
+          <p id={`${emailId}-hint`} className="mt-1.5 text-xs leading-5 text-muted">Support can use it to recover your link. Keep the link after payment to reopen your reading.</p>
+        </details>
+      </fieldset>
 
       <button
-        type="button"
-        onClick={startCheckout}
-        disabled={loading || !thirdParty || !immediate}
-        className="mt-4 inline-flex w-full items-center justify-center rounded-full bg-ink px-7 py-4 text-micro uppercase tracking-[0.18em] text-cream transition-colors hover:bg-wine disabled:cursor-not-allowed disabled:opacity-60"
+        type="submit"
+        disabled={loading}
+        className="mt-2 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-ink px-4 py-3 text-center text-sm font-semibold text-cream transition-colors hover:bg-wine disabled:opacity-60 sm:text-base"
       >
-        {loading ? "Opening checkout…" : `Get the full report — ${priceLabel}`}
+        {loading ? "Opening checkout…" : <>Unlock our full reading · {priceLabel}<span aria-hidden="true">→</span></>}
       </button>
       {error ? (
         <p role="alert" className="mt-3 text-xs leading-5 text-wine">
           {error}
         </p>
       ) : null}
-    </div>
+    </form>
   );
 }

@@ -1,9 +1,14 @@
+const currency = "USD";
+const priceCents = 490;
+const previousPriceCents = 990;
+
 export const PRODUCT = {
   brand: "Between Stars",
   tagline: "Two charts. The space between them, made readable.",
-  priceCents: 990,
-  priceLabel: "$9.90",
-  currency: "USD",
+  priceCents,
+  priceLabel: formatPrice(priceCents),
+  previousPriceCents,
+  currency,
   reportPages: 4,
   supportEmail: process.env.SUPPORT_EMAIL || "hello@betweenstars.cc",
 } as const;
@@ -14,7 +19,7 @@ export const OPERATOR = {
 };
 
 // Bump this when the checkout consent text or the Terms change materially.
-export const CONSENT_VERSION = "2026-12-15";
+export const CONSENT_VERSION = "2026-12-24";
 
 function positiveInt(value: string | undefined, fallback: number) {
   const parsed = Number(value);
@@ -31,11 +36,11 @@ export function retention() {
   };
 }
 
-export function formatPrice(cents = PRODUCT.priceCents) {
+export function formatPrice(cents = priceCents, minimumFractionDigits = 2) {
   return new Intl.NumberFormat("en-US", {
     style: "currency",
-    currency: PRODUCT.currency,
-    minimumFractionDigits: 2,
+    currency,
+    minimumFractionDigits,
   }).format(cents / 100);
 }
 

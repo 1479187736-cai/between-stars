@@ -242,7 +242,7 @@ function PersonFields({
       <div className="space-y-4 sm:space-y-6">
         <div>
           <label htmlFor={`${prefix}-name`} className="text-micro uppercase tracking-[0.18em] text-muted">
-            Name or nickname
+            Nickname (optional)
           </label>
           <input
             id={`${prefix}-name`}
@@ -250,10 +250,8 @@ function PersonFields({
             placeholder={index === 1 ? "Your nickname" : "Their nickname"}
             value={person.name}
             maxLength={40}
-            aria-invalid={Boolean(errors[`${prefix}Name`])}
             onChange={(event) => onChange({ ...person, name: event.target.value })}
           />
-          {errors[`${prefix}Name`] ? <p className="mt-1.5 text-xs text-wine">{errors[`${prefix}Name`]}</p> : null}
         </div>
 
         <div className={clsx("grid gap-4 sm:gap-6 [&>div]:min-w-0", person.timeKnown && "min-[360px]:grid-cols-2")}>
@@ -341,19 +339,24 @@ export function BirthForm() {
     if (loaded.current) return;
     loaded.current = true;
     try {
-      const params = new URLSearchParams(location.search);
+      const url = new URL(location.href);
+      const params = url.searchParams;
       if (params.has("topic")) setTopic(getTopic(params.get("topic")));
-      const quick = JSON.parse(sessionStorage.getItem("between-stars-birthdays") || "null");
-      if (Array.isArray(quick?.dates) && quick.dates.length === 2 && quick.dates.every(isRealDate)) {
-        setTopic(getTopic(params.get("topic") ?? quick.topic));
-        setA({ ...emptyPerson, date: quick.dates[0] });
-        setB({ ...emptyPerson, date: quick.dates[1] });
-        sessionStorage.removeItem("between-stars-birthdays");
-        return;
-      }
       const raw = sessionStorage.getItem("between-stars-form");
-      if (raw) {
-        const saved = JSON.parse(raw) as { a?: PersonForm; b?: PersonForm; topic?: Topic };
+      const saved = raw ? JSON.parse(raw) as { a?: PersonForm; b?: PersonForm; topic?: Topic } : null;
+      if (params.get("from") === "birthdays") {
+        params.delete("from");
+        window.history.replaceState(null, "", url);
+        const quick = JSON.parse(sessionStorage.getItem("between-stars-birthdays") || "null");
+        if (Array.isArray(quick?.dates) && quick.dates.length === 2 && quick.dates.every(isRealDate)) {
+          const [first, second] = quick.dates as [string, string];
+          setTopic(getTopic(params.get("topic") ?? quick.topic));
+          setA(saved?.a?.date === first ? { ...emptyPerson, ...saved.a } : { ...emptyPerson, date: first });
+          setB(saved?.b?.date === second ? { ...emptyPerson, ...saved.b } : { ...emptyPerson, date: second });
+          return;
+        }
+      }
+      if (saved) {
         if (saved.topic && !params.has("topic")) setTopic(getTopic(saved.topic));
         if (saved.a) setA({ ...emptyPerson, ...saved.a });
         if (saved.b) setB({ ...emptyPerson, ...saved.b });
@@ -380,7 +383,6 @@ export function BirthForm() {
       ["a", a],
       ["b", b],
     ] as const) {
-      if (!person.name.trim()) next[`${prefix}Name`] = "Add a name or nickname.";
       if (!person.date) next[`${prefix}Date`] = "Add a birth date.";
       else if (!isRealDate(person.date)) next[`${prefix}Date`] = "Use a real date between 1900 and today.";
       if (person.timeKnown && !person.time) next[`${prefix}Time`] = "Add a birth time or turn off the optional time field.";
@@ -393,10 +395,10 @@ export function BirthForm() {
   const errors = showErrors ? fieldErrors : {};
   const message = Object.keys(errors).length ? "Check the highlighted fields and try again." : serverError;
 
-  function payload(person: PersonForm) {
+  function payload(person: PersonForm, defaultName: string) {
     const city = person.city!;
     return {
-      name: person.name.trim(),
+      name: person.name.trim() || defaultName,
       date: person.date,
       time: person.timeKnown ? person.time : "12:00",
       timeKnown: person.timeKnown,
@@ -427,8 +429,8 @@ export function BirthForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           topic,
-          personA: payload(a),
-          personB: payload(b),
+          personA: payload(a, "You"),
+          personB: payload(b, "Your person"),
         }),
       });
       const json = (await response.json()) as {
