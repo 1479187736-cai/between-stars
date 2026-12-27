@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import { NextResponse } from "next/server";
 import { computeNatalChart, computeSynastry, topAspects } from "@/lib/astrology";
 import { activePaymentMode, PRODUCT } from "@/lib/config";
+import { chartReading } from "@/lib/connection";
 import { buildPreview } from "@/lib/interpretation";
 import { CreateOrderSchema } from "@/lib/schemas";
 import { scoreDimensions } from "@/lib/scoring";
@@ -73,12 +74,15 @@ export async function POST(request: Request) {
     const scores = scoreDimensions(allAspects);
     const preview = buildPreview(chartA, chartB, topAspects(allAspects, 6), scores);
 
+    preview.theme = chartReading(scores).profile.name;
+
     const now = new Date().toISOString();
     const order: Order = {
       id: crypto.randomUUID(),
       accessToken: crypto.randomBytes(24).toString("base64url"),
       status: "preview",
       topic: parsed.data.topic,
+      scene: parsed.data.scene,
       paymentMode: activePaymentMode(),
       personA,
       personB,

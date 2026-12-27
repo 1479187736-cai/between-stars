@@ -1,6 +1,8 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
+import { chartReading } from "@/lib/connection";
+import { scenes } from "@/lib/scenes";
 import { ImageStarChart } from "@/components/StarChart";
 import { getOrderByToken, recordEvent } from "@/lib/store";
 import type { DimensionKey, ReportData } from "@/lib/types";
@@ -8,7 +10,7 @@ import type { DimensionKey, ReportData } from "@/lib/types";
 export const runtime = "nodejs";
 
 const mark = `data:image/png;base64,${readFileSync(join(process.cwd(), "public", "brand-mark.png")).toString("base64")}`;
-const color = { paper: "#F7F2E7", ink: "#1E1B18", wine: "#6C2B35", muted: "#5E5349", rule: "#D7C8B4", blush: "#EEE1D5" };
+const color = { paper: "#FFFAF9", ink: "#281722", wine: "#9B203E", muted: "#64535A", rule: "#E6D5D9", blush: "#FBE5EB" };
 const cardCopy: Record<DimensionKey, { strength: string; growth: string; question: string }> = {
   emotional: {
     strength: "We pick up on how the other feels",
@@ -43,10 +45,11 @@ const cardCopy: Record<DimensionKey, { strength: string; growth: string; questio
 };
 
 function getHighlights(report: ReportData) {
-  const ranked = [...report.dimensions].sort((a, b) => b.score - a.score);
-  const strength = ranked[0];
-  const growth = ranked[ranked.length - 1];
-  const even = strength.score === growth.score;
+  const { points: [strength, growth], contrast, profile } = chartReading(report.scores);
+  const even = !contrast;
+  if (report.scene === "ex" || report.scene === "crush") {
+    return { strength, growth, even, insight: profile.line, storyTitle: profile.line, question: scenes[report.scene].question };
+  }
   const firstContact = report.aspects.find((aspect) => !aspect.uncertain);
   // Use a complete thought, or fall back to copy for the actual leading dimension.
   const firstSentence = firstContact?.gift.trim().match(/^.+?[.!?](?=\s|$)/)?.[0];
@@ -77,12 +80,13 @@ export async function GET(request: Request, context: { params: Promise<{ token: 
   const story = options.get("format") === "story";
   const download = options.get("download") === "1";
   const report = order.report;
-  const names = options.get("names") === "0" ? "" : report.share.headline;
+  const names = options.get("names") === "1" ? report.share.headline : "";
   const { strength, growth, insight, question, storyTitle, even } = getHighlights(report);
   const chart = <ImageStarChart chartA={order.chartA} chartB={order.chartB} aspects={order.topAspects} score={report.share.score} />;
 
   if (options.get("preview") !== "1") recordEvent("share_card");
 
+  const personal = report.scene === "ex" || report.scene === "crush";
   const image = (
     <div style={{
       width: "100%", height: "100%", display: "flex", flexDirection: "column",
@@ -134,8 +138,8 @@ export async function GET(request: Request, context: { params: Promise<{ token: 
           background: story ? color.wine : color.blush, color: story ? color.paper : color.ink,
           padding: story ? "29px 34px 34px" : "22px 26px 25px",
         }}>
-          <div style={{ ...labelStyle, color: story ? "#F2D8C7" : color.wine }}>{story ? "Tell us what you see" : "A question for us"}</div>
-          <div style={{ fontSize: story ? 40 : 33, lineHeight: 1.17, fontWeight: 700 }}>{story ? "What part of this feels most like us?" : question}</div>
+          <div style={{ ...labelStyle, color: story ? "#FFDEE6" : color.wine }}>{personal ? "For reflection" : story ? "Tell us what you see" : "A question for us"}</div>
+          <div style={{ fontSize: story ? 40 : 33, lineHeight: 1.17, fontWeight: 700 }}>{story && !personal ? "What part of this feels most like us?" : question}</div>
         </div>
       </div>
 

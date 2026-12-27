@@ -3,10 +3,11 @@
 @tailwind utilities;
 
 :root {
-  --cream: #f7f2e7;
-  --paper: #fbf7ef;
-  --ink: #1e1b18;
-  --wine: #6c2b35;
+  --cherry: #cb2449;
+  --cream: #fffaf9;
+  --paper: #fffcfc;
+  --ink: #281722;
+  --wine: #9b203e;
   --gold: #b08a54;
 }
 
@@ -24,7 +25,7 @@ body {
 }
 
 /* Serif headings default to 600 (Cormorant ships 400/500/600). 400/500 on the
-   warm cream background reads thin at large sizes, especially on Windows. */
+   light background reads thin at large sizes, especially on Windows. */
 h1,
 h2,
 h3 {
@@ -32,8 +33,8 @@ h3 {
 }
 
 ::selection {
-  background: #e9d8cc;
-  color: #1e1b18;
+  background: #f8dce1;
+  color: #281722;
 }
 
 a,

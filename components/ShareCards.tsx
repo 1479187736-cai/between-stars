@@ -6,7 +6,7 @@ const BUTTON = "inline-flex min-h-11 items-center justify-center rounded-full bo
 
 export function ShareCards({ squareUrl, storyUrl }: { squareUrl: string; storyUrl?: string }) {
   const [format, setFormat] = useState<"square" | "story">("square");
-  const [showNames, setShowNames] = useState(true);
+  const [showNames, setShowNames] = useState(false);
   const isStory = format === "story" && Boolean(storyUrl);
   const base = isStory ? storyUrl! : squareUrl;
   const imageUrl = `${base}${base.includes("?") ? "&" : "?"}names=${showNames ? "1" : "0"}`;
@@ -40,7 +40,7 @@ export function ShareCards({ squareUrl, storyUrl }: { squareUrl: string; storyUr
           ))}
         </div>
         <p className="mt-4 max-w-md text-base leading-relaxed text-ink/85 md:text-[1.0625rem]">
-          {isStory ? "A vertical card with highlights from your reading and a question for your Story." : "A card with a line from your reading and a question to send to your person."}
+          {isStory ? "A vertical card with highlights from your reading and a question for your Story." : "A card with a line from your reading and a question for reflection."}
         </p>
         <label className="mt-4 flex min-h-11 w-fit cursor-pointer items-center gap-3 text-base">
           <input

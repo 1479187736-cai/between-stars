@@ -1,10 +1,11 @@
+import { typeList } from "@/lib/connection";
 import { NextResponse } from "next/server";
 import { isAdmin } from "@/lib/admin-auth";
 import { recordDailyVisit, recordEvent } from "@/lib/store";
 import { entryMetadata, TRAFFIC_STEPS } from "@/lib/traffic";
 import { visitorCountry } from "@/lib/visitor-country";
 
-const OTHER_EVENTS = new Set(["landing_view", "pdf_download", "share_card"]);
+const OTHER_EVENTS = new Set(["landing_view", "pdf_download", "share_card", "chart_share", "card_download", "card_native", ...typeList.map(type => `type_${type.slug}`)]);
 
 export const runtime = "nodejs";
 

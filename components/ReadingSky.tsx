@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { solarSign } from "@/lib/birthday-reading";
 
 type SunSign = ReturnType<typeof solarSign>;
@@ -18,12 +19,12 @@ const constellations: Record<SunSign["name"], number[][]> = {
   Pisces: [[31, 13], [48, 21], [39, 38], [24, 31], [31, 13], [39, 38], [62, 92], [89, 67], [115, 55], [126, 35], [145, 42], [143, 61], [115, 55]],
 };
 
-function StarMap({ sign, side }: { sign: SunSign | null; side: "left" | "right" }) {
-  const shape = sign?.name ?? (side === "left" ? "Leo" : "Scorpio");
+function StarMap({ sign, side }: { sign: SunSign; side: "left" | "right" }) {
+  const shape = sign.name;
   const points = constellations[shape];
   const stars = new Set(points.map(point => point.join(",")));
   return (
-    <div className={`star-map ${side}`} data-lit={!!sign}>
+    <div className={`star-map ${side}`}>
       <svg key={shape} viewBox="0 0 160 110" fill="currentColor">
         <polyline points={points.join(" ")} fill="none" stroke="currentColor" strokeWidth="0.8" pathLength={1} />
         {Array.from(stars, (point, index) => (
@@ -33,7 +34,7 @@ function StarMap({ sign, side }: { sign: SunSign | null; side: "left" | "right" 
           </g>
         ))}
       </svg>
-      {sign && <span>{sign.name}</span>}
+      <span>{sign.name}</span>
     </div>
   );
 }
@@ -41,9 +42,10 @@ function StarMap({ sign, side }: { sign: SunSign | null; side: "left" | "right" 
 export function ReadingSky({ first, second }: { first: SunSign | null; second: SunSign | null }) {
   return (
     <div className="reading-sky" aria-hidden="true">
-      <StarMap side="left" sign={first} />
-      <div className="sky-art" data-sun={!!first} data-moon={!!second}><i /><i /></div>
-      <StarMap side="right" sign={second} />
+      <Image src="/glass-orbit.webp" width={1400} height={1092} alt="" unoptimized priority />
+      <i className="flare" /><i className="flare" /><i className="flare" />
+      {first && <StarMap side="left" sign={first} />}
+      {second && <StarMap side="right" sign={second} />}
     </div>
   );
 }

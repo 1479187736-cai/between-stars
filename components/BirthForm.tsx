@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import clsx from "clsx";
+import { scenes, sceneKeys, sceneForTopic, sceneOrDefault, type Scene } from "@/lib/scenes";
 import { getTopic, type Topic } from "@/lib/topics";
 import { isRealDate } from "@/lib/birth-date";
 import { track } from "@/lib/track";
@@ -332,7 +333,7 @@ export function BirthForm() {
   const [submitting, setSubmitting] = useState(false);
   const [hydrated, setHydrated] = useState(false);
   const formStarted = useRef(false);
-  const [topic, setTopic] = useState<Topic>();
+  const [scene, setScene] = useState<Scene>("curious");
   const loaded = useRef(false);
 
   useEffect(() => {
@@ -341,23 +342,24 @@ export function BirthForm() {
     try {
       const url = new URL(location.href);
       const params = url.searchParams;
-      if (params.has("topic")) setTopic(getTopic(params.get("topic")));
+      const linkedScene = params.has("scene") ? sceneOrDefault(params.get("scene")) : sceneForTopic(getTopic(params.get("topic")));
+      setScene(linkedScene);
       const raw = sessionStorage.getItem("between-stars-form");
-      const saved = raw ? JSON.parse(raw) as { a?: PersonForm; b?: PersonForm; topic?: Topic } : null;
+      const saved = raw ? JSON.parse(raw) as { a?: PersonForm; b?: PersonForm; scene?: Scene; topic?: Topic } : null;
       if (params.get("from") === "birthdays") {
         params.delete("from");
         window.history.replaceState(null, "", url);
         const quick = JSON.parse(sessionStorage.getItem("between-stars-birthdays") || "null");
         if (Array.isArray(quick?.dates) && quick.dates.length === 2 && quick.dates.every(isRealDate)) {
           const [first, second] = quick.dates as [string, string];
-          setTopic(getTopic(params.get("topic") ?? quick.topic));
+          if (!params.has("scene") && !params.has("topic")) setScene(sceneForTopic(getTopic(quick.topic)));
           setA(saved?.a?.date === first ? { ...emptyPerson, ...saved.a } : { ...emptyPerson, date: first });
           setB(saved?.b?.date === second ? { ...emptyPerson, ...saved.b } : { ...emptyPerson, date: second });
           return;
         }
       }
       if (saved) {
-        if (saved.topic && !params.has("topic")) setTopic(getTopic(saved.topic));
+        if (!params.has("topic") && !params.has("scene")) setScene(saved.scene ? sceneOrDefault(saved.scene) : sceneForTopic(saved.topic));
         if (saved.a) setA({ ...emptyPerson, ...saved.a });
         if (saved.b) setB({ ...emptyPerson, ...saved.b });
       }
@@ -371,11 +373,11 @@ export function BirthForm() {
   useEffect(() => {
     if (!hydrated) return;
     try {
-      sessionStorage.setItem("between-stars-form", JSON.stringify({ a, b, topic }));
+      sessionStorage.setItem("between-stars-form", JSON.stringify({ a, b, scene }));
     } catch {
       // Storage can be unavailable in private mode.
     }
-  }, [a, b, topic, hydrated]);
+  }, [a, b, scene, hydrated]);
 
   function validationErrors() {
     const next: Record<string, string> = {};
@@ -428,7 +430,7 @@ export function BirthForm() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          topic,
+          scene, topic: scenes[scene].topic,
           personA: payload(a, "You"),
           personB: payload(b, "Your person"),
         }),
@@ -464,6 +466,12 @@ export function BirthForm() {
       }}
       noValidate
     >
+      <label className="scene-choice form-scene">Your situation
+        <select value={scene} onChange={event => {
+          const next = sceneOrDefault(event.target.value);
+          setScene(next);
+        }}>{sceneKeys.map(key => <option value={key} key={key}>{scenes[key].label}</option>)}</select>
+      </label>
       <div className="grid gap-6 md:grid-cols-2 md:gap-8">
         <PersonFields index={1} person={a} onChange={setA} errors={errors} />
         <PersonFields index={2} person={b} onChange={setB} errors={errors} />

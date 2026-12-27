@@ -5,6 +5,7 @@ import { TrackVisitor } from "@/components/TrackVisitor";
 import "./globals.css";
 import "./sky.css";
 import "./collection.css";
+import "./connections.css";
 
 const serif = Cormorant_Garamond({
   subsets: ["latin"],
@@ -23,11 +24,11 @@ const sans = Inter({
 export const metadata: Metadata = {
   metadataBase: new URL(appUrl()),
   title: {
-    default: "Between Stars — Free astrology compatibility reading for two",
+    default: "Between Stars — Free Relationship Type Test by Birthday",
     template: "%s · Between Stars",
   },
   description:
-    "Explore your connection with two birthdays. Get a free Sun sign reading and share card, then compare your birth charts.",
+    "Discover your relationship type with two birthdays. Share a free Sun sign card or add birth cities to see where you click and clash.",
   keywords: ["synastry", "birth chart compatibility", "relationship astrology", "couples report"],
   openGraph: {
     type: "website",

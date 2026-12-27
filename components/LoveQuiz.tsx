@@ -34,7 +34,7 @@ export function LoveQuiz() {
         <ShareCard kind="quiz" tint={result.tint} title={result.title} subtitle={result.traits} message={result.description} />
         <button className="sky-link" onClick={() => update([])}>Take it again</button>
       </div>
-      <Link href="/#reading" className="sky-action">Try a birthday reading <span aria-hidden="true">→</span></Link>
+      <Link href="/#reading" className="sky-action">Find your relationship type <span aria-hidden="true">→</span></Link>
     </div> : <>
       <div className="answers" key={step}>
         {question.choices.map((choice, i) => <button key={choice} onClick={() => update([...answers, i])}>

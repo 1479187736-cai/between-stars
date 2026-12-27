@@ -1,4 +1,6 @@
-import { topics } from "@/lib/topics";
+import { scenes, sceneForTopic } from "@/lib/scenes";
+import { chartReading } from "@/lib/connection";
+import { ChartContrast } from "@/components/ChartContrast";
 import { buildDimensions } from "@/lib/interpretation";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -18,15 +20,6 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-const benefits = [
-  "What fuels the attraction between you",
-  "How you each show care and open up",
-  "Where your communication gets crossed",
-  "Why the same disagreements can come back",
-  "What helps you stay close over time",
-  "Three practical things to try together",
-];
-
 export default async function PreviewPage({
   params,
   searchParams,
@@ -44,8 +37,18 @@ export default async function PreviewPage({
     redirect(`/success/${order.id}?token=${order.accessToken}`);
   }
 
-  const topic = order.topic && topics[order.topic];
-  const focus = topic && buildDimensions(order.scores, order.topAspects).find(item => item.key === topic.dimension);
+  const scene = order.scene ?? sceneForTopic(order.topic);
+  const context = scenes[scene];
+  const { profile, points, contrast } = chartReading(order.scores);
+  const focus = buildDimensions(order.scores, order.topAspects).find(item => item.key === context.focus);
+  const headline = scene !== "curious" ? context.question : profile.slug === "magnetic-chaos" ?
+    "Why can making up feel harder than falling in love?" : contrast ? `Why might ${points[1].label.toLowerCase()} take more work?` : context.question;
+  const benefits = [
+    `A closer look at ${points[0].label.toLowerCase()} and ${points[1].label.toLowerCase()}`,
+    "All six scores, each with a practical suggestion",
+    "Three planetary contacts behind your reading",
+    scene === "ex" ? "Three private reflections, without reaching out" : `Three things to try${scene === "curious" ? "" : ` · ${context.label}`}`,
+  ];
 
   return (
     <>
@@ -63,7 +66,7 @@ export default async function PreviewPage({
               </h1>
             </div>
             <Link
-              href="/create"
+              href={`/create?scene=${scene}&topic=${context.topic}`}
               className="inline-flex min-h-11 items-center text-sm text-muted underline decoration-ink/30 underline-offset-4 hover:text-wine"
             >
               Edit details
@@ -73,20 +76,15 @@ export default async function PreviewPage({
           <div className="mt-5 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] lg:gap-12">
             <div className="contents lg:block">
               <section className="min-w-0" aria-label="Your free insights">
-                <div className="border-t border-ink/15 pt-4">
-                  <h2 className="eyebrow text-wine">What comes naturally</h2>
-                  <p className="mt-3 font-serif text-4xl leading-none text-wine md:text-5xl">
-                    {order.preview.theme}
-                  </p>
-                  <p className="mt-3 max-w-xl text-base leading-relaxed text-ink/90">{order.preview.strength}</p>
+                <ChartContrast scores={order.scores} />
+                <div className="mt-6 border-t border-ink/15 pt-4">
+                  <h2 className="eyebrow text-wine">{scene === "curious" ? "A pattern to notice" : context.label}</h2>
+                  <p className="mt-3 leading-7">{scene === "curious" ? profile.friction : context.insight}</p>
+                  <p className="mt-3 report-advice leading-7">{scene === "curious" ? profile.practice : context.preview}</p>
                 </div>
-                <div className="mt-5 border-t border-ink/15 pt-4">
-                  <h2 className="eyebrow text-wine">Where you might misread each other</h2>
-                  <p className="mt-2 max-w-xl text-base leading-relaxed text-ink/90">{order.preview.watch}</p>
-                </div>
-                {topic && focus && <details className="mt-3 border-b border-ink/15 pb-1">
-                  <summary className="min-h-11 cursor-pointer py-3 text-sm font-medium text-wine">{topic.title} {topic.accent}</summary>
-                  <p className="pb-3 text-sm leading-6 text-ink/90">{focus.explanation}</p>
+                {focus && <details className="mt-3 border-b border-ink/15 pb-1">
+                  <summary className="min-h-11 cursor-pointer py-3 text-sm font-medium text-wine">A closer look at {focus.label.toLowerCase()}</summary>
+                  <p className="pb-3 text-sm leading-6 text-muted">{focus.explanation}</p>
                 </details>}
                 <a href="#unlock-report" className="mt-3 inline-flex min-h-11 items-center text-sm font-medium text-wine underline underline-offset-4 lg:hidden">
                   See the full reading <span aria-hidden="true" className="ml-2">↓</span>
@@ -115,7 +113,8 @@ export default async function PreviewPage({
 
             <section id="unlock-report" aria-labelledby="offer-title" className="reading-offer min-w-0 self-start overflow-hidden rounded-2xl border border-ink/15 bg-paper">
               <div className="reading-offer-summary p-5 sm:p-7">
-                <h2 id="offer-title" className="font-serif text-4xl leading-none sm:text-[2.75rem]">Your full relationship reading</h2>
+                <p className="mb-3 text-sm text-amber-100">Your full relationship reading</p>
+                <h2 id="offer-title" className="font-serif text-4xl leading-none sm:text-[2.75rem]">{headline}</h2>
                 <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1">
                   <s className="reading-offer-old-price text-lg tabular-nums"><span className="sr-only">Previous price </span>{formatPrice(PRODUCT.previousPriceCents)}</s>
                   <strong className="reading-offer-price font-serif text-4xl leading-none tabular-nums"><span className="sr-only">Current price </span>{PRODUCT.priceLabel}</strong>

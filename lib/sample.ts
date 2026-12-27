@@ -1,5 +1,6 @@
 import { computeNatalChart, computeSynastry, topAspects } from "./astrology";
 import { buildTemplateReport } from "./interpretation";
+import { personalize } from "./personalize";
 import { scoreDimensions } from "./scoring";
 import type { BirthInput } from "./types";
 
@@ -35,7 +36,7 @@ function build() {
   const allAspects = computeSynastry(chartA, chartB);
   const aspects = topAspects(allAspects, 3);
   const scores = scoreDimensions(allAspects);
-  const report = buildTemplateReport(chartA, chartB, aspects, scores);
+  const report = personalize(buildTemplateReport(chartA, chartB, aspects, scores), "curious");
   return { chartA, chartB, aspects, scores, report };
 }
 

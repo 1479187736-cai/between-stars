@@ -3,12 +3,12 @@ import { Circle, Document, Line, Page, StyleSheet, Svg, Text, View } from "@reac
 import type { NatalChart, ReportData, SynastryAspect } from "../types";
 
 const colors = {
-  cream: "#F7F2E7",
-  paper: "#FBF7EF",
-  ink: "#1E1B18",
-  muted: "#6F675D",
-  line: "#DCD1BF",
-  wine: "#6C2B35",
+  cream: "#FFFAF9",
+  paper: "#FFFFFF",
+  ink: "#281722",
+  muted: "#64535A",
+  line: "#E6D5D9",
+  wine: "#9B203E",
   gold: "#B08A54",
 };
 
@@ -127,14 +127,14 @@ const styles = StyleSheet.create({
     marginTop: 20,
     marginBottom: 18,
   },
-  shareBrand: { fontSize: 7, letterSpacing: 2.4, color: colors.gold, textTransform: "uppercase", marginBottom: 14 },
+  shareBrand: { fontSize: 7, letterSpacing: 2.4, color: "#FFB6C5", textTransform: "uppercase", marginBottom: 14 },
   shareNames: { fontFamily: "Times-Roman", fontSize: 29, lineHeight: 1.1, color: colors.cream, marginBottom: 10 },
   shareTheme: { fontFamily: "Times-Italic", fontSize: 12, lineHeight: 1.2, color: colors.cream, marginBottom: 18 },
   shareNameWrap: { marginBottom: 2 },
   shareThemeWrap: { marginBottom: 4 },
   shareBottom: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-end" },
   shareScore: { fontFamily: "Times-Roman", fontSize: 36, color: colors.cream, lineHeight: 1 },
-  shareMeta: { fontSize: 7, letterSpacing: 1.3, color: "#CFC4B2", textTransform: "uppercase", textAlign: "right" },
+  shareMeta: { fontSize: 7, letterSpacing: 1.3, color: "#FAD6DE", textTransform: "uppercase", textAlign: "right" },
   disclaimer: { fontSize: 7.2, color: colors.muted, lineHeight: 1.5, marginTop: 10 },
   rule: { height: 0.7, backgroundColor: colors.line, marginVertical: 14 },
   insideStrip: { flexDirection: "row", justifyContent: "space-between", borderTopWidth: 0.7, borderTopColor: colors.line, marginTop: 30, paddingTop: 14 },
@@ -257,6 +257,9 @@ export function ReportPdf({
   chartB: NatalChart;
   aspects: SynastryAspect[];
 }) {
+  // Leave space for the chart and keep the default “You & Your person” on one line.
+  const nameLength = report.people.a.name.length + report.people.b.name.length + 3;
+  const coverSize = Math.max(19, Math.min(38, Math.floor(540 / nameLength)));
   return (
     <Document
       title={`${report.people.a.name} & ${report.people.b.name} — Between Stars`}
@@ -268,8 +271,8 @@ export function ReportPdf({
         <Topbar />
         <View style={styles.coverGrid}>
           <View style={styles.coverCopy}>
-            <Text style={styles.kicker}>Synastry report · {report.scores.overall}/100</Text>
-            <Text style={styles.names}>
+            <Text style={styles.kicker}>Relationship reading · {report.scores.overall}/100</Text>
+            <Text style={[styles.names, { fontSize: coverSize }]}>
               {report.people.a.name} <Text style={styles.ampersand}>&amp;</Text> {report.people.b.name}
             </Text>
             <Text style={styles.themeTitle}>{report.theme.title}</Text>
@@ -428,12 +431,10 @@ export function ReportPdf({
         <View style={styles.shareCard}>
           <Text style={styles.shareBrand}>Between Stars</Text>
           <View style={styles.shareNameWrap}>
-            <Text style={styles.shareNames}>
-              {report.people.a.name} &amp; {report.people.b.name}
-            </Text>
+            <Text style={styles.shareNames}>{report.theme.title}</Text>
           </View>
           <View style={styles.shareThemeWrap}>
-            <Text style={styles.shareTheme}>{report.theme.title}</Text>
+            <Text style={styles.shareTheme}>{report.scene ? report.share.summary : "A reading for two"}</Text>
           </View>
           <View style={styles.shareBottom}>
             <Text style={styles.shareScore}>{report.scores.overall}</Text>

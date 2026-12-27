@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { AspectContact, StarChart } from "./StarChart";
 import { CopyLinkButton } from "./CopyLinkButton";
+import { ChartContrast } from "./ChartContrast";
+import { chartReading } from "@/lib/connection";
+import { scenes } from "@/lib/scenes";
 import { ShareCards } from "./ShareCards";
 import { PRODUCT } from "@/lib/config";
 import type { NatalChart, ReportData, SynastryAspect } from "@/lib/types";
@@ -12,6 +15,15 @@ const questions = {
   intimacy: "When does it feel safe to open up?",
   conflict: "How do you find your way back after a fight?",
   longTerm: "What helps love fit into ordinary life?",
+};
+
+const reflectionQuestions = {
+  emotional: "When did you feel understood?",
+  communication: "What went unsaid?",
+  attraction: "What do you miss about the spark?",
+  intimacy: "When did you feel safe opening up?",
+  conflict: "What would a real repair have taken?",
+  longTerm: "Which parts of daily life worked for you?",
 };
 
 const BODY = "text-base leading-[1.65] text-ink/90 md:text-[1.0625rem]";
@@ -77,14 +89,13 @@ export function ReportView({
         <div className="grid items-center gap-7 md:grid-cols-[1.15fr_0.85fr] md:gap-12">
           <div className="min-w-0">
             <h1 className="break-words font-serif text-[3.25rem] leading-[0.98] tracking-[-0.02em] md:text-[5rem]">
-              {report.people.a.name}
-              <span className="mx-2 font-normal italic text-wine">&amp;</span>
+              {report.people.a.name}{" "}
+              <span className="font-normal italic text-wine">&amp;</span>{" "}
               {report.people.b.name}
             </h1>
-            <p className="mt-4 break-words font-serif text-3xl leading-tight text-wine md:text-4xl">
-              {report.theme.title}
-            </p>
-            <p className={`mt-4 max-w-[60ch] break-words ${BODY}`}>{report.theme.summary}</p>
+            <div className="mt-5"><ChartContrast scores={report.scores} /></div>
+            {report.scene && <h2 className="mt-6 font-serif text-3xl text-wine">{scenes[report.scene].question}</h2>}
+            <p className={`mt-3 max-w-[60ch] break-words ${BODY}`}>{report.scene ? report.scene === "curious" ? chartReading(report.scores).profile.friction : scenes[report.scene].insight : report.theme.summary}</p>
 
             <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-4 border-t border-ink/15 pt-4 text-sm sm:grid-cols-4">
               {[
@@ -134,7 +145,7 @@ export function ReportView({
                   <span className="font-serif text-3xl">{dimension.score}</span>
                 </div>
                 <ScoreBar score={dimension.score} />
-                <p className="mt-4 font-serif text-3xl font-semibold leading-tight">{questions[dimension.key]}</p>
+                <p className="mt-4 font-serif text-3xl font-semibold leading-tight">{report.scene === "ex" ? reflectionQuestions[dimension.key] : questions[dimension.key]}</p>
                 <p className={`mt-4 break-words ${BODY}`}>{dimension.explanation}</p>
                 <div className="report-advice mt-4">
                   <p className={LABEL}>Try this</p>

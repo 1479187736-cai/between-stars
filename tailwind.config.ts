@@ -9,14 +9,14 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        cream: "#F7F2E7",
-        paper: "#FBF7EF",
-        ink: "#1E1B18",
-        muted: "#5B544B",
-        line: "#DCD1BF",
-        wine: "#6C2B35",
+        cream: "#fffaf9",
+        paper: "#fffcfc",
+        ink: "#281722",
+        muted: "#64535a",
+        line: "#e6d5d9",
+        wine: "#9b203e",
         gold: "#B08A54",
-        blush: "#E9D8CC",
+        blush: "#f8dce1",
       },
       fontFamily: {
         serif: ["var(--font-serif)", "Georgia", "Cambria", "serif"],

@@ -3,125 +3,215 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import type { Dimension } from "@/lib/types";
 import { ReadingSky } from "./ReadingSky";
+import { TypeEmblem } from "./TypeEmblem";
+import { signs as zodiac } from "@/lib/zodiac";
 import { BirthdayForm, useBirthdays } from "./BirthdayForm";
 import { birthdayReading } from "@/lib/birthday-reading";
-import { getTopic, topics, topicKeys, type Topic } from "@/lib/topics";
+import { getTopic, topics } from "@/lib/topics";
+import { sceneKeys, sceneForTopic, scenes, type Scene } from "@/lib/scenes";
+import { signType } from "@/lib/connection";
 import { track } from "@/lib/track";
-import { ConnectionCard } from "./ConnectionCard";
+import { ShareCard } from "./ConnectionCard";
+import { PRODUCT } from "@/lib/config";
 import { CreateLink } from "./CreateLink";
 
-function useReadingTopic() {
-  return getTopic(useSearchParams().get("topic"));
-}
+const examples = [[0, 3], [1, 5], [2, 7], [6, 10]];
 
-export function SampleFocus({ dimensions }: { dimensions: Dimension[] }) {
-  const topic = useReadingTopic();
-  return <SampleDimensions key={topic} dimensions={dimensions} initial={topics[topic].dimension} />;
-}
-
-function SampleDimensions({ dimensions, initial }: { dimensions: Dimension[]; initial: Dimension["key"] }) {
-  const [selected, setSelected] = useState(initial);
-  const focus = dimensions.find(item => item.key === selected);
+function SampleTypes() {
+  const [index, setIndex] = useState(0);
+  const [a, b] = examples[index];
+  const example = signType(a, b);
   return (
-    <>
-      <div className="sample-bars" role="group" aria-label="Explore each part of the reading">
-        {dimensions.map(item => (
-          <button key={item.key} type="button" onClick={() => setSelected(item.key)}
-            aria-pressed={selected === item.key} aria-controls="sample-insight">
-            <span>{item.label}</span>
-            <span className="score-track"><i style={{ width: item.score + "%" }} /></span>
-            <strong>{item.score}</strong>
-          </button>
-        ))}
+    <aside className="type-preview" aria-label="Example birthday readings">
+      <button type="button" aria-label="Previous example" onClick={() => setIndex((index + examples.length - 1) % examples.length)}>←</button>
+      <div aria-live="polite" aria-atomic="true">
+        <p>Example · {zodiac[a][0]} &amp; {zodiac[b][0]}</p>
+        <Link href={`/types/${example.slug}`}>{example.name} <span aria-hidden="true">↗</span></Link>
+        <p>{example.line}</p>
       </div>
-      <div id="sample-insight" aria-live="polite" aria-atomic="true">
-        {focus && <div key={focus.key}>
-          <h3 className="font-serif text-3xl text-wine">{focus.label}</h3>
-          <p className="mt-2 text-sm leading-6 text-muted">{focus.explanation}</p>
-        </div>}
-      </div>
-    </>
+      <button type="button" aria-label="Next example" onClick={() => setIndex((index + 1) % examples.length)}>→</button>
+    </aside>
   );
 }
 
-export function BirthdayReading() {
-  const topic = useReadingTopic();
+export function BirthdayReading({
+  initial,
+  comparison = false,
+  children,
+}: {
+  children: React.ReactNode;
+  initial?: Scene;
+  comparison?: boolean;
+}) {
+  const params = useSearchParams();
+  const [picked, setPicked] = useState<Scene>();
+  const linkedTopic = getTopic(params.get("topic"));
+  const scene = picked ?? initial ?? sceneForTopic(linkedTopic);
+  const context = scenes[scene];
+  const topic = context.topic;
   const dates = useBirthdays();
   const { signs, first, second } = dates;
   const [result, setResult] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const reading = result ? birthdayReading(first, second, topic) : null;
-  const current = topics[topic];
-
+  const profile = signs[0] && signs[1] ? signType(signs[0].index, signs[1].index) : null;
+  const question = !picked && !initial && params.has("topic") ? topics[linkedTopic] : null;
+  const showSceneQuestion = Boolean(initial && scene !== "curious");
+  const general = !question && !showSceneQuestion && !comparison;
   useEffect(() => {
-    if (result) heading.current?.focus();
+    if (result) {
+      heading.current?.focus({ preventScroll: true });
+      document.getElementById("reading")?.scrollIntoView({ block: "start" });
+    }
   }, [result]);
 
-  function choose(next: Topic) {
-    if (result) dates.save(next);
-    track(`topic_${next}`);
-    const url = new URL(location.href);
-    url.searchParams.set("topic", next);
-    url.hash = "reading";
-    window.history.replaceState(null, "", url);
-    document.getElementById("reading")?.scrollIntoView();
-  }
-
-  function editBirthdays() {
-    dates.forget();
-    setResult(false);
-    document.getElementById("reading")?.scrollIntoView();
-  }
-
   function reveal() {
+    if (!profile) return;
     setResult(true);
     track("quick_result");
     track(`topic_${topic}`);
+    track(`type_${profile.slug}`);
     dates.save(topic);
   }
 
-  return <>
-    <section id="reading" className={`reading-stage ${result ? "has-reading" : ""}`}>
-      <ReadingSky first={signs[0]} second={signs[1]} />
-      {reading ? <div className="instant-result">
-        <p className="sky-kicker"><span className="sr-only">Your Sun signs </span>{reading.a} <span aria-hidden="true">✦</span> {reading.b}</p>
-        <h1 ref={heading} tabIndex={-1}>{reading.title}</h1>
-        <p key={topic} className="reading-lead">{reading.lead}</p>
-        <p>{reading.instincts}</p>
-        {topic === "memories" ? <>
-          <h2>Something to keep for yourself</h2>
-          <p>Finish this sentence in a note to yourself. “When we were together, I loved how I could…” Choose one small way to do that again this week, alone or with a friend.</p>
-        </> : <>
-          <h2>{topic === "conflict" ? "What draws you back together" : "Where you might miss each other"}</h2>
-          <p>{reading.contrast}</p>
-          <h2>{topic === "conflict" ? "A way to break the pattern" : "Something to try"}</h2>
-          <p>{reading.practice}</p>
-        </>}
-        <p className="solar-note">{reading.uncertain ? "A birthday falls near a sign change. Add birth cities and times to check the signs." : "Based on approximate Sun signs at noon UTC. Add birth cities for a two-chart preview."}</p>
-        <CreateLink className="sky-action" topic={topic} fromBirthdays>Compare our birth charts free <span aria-hidden="true">→</span></CreateLink>
-        <div className="sky-tools">
-          <ConnectionCard reading={reading} />
-          <button type="button" className="sky-link" onClick={editBirthdays}>Edit birthdays</button>
-        </div>
-      </div> : <>
-        <p className="engraved">Free birthday reading</p>
-        <h1 key={topic}>{current.title}<br /><em>{current.accent}</em></h1>
-        <p className="sky-subtitle">Enter two birthdays for a free astrology reading. {current.hint}</p>
-        <BirthdayForm dates={dates} onResult={reveal} />
-        <p className="sky-note">No birth time or sign-up needed <span>·</span> <Link href="/compatibility">Only know your signs?</Link></p>
-      </>}
-    </section>
-    <section className="sky-topics" id="questions">
-      <h2>What’s on your mind?</h2>
-      <div>
-        {topicKeys.map(key => (
-          <button key={key} type="button" aria-pressed={topic === key} onClick={() => choose(key)}>
-            {topics[key].label}
-          </button>
+  const picker = (
+    <label className="scene-choice">
+      Your situation
+      <select
+        value={scene}
+        onChange={(event) => {
+          const next = event.target.value as Scene;
+          setPicked(next);
+          if (result) dates.save(scenes[next].topic);
+          track(`topic_${scenes[next].topic}`);
+        }}
+      >
+        {sceneKeys.map((key) => (
+          <option key={key} value={key}>
+            {scenes[key].label}
+          </option>
         ))}
+      </select>
+    </label>
+  );
+  return (
+    <>
+      <div className="orbit-hero">
+        <section id="reading" className={`reading-stage ${result ? "has-reading" : ""}`}>
+          {reading && profile ? (
+            <div className="instant-result">
+              <TypeEmblem mark={profile.mark} />
+              <p className="sky-kicker">
+                {reading.a} ✦ {reading.b} · Sun sign type
+              </p>
+              <h1 ref={heading} tabIndex={-1}>
+                {profile.name}
+              </h1>
+              <p className="reading-lead">{profile.line}</p>
+              <CreateLink className="sky-action" scene={scene} topic={topic} fromBirthdays>
+                {context.cta} <span aria-hidden="true">→</span>
+              </CreateLink>
+              <p className="sky-note">Two free scores · Add birth cities, no times needed</p>
+              <div className="sky-tools">
+                <ShareCard
+                  kind="quick"
+                  mark={profile.mark}
+                  title={profile.name}
+                  subtitle={`${reading.a} & ${reading.b}`}
+                  message={profile.line}
+                />
+                <button
+                  type="button"
+                  className="sky-link"
+                  onClick={() => {
+                    dates.forget();
+                    setResult(false);
+                    requestAnimationFrame(() => {
+                      document.getElementById("reading")?.scrollIntoView();
+                      document.getElementById("birthday-0")?.focus({ preventScroll: true });
+                    });
+                  }}
+                >
+                  Edit birthdays
+                </button>
+              </div>
+              <article className="quick-note">
+                {picker}
+                <h2>{context.question}</h2>
+                <p key={topic}>{reading.lead}</p>
+                <p>{scene === "curious" ? reading.instincts : context.insight}</p>
+                <h3>{scene === "ex" ? "A moment for yourself" : "Something to try"}</h3>
+                <p>{scene === "curious" ? reading.practice : context.prompt}</p>
+                <Link href={`/types/${profile.slug}`}>More about {profile.name} ↗</Link>
+              </article>
+              <p className="solar-note">
+                {reading.uncertain ? "A birthday falls near a sign change. " : ""}This first impression uses
+                approximate Sun signs. Comparing both birth charts may change your type.
+              </p>
+            </div>
+          ) : (
+            <>
+              <div className={`test-intro ${general ? "" : "specific"}`}>
+                <p className="test-label"><span aria-hidden="true">✦</span> Free compatibility test</p>
+                <h1>
+                  {question ? (
+                    <>{question.title} <em>{question.accent}</em></>
+                  ) : showSceneQuestion ? (
+                    context.question
+                  ) : comparison ? (
+                    <>Where do you click <em>and where do you clash?</em></>
+                  ) : (
+                    <>What’s your <em>relationship type?</em></>
+                  )}
+                </h1>
+                <p className="sky-subtitle">
+                  {comparison
+                    ? "Start with two birthdays. Add birth cities to see two chart scores for free."
+                    : question
+                      ? `Enter two birthdays. ${question.hint}`
+                      : "Enter two birthdays to see where your Sun signs click and where you might clash."}
+                </p>
+              </div>
+              <div className="test-fields">
+                <BirthdayForm dates={dates} onResult={reveal}>
+                  {picker}
+                </BirthdayForm>
+                <p className="sky-note">
+                  No sign-up or birth times <span>·</span>{" "}
+                  <Link href="/compatibility">Only know your signs?</Link>
+                </p>
+                {comparison && (
+                  <CreateLink className="sky-link inline-block mt-3" scene={scene} topic={topic}>
+                    Have both birth cities? Go straight to the scores →
+                  </CreateLink>
+                )}
+              </div>
+              <div className="reading-example">
+                <ReadingSky first={signs[0]} second={signs[1]} />
+                <SampleTypes />
+              </div>
+            </>
+          )}
+        </section>
       </div>
-    </section>
-  </>;
+      {children}
+      <section className="how-reading" id="how-it-works">
+        <div>
+          <h2>Beyond the first spark</h2>
+          <p>
+            Birthdays give you a first impression. Add birth cities to compare both charts and see two scores
+            for free. Birth times are optional.
+          </p>
+          <p>
+            Explore all six themes, three chart contacts and three things to try in a private reading with a
+            PDF. {PRODUCT.priceLabel} once, no subscription.
+          </p>
+          <CreateLink className="sky-action" scene={scene} fromBirthdays={result}>
+            Get a free chart preview →
+          </CreateLink>
+        </div>
+      </section>
+    </>
+  );
 }

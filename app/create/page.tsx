@@ -19,10 +19,10 @@ export default function CreatePage() {
         <section className="mx-auto max-w-6xl px-5 pb-12 pt-7 md:px-8 md:pb-24 md:pt-16">
           <div className="chart-intro max-w-3xl">
             <h1 className="font-serif text-4xl leading-none tracking-[-0.02em] md:text-6xl">
-              Compare your birth charts
+              See where you click and clash
             </h1>
             <p className="mt-4 max-w-xl text-base leading-relaxed text-muted">
-              Enter each person’s birthday and birth city to see what draws you together and where you might misread each other. Birth times and nicknames are optional.
+              Compare two birth charts for your relationship type and two free scores. Add both birth cities to place the planets in local time. Birth times and nicknames are optional.
             </p>
           </div>
 

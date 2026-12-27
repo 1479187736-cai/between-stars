@@ -74,6 +74,8 @@ export function publicLanding(path: unknown) {
   }
   if (typeof path !== "string") return "其他页面";
   if (["/moon-match", "/love-quiz", "/compatibility", "/compatibility/*"].includes(path)) return path;
+  if (path === "/types" || path.startsWith("/types/")) return path === "/types" ? path : "/types/*";
+  if (/^\/questions\/(crush|ex|together|again|complicated|curious|contrast)$/.test(path)) return path;
   if (path.startsWith("/compatibility/")) return "/compatibility/*";
   // Never send or persist a private order ID, report token or query string.
   const base = path.split("/")[1];

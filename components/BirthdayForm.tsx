@@ -57,7 +57,8 @@ export function useBirthdays() {
   return { values, setValues, errors, setErrors, first, second, signs, save, forget };
 }
 
-export function BirthdayForm({ dates, onResult, moon = false }: {
+export function BirthdayForm({ dates, onResult, moon = false, children }: {
+  children?: React.ReactNode;
   dates: ReturnType<typeof useBirthdays>;
   onResult: () => void;
   moon?: boolean;
@@ -92,7 +93,9 @@ export function BirthdayForm({ dates, onResult, moon = false }: {
             <span aria-live="polite">{!moon && signs[i] && (signs[i]?.uncertain ? "≈ " : "")}{!moon && signs[i]?.name}</span>
           </span>
           <span className="date-wrap">
-            <input id={`birthday-${i}`} inputMode="numeric" aria-label={i ? "Their birthday" : "Your birthday"} autoComplete="off" required value={value}
+            <input id={`birthday-${i}`} onKeyDown={event => {
+                if (event.key === "Enter" && !i) { event.preventDefault(); document.getElementById("birthday-1")?.focus(); }
+              }} inputMode="numeric" enterKeyHint={i ? "done" : "next"} aria-label={i ? "Their birthday" : "Your birthday"} autoComplete="off" required value={value}
               placeholder="MM/DD/YYYY" aria-invalid={errors[i]} aria-describedby={errors[i] ? "date-error" : undefined}
               onChange={event => {
                 start();
@@ -106,7 +109,8 @@ export function BirthdayForm({ dates, onResult, moon = false }: {
         </label>)}
       </div>
       {errors.some(Boolean) && <p role="alert" id="date-error">Use MM/DD/YYYY for each birthday, from 1900 through today.</p>}
-      <button className="sky-action" type="submit">{moon ? "Reveal our moons" : "Reveal our connection"} <span aria-hidden="true">→</span></button>
+      {children}
+      <button className="sky-action" type="submit">{moon ? "Reveal our moons" : "Reveal our type"} <span aria-hidden="true">→</span></button>
     </form>
   );
 }

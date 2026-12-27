@@ -1,4 +1,6 @@
 import type { MetadataRoute } from "next";
+import { typeList } from "@/lib/connection";
+import { sceneKeys } from "@/lib/scenes";
 import { zodiacPairs } from "@/lib/zodiac";
 import { appUrl } from "@/lib/config";
 
@@ -6,7 +8,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const base = appUrl();
   return [
     { url: base, changeFrequency: "monthly", priority: 1 },
-    ...["/compatibility", "/moon-match", "/love-quiz", ...zodiacPairs.map(pair => "/compatibility/" + pair.slug)]
+    ...["/types", ...typeList.map(type => `/types/${type.slug}`), ...[...sceneKeys, "contrast"].map(key => `/questions/${key}`),
+      "/compatibility", "/moon-match", "/love-quiz", ...zodiacPairs.map(pair => "/compatibility/" + pair.slug)]
       .map(path => ({ url: base + path, priority: 0.8 })),
     { url: `${base}/sample`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${base}/create`, changeFrequency: "monthly", priority: 0.9 },

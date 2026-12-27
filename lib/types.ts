@@ -127,6 +127,7 @@ export type PersonSummary = {
 };
 
 export type ReportData = {
+  scene?: import("./scenes").Scene;
   version: 1;
   people: { a: PersonSummary; b: PersonSummary };
   scores: Scores;
@@ -168,6 +169,7 @@ export type Consent = {
 };
 
 export type Order = {
+  scene?: import("./scenes").Scene;
   topic?: import("./topics").Topic;
   id: string;
   accessToken: string;

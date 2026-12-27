@@ -1,3 +1,9 @@
+import assert from "node:assert/strict";
+import { chartReading, signType, typeList } from "../lib/connection.ts";
+import { personalize } from "../lib/personalize.ts";
+import { sceneKeys, scenes, sceneForTopic } from "../lib/scenes.ts";
+import { zodiacPairs } from "../lib/zodiac.ts";
+import { publicLanding } from "../lib/traffic.ts";
 import { computeNatalChart, computeSynastry, topAspects } from "../lib/astrology.ts";
 import { scoreDimensions } from "../lib/scoring.ts";
 import { buildPreview, buildTemplateReport } from "../lib/interpretation.ts";
@@ -78,3 +84,40 @@ if (!unknownReport.people.a.moon.includes("–")) {
   throw new Error("Unknown-time report should show the Moon as a sign range.");
 }
 console.log("unknown-time assertions passed");
+
+assert.equal(zodiacPairs.length, 78);
+const found = new Set<string>();
+for (const { first, second } of zodiacPairs) {
+  const type = signType(first, second);
+  assert.equal(type, signType(second, first));
+  found.add(type.slug);
+}
+assert.equal(found.size, 12);
+assert.deepEqual(found, new Set(typeList.map(t => t.slug)));
+assert.equal(new Set(typeList.map(t => t.mark)).size, 12);
+const example = chartReading(scores);
+assert.equal(example.profile.slug, "magnetic-chaos");
+assert.deepEqual(example.points.map(p => [p.key, p.score]), [["attraction", 94], ["conflict", 47]]);
+const close = { ...scores, attraction: 81, communication: 80, intimacy: 79, emotional: 75, longTerm: 73, conflict: 70 };
+assert.equal(chartReading(close).contrast, false);
+assert.deepEqual(chartReading(close).points.map(p => p.key), ["attraction", "communication"]);
+assert.equal(chartReading({ ...close, conflict: 69 }).contrast, true);
+assert.equal(chartReading({ ...close, attraction: 58, communication: 55, intimacy: 52, emotional: 49, longTerm: 45, conflict: 36 }).profile.slug, "parallel-worlds");
+const original = structuredClone(report);
+for (const key of sceneKeys) {
+  const result = personalize(report, key);
+  assert.equal(result.scene, key);
+  assert.equal(result.dimensions[0].key, scenes[key].focus);
+  assert.equal(result.dimensions.length, 6);
+  assert.deepEqual(result.scores, scores);
+  for (const item of result.dimensions) assert.equal(item.score, scores[item.key]);
+  assert.equal(new Set(result.actions).size, 3);
+  if (key !== "curious") assert.deepEqual(result.actions, scenes[key].actions);
+  assert.equal(publicLanding(`/questions/${key}`), `/questions/${key}`);
+}
+assert.deepEqual(report, original);
+assert.equal(sceneForTopic("memories"), "ex");
+assert.equal(sceneForTopic("conflict"), "again");
+assert.equal(publicLanding("/report/private"), "/report/*");
+assert.equal(publicLanding("/questions/private"), "其他页面");
+console.log("relationship assertions passed: 78 pairs, 12 types, 6 scenes, contrast threshold and landing privacy");

@@ -19,7 +19,8 @@ export function SiteMenu({ home }: { home: boolean }) {
     }}>
     <summary aria-label="Menu"><span /><span /></summary>
     <nav onClick={() => { if (menu.current) menu.current.open = false; }}>
-      <Link href={`${base}#reading`}>Birthday reading</Link>
+      <Link href={`${base}#reading`}>Relationship test</Link>
+      <Link href="/types">Relationship types</Link>
       <Link href="/compatibility">Zodiac matches</Link>
       <Link href="/moon-match">Moon phases</Link>
       <Link href="/love-quiz">Love quiz</Link>

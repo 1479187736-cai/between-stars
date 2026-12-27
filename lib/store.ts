@@ -247,10 +247,20 @@ export function trafficOverview(from: string, to: string) {
   const end = new Date(new Date(`${to}T00:00:00+08:00`).getTime() + 86_400_000);
   const filter = "day BETWEEN ? AND ?";
   const columns = Object.entries(TRAFFIC_STEPS).map(([name, bit]) => `COUNT(CASE WHEN steps & ${bit} THEN 1 END) AS ${name}`);
+  const steps = TRAFFIC_STEPS;
+  const overlaps = {
+    completed: steps.quick_start | steps.quick_result,
+    continued: steps.quick_result | steps.create_view,
+    shared: steps.quick_result | steps.quick_share,
+    buying: steps.preview_view | steps.checkout_click,
+  };
+  for (const [name, mask] of Object.entries(overlaps)) {
+    columns.push(`COUNT(CASE WHEN (steps & ${mask}) = ${mask} THEN 1 END) AS ${name}`);
+  }
   const counts = database.prepare(`
     SELECT COUNT(*) AS visits, COUNT(first_seen_at) AS detailed, ${engagementColumns}, ${columns.join(", ")}
     FROM daily_visitors WHERE ${filter}
-  `).get(from, to) as Record<keyof typeof TRAFFIC_STEPS | "visits" | "detailed" | "attempts" | "results", number>;
+  `).get(from, to) as Record<keyof typeof TRAFFIC_STEPS | keyof typeof overlaps | "visits" | "detailed" | "attempts" | "results", number>;
   const previews = database.prepare("SELECT COUNT(*) AS count FROM orders WHERE created_at >= ? AND created_at < ?")
     .get(start.toISOString(), end.toISOString()) as { count: number };
   const entries = database.prepare(`
@@ -272,7 +282,11 @@ export function trafficOverview(from: string, to: string) {
     SELECT country, COUNT(*) AS visits FROM daily_visitors WHERE ${filter}
     GROUP BY country ORDER BY visits DESC, country LIMIT 10
   `).all(from, to) as { country: string | null; visits: number }[];
-  return { counts, previews: previews.count, entries, sources, regions };
+  const totals = database.prepare(`
+    SELECT name, SUM(count) AS total FROM events WHERE day BETWEEN ? AND ? GROUP BY name
+  `).all(from, to) as { name: string; total: number }[];
+  const events = new Map(totals.map(({ name, total }) => [name, total]));
+  return { counts, previews: previews.count, entries, sources, regions, events };
 }
 
 export type PromotionTraffic = { visits: number; attempts: number; results: number; checkouts: number };

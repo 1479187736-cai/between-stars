@@ -40,10 +40,10 @@ export default function PrivacyPage() {
               The birthday reading, moon match and personality quiz run on your device. Your browser can reuse birthdays in this tab for
               the moon match, birthday reading and detailed form. Free cards show the reading without names, birth dates or individual answers.
               We count which reading topics people choose and whether they start or finish the reading.
-              We count tool visits, starts, results and card shares or downloads. Birthdays and individual quiz answers are excluded from analytics.
+              We count tool visits, starts, Sun sign type results and card shares or downloads. Type counts are aggregated by day. Birthdays and individual quiz answers are excluded from analytics.
             </p>
             <p>
-              To calculate a synastry report we collect two names or nicknames, two birth dates, two birth
+              To calculate a synastry report we collect two names or nicknames, an optional relationship context, two birth dates, two birth
               times (or a note that the time is unknown), and two birth cities. We use the city to derive
               coordinates and the historical time zone. An email address is optional: if you give one at
               checkout, we use it only to help recover your report link and for support. The payment

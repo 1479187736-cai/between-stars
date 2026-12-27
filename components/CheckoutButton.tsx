@@ -121,7 +121,7 @@ export function CheckoutButton({
         disabled={loading}
         className="mt-2 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-ink px-4 py-3 text-center text-sm font-semibold text-cream transition-colors hover:bg-wine disabled:opacity-60 sm:text-base"
       >
-        {loading ? "Opening checkout…" : <>Unlock our full reading · {priceLabel}<span aria-hidden="true">→</span></>}
+        {loading ? "Opening checkout…" : <>Get my full reading · {priceLabel}<span aria-hidden="true">→</span></>}
       </button>
       {error ? (
         <p role="alert" className="mt-3 text-xs leading-5 text-wine">

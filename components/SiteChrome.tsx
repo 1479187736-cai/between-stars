@@ -13,12 +13,16 @@ export function SiteHeader({ home = false }: { home?: boolean }) {
           <BrandMark className="h-10 w-10" />Between Stars
         </Link>
         <nav aria-label="Main">
-          <Link href="/compatibility">Zodiac matches</Link>
-          <Link href="/moon-match">Moon phases</Link>
-          <Link href="/love-quiz">Love quiz</Link>
+          <Link href="/types">Relationship types</Link>
+          <Link href={`${base}#discover`}>Free tools</Link>
+          <Link href={`${base}#how-it-works`}>How it works</Link>
           <Link href="/sample">Sample report</Link>
         </nav>
-        <Link className="site-start" href={`${base}#reading`}>Free reading <span aria-hidden="true">✧</span></Link>
+        {home ? (
+          <CreateLink className="site-start">Compare charts <span aria-hidden="true">↗</span></CreateLink>
+        ) : (
+          <Link className="site-start" href="/#reading">Free test <span aria-hidden="true">↗</span></Link>
+        )}
         <SiteMenu home={home} />
       </div>
     </header>
@@ -36,7 +40,7 @@ export function SiteFooter() {
               Between Stars
             </p>
             <p className="mt-4 font-sans text-sm leading-6">
-              Explore your Sun signs for free. A full two-chart reading with a four-page PDF costs {PRODUCT.priceLabel} once.
+              {PRODUCT.tagline} Explore your Sun signs for free. A full two-chart reading with a four-page PDF costs {PRODUCT.priceLabel} once.
             </p>
           </div>
           <div className="grid grid-cols-2 gap-10 font-sans text-sm sm:grid-cols-3">
@@ -60,6 +64,7 @@ export function SiteFooter() {
             <div className="col-span-2 sm:col-span-1">
               <p className="mb-4 text-micro uppercase tracking-[0.18em]">Discover</p>
               <ul className="mb-4 space-y-2.5">
+                <li><Link href="/types">Relationship types</Link></li>
                 <li><Link href="/compatibility">Zodiac matches</Link></li>
                 <li><Link href="/moon-match">Moon phases</Link></li>
                 <li><Link href="/love-quiz">Love quiz</Link></li>

@@ -1,4 +1,5 @@
-import { topics } from "./topics";
+import { personalize } from "./personalize";
+import { sceneForTopic } from "./scenes";
 import { buildTemplateReport } from "./interpretation";
 import { writeInterpretation } from "./llm";
 import { getOrder, updateOrder } from "./store";
@@ -34,11 +35,7 @@ export async function generateReport(orderId: string): Promise<Order | null> {
       order.scores,
       base,
     );
-    const report = interpreted ?? base;
-    if (order.topic) {
-      const focus = topics[order.topic].dimension;
-      report.dimensions.sort((a, b) => Number(b.key === focus) - Number(a.key === focus));
-    }
+    const report = personalize(interpreted ?? base, order.scene ?? sceneForTopic(order.topic));
 
     // A refund or chargeback can land while the model is writing.
     // Never re-open a revoked report.

@@ -1,3 +1,4 @@
+import { sceneKeys } from "./scenes";
 import { topicKeys } from "./topics";
 import { isRealDate } from "./birth-date";
 import { z } from "zod";
@@ -18,6 +19,7 @@ const BirthSchema = z.object({
 });
 
 export const CreateOrderSchema = z.object({
+  scene: z.enum(sceneKeys).optional(),
   topic: z.enum(topicKeys).optional(),
   personA: BirthSchema,
   personB: BirthSchema,

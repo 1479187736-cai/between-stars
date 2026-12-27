@@ -1,3 +1,4 @@
+import { typeList } from "@/lib/connection";
 import { PeriodNav } from "@/components/admin/PeriodNav";
 import { platformScans } from "@/lib/social-dashboard";
 import { SOCIAL_NAMES } from "@/lib/social";
@@ -26,6 +27,15 @@ const landingNames: Record<string, string> = {
   "/love-quiz": "爱情人格测试",
   "/compatibility": "星座配对",
   "/compatibility/*": "星座配对详情",
+  "/types": "关系类型图鉴",
+  "/types/*": "关系类型详情",
+  "/questions/curious": "专题 · 好奇",
+  "/questions/crush": "专题 · 暗恋",
+  "/questions/complicated": "专题 · 暧昧",
+  "/questions/together": "专题 · 恋爱中",
+  "/questions/ex": "专题 · 前任",
+  "/questions/again": "专题 · 分分合合",
+  "/questions/contrast": "专题 · 关系反差",
   "/sample": "样例报告",
   "/create": "合盘表单",
   "/preview/*": "合盘预览",
@@ -96,7 +106,14 @@ export default async function AdminOverviewPage({ searchParams }: {
   const now = new Date();
   const from = analyticsRangeStart(days, now);
   const to = analyticsDay(now);
-  const { counts, previews, entries, sources, regions } = trafficOverview(from, to);
+  const { counts, previews, entries, sources, regions, events: totals } = trafficOverview(from, to);
+  const conversion = [
+    ["访问 → 开始简测", counts.quick_start, counts.visits, 30],
+    ["开始 → 看到结果", counts.completed, counts.quick_start, 70],
+    ["结果 → 打开合盘", counts.continued, counts.quick_result, 20],
+    ["结果 → 保存或分享", counts.shared, counts.quick_result, 5],
+    ["预览 → 点击购买", counts.buying, counts.preview_view, 5],
+  ] as const;
   const warnings = platformScans(now).filter(scan => scan.warning);
   const recent = recentOrders(5);
   const stuck = stuckPaidCount(5);
@@ -139,6 +156,18 @@ export default async function AdminOverviewPage({ searchParams }: {
         访客按浏览器和日期去重，并排除已登录管理员和可识别的爬虫。体验包含生日、月相、人格、星座和合盘，直接打开结果页也计入查看结果。合盘预览按实际创建的订单计数。
         {counts.detailed < counts.visits ? ` 其中 ${counts.visits - counts.detailed} 条旧记录没有访问明细。` : ""}
       </p>
+
+      <section className="mt-6 border border-ink/10 bg-paper p-4 sm:p-5">
+        <h2 className="text-lg font-semibold">生日简测与购买意向</h2>
+        <dl className="my-4 grid grid-cols-2 gap-5 sm:grid-cols-3 xl:grid-cols-5">
+          {conversion.map(([label, attempts, visits, goal]) => <div key={label}>
+            <dt className="text-sm text-muted">{label}</dt>
+            <dd className="my-1 text-2xl font-semibold tabular-nums">{startRate({ attempts, visits })}</dd>
+            <dd className="text-xs text-muted">{attempts} / {visits} · 目标 ≥ {goal}%</dd>
+          </div>)}
+        </dl>
+        <p className="text-xs leading-5 text-muted">按同一浏览器同一天内同时发生两项行为统计，不区分先后。首项分母为全站访客记录；末项含所有预览入口，点击购买不等于支付成功。目标为内部假设。</p>
+      </section>
 
       <div className="mt-6 grid gap-4 lg:grid-cols-2">
         <section className="min-w-0 border border-ink/10 bg-paper p-4 sm:p-5">
@@ -194,6 +223,12 @@ export default async function AdminOverviewPage({ searchParams }: {
 
       <section className="mt-5 border border-ink/10 bg-paper">
         <div className="px-4 py-4 sm:px-5">
+          <h2 className="text-lg font-semibold">生日简测类型与全站卡片分享</h2>
+          <p className="mt-1 text-xs text-muted">按所选周期内的事件次数统计，不去重。保存为下载点击，系统分享不代表实际发布。</p>
+          <dl className="my-4 grid gap-x-8 gap-y-2 text-sm sm:grid-cols-2 lg:grid-cols-3">
+            {typeList.map(type => <div key={type.slug} className="flex justify-between"><dt>{type.name}</dt><dd>{totals.get(`type_${type.slug}`) ?? 0}</dd></div>)}
+          </dl>
+          <p className="mb-6 text-sm">新版卡片：保存 {totals.get("card_download") ?? 0} · 系统分享 {totals.get("card_native") ?? 0} · 其中双盘卡 {totals.get("chart_share") ?? 0}</p>
           <h2 className="text-lg font-semibold">免费工具使用情况</h2>
           <p className="mt-1 text-xs leading-5 text-muted">按浏览器每日去重。查看率为看到结果的访客占打开工具访客的比例，包含直接访问配对详情的访客。</p>
         </div>
