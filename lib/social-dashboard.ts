@@ -1,10 +1,12 @@
 import { analyticsDay, analyticsRangeStart } from "./analytics-day";
 import { SOCIAL_PLATFORMS, type SocialPlatform } from "./social";
-import { instagramPublicHandle, socialConfigured } from "./social-sync";
+import { instagramPublicHandle, socialConfigured, tiktokPublicHandle } from "./social-sync";
 import {
   promotionTraffic, socialPosts, socialSyncStates, SYNC_TIMEOUT_MS,
   type PromotionTraffic, type SocialSyncState,
 } from "./store";
+
+export const SOCIAL_SYNC_TIME = "10:00";
 
 function failureHint(code: string | null) {
   switch (code) {
@@ -28,8 +30,8 @@ function scanStatus(configured: boolean, state: SocialSyncState | undefined, now
       ? { label: "扫描超时", hint: "已超过 30 分钟，请检查采集服务。", warning: true }
       : { label: "正在扫描", hint: "", warning: false };
   }
-  // Allow the 09:15 Beijing timer half an hour before flagging a missed run.
-  const dueToday = now.getTime() >= Date.parse(`${analyticsDay(now)}T09:45:00+08:00`);
+  // Allow half an hour after the scheduled run before flagging a missed scan.
+  const dueToday = now.getTime() >= Date.parse(`${analyticsDay(now)}T${SOCIAL_SYNC_TIME}:00+08:00`) + 30 * 60_000;
   const expectedDay = analyticsRangeStart(dueToday ? 1 : 2, now);
   if (!state) return { label: "等待首次扫描", hint: "如已过采集时间，请检查定时任务。", warning: true };
   if (state.status === "failed") return { label: "扫描失败", hint: failureHint(state.failure), warning: true };
@@ -48,7 +50,7 @@ export function platformScans(now = new Date()) {
   return SOCIAL_PLATFORMS.map(platform => {
     const state = states.find(item => item.platform === platform);
     const configured = socialConfigured(platform);
-    const handle = platform === "instagram" ? instagramPublicHandle() : "";
+    const handle = platform === "instagram" ? instagramPublicHandle() : tiktokPublicHandle();
     return { platform, state, configured, handle, ...scanStatus(configured, state, now) };
   });
 }

@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { PeriodNav } from "@/components/admin/PeriodNav";
 import { PromotionLink } from "@/components/admin/PromotionLink";
+import { SyncSocialButton } from "@/components/admin/SyncSocialButton";
 import { adminTime, startRate } from "@/lib/admin-display";
 import { analyticsDay, analyticsRangeStart } from "@/lib/analytics-day";
 import { appUrl } from "@/lib/config";
 import { promotionLink, SOCIAL_NAMES, SOCIAL_PLATFORMS } from "@/lib/social";
-import { platformScans, videoReport, viewChange } from "@/lib/social-dashboard";
+import { platformScans, SOCIAL_SYNC_TIME, videoReport, viewChange } from "@/lib/social-dashboard";
 import type { SocialSnapshot } from "@/lib/store";
 
 const numbers = new Intl.NumberFormat("zh-CN");
@@ -156,7 +157,7 @@ export default async function AdminVideosPage({ searchParams }: { searchParams: 
 
       <div className="mb-3 mt-7 flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-lg font-semibold">自动采集</h2>
-        <span className="text-xs text-muted">默认计划 · 每天 09:15（北京时间）</span>
+        <span className="text-xs text-muted">每天 {SOCIAL_SYNC_TIME}（北京时间）</span>
       </div>
       <div className="grid gap-3 lg:grid-cols-2">
         {scans.filter(scan => !platform || scan.platform === platform).map(scan => {
@@ -180,7 +181,8 @@ export default async function AdminVideosPage({ searchParams }: { searchParams: 
                 {success && " · 已保存 " + state.total + " 条"}
               </p>}
               {hint && <p className="mt-1 text-xs text-amber-900">{hint}</p>}
-              <div className="mt-4">
+              <div className="mt-4 flex flex-wrap items-start gap-2">
+                {configured && <SyncSocialButton platform={source} label={SOCIAL_NAMES[source]} />}
                 <PromotionLink url={promotionLink(site, source, "profile")} label="复制主页链接" />
               </div>
             </section>
