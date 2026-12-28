@@ -1,4 +1,3 @@
-import { Collection } from "@/components/Collection";
 import Link from "next/link";
 import { BirthdayReading } from "@/components/BirthdayReading";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
@@ -44,7 +43,11 @@ function Discover() {
     </section>
     <WeeklyPrompt />
     <DailyOracle />
-    <Collection />
+    <nav className="more-tools" id="discover" aria-label="More free tools">
+      <Link href="/moon-match">Moon phase match ↗</Link>
+      <Link href="/love-quiz">Love quiz ↗</Link>
+      <Link href="/compatibility">Zodiac matches ↗</Link>
+    </nav>
   </>;
 }
 
@@ -59,7 +62,11 @@ const faqs = [
   ],
   [
     "How is the reading written?",
-    "The birthday reading pairs your approximate Sun signs with one of 78 stories. Your type comes from the distance between the signs and their elements. With birth cities we check six themes and score the ones with matching chart angles. When the scores span at least 12 points, we show the highest and lowest. For smaller gaps we show the two leading themes. For the full comparison, we calculate planetary positions and angles from birth details and generate the text automatically. Astrology is a prompt for reflection and entertainment. Only the other person can tell you how they feel.",
+    "We estimate your Sun signs from your birthdays. The space between the signs and their elements give you a relationship type. Add both birth cities to compare planetary angles across six themes. We use astrology as a starting point for reflection. Only the other person can tell you how they feel.",
+  ],
+  [
+    "Why did I get these two scores?",
+    "We compare themes with matching chart angles. If the highest and lowest scores are 12 or more points apart, we show that contrast. Otherwise we show the two highest scores. Open a score to see the angle that influenced it most and the full calculation.",
   ],
   [
     "How private is this?",
@@ -93,9 +100,8 @@ export function HomeReading({ initial, comparison }: { initial?: Scene; comparis
               <p className="eyebrow text-wine">How it works</p>
               <h2>Strong spark. <br />Hard to make up?</h2>
               <p>{readingCopy(sample.scores, "curious").moment}</p>
-              <p>Maya and Theo’s birthdays give them their Sun sign pairing. For these scores, we also used their birth cities and exact birth times. Open either score to see which angles counted.</p>
-              <Link href="/sample">Read their full example →</Link>
-              <a href="#full-reading">Preview all four PDF pages for free ↓</a>
+              <p>Start with two birthdays to find your Sun sign pairing. Add your birth cities for two free scores. Maya and Theo also included their birth times.</p>
+              <a href="#full-reading">See what’s in the full reading</a>
             </div>
             <ChartContrast scores={sample.scores} first={sample.chartA.input.date} second={sample.chartB.input.date}
               dimensions={sample.report.dimensions} names={[sample.chartA.input.name, sample.chartB.input.name]} sample />

@@ -34,15 +34,10 @@ export function ReportSampler({ compact = false }: { compact?: boolean }) {
   );
   return (
     <div className={`report-sampler${compact ? " compact" : ""}`}>
-      <p>Maya &amp; Theo’s sample PDF{compact && " · Tap to preview"}</p>
-      <div className="sample-pages">
-        {pages.map(([title], i) => (
-          <button type="button" key={title} aria-label={`Enlarge page ${i + 1}, ${title}`} onClick={() => show(i)}>
-            <img src={`/sample-${i + 1}.webp`} width="1075" height="1520" loading="lazy" alt="" />
-            {!compact && <span>{title} ↗</span>}
-          </button>
-        ))}
-      </div>
+      <button type="button" className="sample-open" onClick={() => show(0)} aria-haspopup="dialog">
+        {!compact && <img src="/sample-1.webp" width="1075" height="1520" loading="lazy" alt="Maya and Theo’s sample report cover" />}
+        <span>{compact ? "View a sample report" : "Preview Maya & Theo’s report"} <span aria-hidden="true">↗</span></span>
+      </button>
       <dialog ref={dialog} className="pdf-viewer" aria-label="Maya and Theo’s sample PDF"
         onKeyDown={event => {
           if (event.key === "ArrowLeft") show(index - 1);
@@ -73,6 +68,9 @@ export function ReportSampler({ compact = false }: { compact?: boolean }) {
         </div>
         {controls}
         <p>{pages[index][1]}</p>
+        <button type="button" className="sample-return" onClick={() => dialog.current?.close()}>
+          {compact ? "Back to my reading" : "Back to Between Stars"}
+        </button>
       </dialog>
     </div>
   );

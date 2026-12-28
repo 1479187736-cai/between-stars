@@ -60,7 +60,11 @@
 .chart-page .person-sheet legend { font-weight: 650; font-size: 13px; letter-spacing: .08em; }
 .chart-page .person-sheet legend span { color: var(--wine); }
 .chart-page .person-sheet input[aria-invalid=true] { border-color: #ae1642; }
-.love-home .sample-duet { grid-template-columns: .9fr 1.1fr; max-width: 1370px; }
+.love-home .sample-duet { grid-template-columns: .9fr 1.1fr; max-width: 1250px; }
+.love-home .sample-guide { margin-top: 0; }
+@media (min-width: 761px) and (max-width: 850px) {
+  .love-home .sample-duet { gap: 4%; }
+}
 .love-home .sample-guide h2 { color: #17141f; font-size: clamp(38px,4vw,57px); line-height: 1.04; }
 .sample-guide p:not(.eyebrow) { color: #51485f; margin-bottom: 16px; line-height: 1.6; }
 .sample-guide a { display: inline-block; font-weight: 660; color: var(--wine); padding-block: 8px; text-decoration: underline; text-underline-offset: 4px; }
@@ -69,7 +73,7 @@
 .chart-page :is(p,blockquote).font-serif { font-size: 1.2rem; font-weight: 600; line-height: 1.4; letter-spacing: -.025em; }
 .chart-page .reading-offer-summary { background: linear-gradient(135deg,#231a39,#3b2365); }
 .reading-offer-saving { background: #ffdf81; }
-.reading-offer-price, .reading-offer-sample { color: #ffe495; }
+.reading-offer-price { color: #ffe495; }
 .contrast-sheet { border-color: #e1d8f3; background: linear-gradient(145deg,#fff,#f5eeff); }
 .contrast-sheet h2, .love-home .contrast-sheet h2 { font-size: clamp(31px,3vw,44px); }
 .twin-scores strong { font-size: clamp(52px,5vw,70px); font-variant-numeric: tabular-nums; }
@@ -86,6 +90,11 @@
 .basis li b { font-variant-numeric: tabular-nums; color: #562aa6; }
 .basis small { display: block; font-size: 13px; }
 .basis ul { margin-bottom: 13px; }
+.leading-angle { padding: 12px 14px; border-left: 3px solid #956be7; background: #efe9fb; }
+.leading-angle strong { color: #30204d; }
+.score-math summary { font-size: 13px; font-weight: 550; }
+.score-math[open] { padding-bottom: 4px; }
+.score-math li { font-variant-numeric: tabular-nums; }
 .score-basis, .overall-basis { border-top: 1px solid #583a8229; }
 .overall-basis { margin-bottom: 20px; }
 .chart-page article .basis { margin-top: 16px; }

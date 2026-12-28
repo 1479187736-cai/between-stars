@@ -17,9 +17,9 @@ const signInterpretations = [
 const themeSymbols: Record<DimensionKey, string> = {
   emotional: "We read the Moon as comfort and the Sun as self-expression. Their contacts guide our questions about feeling understood.",
   communication: "Every pairing here includes Mercury, the symbol we use for speaking and listening.",
-  attraction: "We use Venus for what draws you in and Mars for how you act on it. A Venus–Mars contact carries the most weight here.",
+  attraction: "We look at the planets behind attraction, including Venus for what you like and Mars for how you act on it.",
   intimacy: "We look at how Venus or Mars connects with symbols of comfort, desire, intensity and boundaries.",
-  conflict: "We use Mars for how you react and Saturn for limits. A square adds friction in our rules, so it lowers the repair score.",
+  conflict: "We look for signs of friction and ease when you try to reconnect. Mars represents how you react and Saturn represents boundaries.",
   longTerm: "We use Saturn for commitments, Jupiter for growth and shared Sun or Moon patterns for everyday rhythms.",
 };
 
@@ -59,11 +59,21 @@ export function ScoreBasis({ dimension, names }: { dimension: Dimension; names: 
     <summary>What did we check?</summary>
     <p>{themeSymbols[dimension.key]} None of the planet pairs for this theme fell within our angle limits.</p>
   </details>;
+  const { aspect: strongest, points: impact } = contributions[0];
   const total = contributions.reduce((sum, item) => sum + item.points, 0);
   return <details className="basis score-basis">
     <summary>{label} · Why {score}?</summary>
-    <div>
-      <p>{themeSymbols[dimension.key]}</p>
+    <p>{themeSymbols[dimension.key]}</p>
+    <p className="leading-angle">
+      <strong>{strongest.aLabel} ({names[0]}) &amp; {strongest.bLabel} ({names[1]})</strong>
+      {strongest.separation !== undefined && <> are {strongest.separation.toFixed(1)}° apart</>}.{" "}
+      We count this as {strongest.aspectKey === "opposition" ? "an" : "a"} {strongest.aspectLabel.toLowerCase()} ({strongest.angle}°{strongest.orbLimit !== undefined && <> ± {strongest.orbLimit}°</>}).{" "}
+      {contributions.length > 1 ? "It has the biggest effect here" : "It’s the only matching angle here"}
+      {impact > 0 ? " and adds " : " and subtracts "}{Math.abs(impact).toFixed(2)} points before rounding.
+      {strongest.stability === 0.5 && " It gets half weight because the birth time is uncertain."}
+    </p>
+    <details className="score-math">
+      <summary>See the full calculation</summary>
       <p>We chose {SCORE_BASELINE} as a starting point in the mixed range. We then apply {contributions.length === 1 ? "one matching angle" : contributions.length + " matching angles"} across the two charts. Planet order: {names[0]} · {names[1]}.</p>
       <ul>{contributions.map(({ aspect, points, value, weight }) => (
         <li key={aspect.aKey + "-" + aspect.bKey}>
@@ -77,6 +87,6 @@ export function ScoreBasis({ dimension, names }: { dimension: Dimension; names: 
       <p>Each line multiplies the angle’s value for this theme, the planet pair’s weight, its strength, time stability and a scale of 5. Strength depends on the planets and how close the angle is to exact.</p>
       {contributions.some(item => item.aspect.stability === 0.5) && <p>For an unknown time we use local noon. If the same angle falls outside its allowed range at the start or end of the day, we halve its effect.</p>}
       <p>Our guide uses three ranges to choose the interpretation. Your score falls in the {scoreRanges[band(score)]}. These are our editorial rules for reflection.</p>
-    </div>
+    </details>
   </details>;
 }

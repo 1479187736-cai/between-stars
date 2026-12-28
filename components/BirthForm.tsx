@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import clsx from "clsx";
 import { scenes, sceneKeys, sceneForTopic, sceneOrDefault, type Scene } from "@/lib/scenes";
@@ -333,6 +333,8 @@ export function BirthForm() {
   const [showErrors, setShowErrors] = useState(false);
   const [serverError, setServerError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [navigating, startTransition] = useTransition();
+  const busy = submitting || navigating;
   const [hydrated, setHydrated] = useState(false);
   const formStarted = useRef(false);
   const [scene, setScene] = useState<Scene>("curious");
@@ -417,6 +419,7 @@ export function BirthForm() {
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
+    if (busy) return;
     setServerError("");
     track("form_submit");
     const first = Object.keys(fieldErrors)[0];
@@ -449,7 +452,7 @@ export function BirthForm() {
         setServerError(json.error || "Something went wrong. Please try again.");
         return;
       }
-      router.push(`/preview/${json.orderId}?token=${json.accessToken}`);
+      startTransition(() => router.push(`/preview/${json.orderId}?token=${json.accessToken}`));
     } catch {
       track("form_error");
       setServerError("We could not reach the server. Check your connection and try again.");
@@ -501,10 +504,10 @@ export function BirthForm() {
         </p>
         <button
           type="submit"
-          disabled={submitting}
+          disabled={busy}
           className="inline-flex w-full items-center justify-center rounded-full bg-ink px-7 py-3.5 text-base font-semibold text-cream transition-colors hover:bg-wine disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
         >
-          {submitting ? "Reading the charts…" : "See your free preview"}
+          {busy ? "Reading the charts…" : "See your free preview"}
         </button>
       </div>
     </form>

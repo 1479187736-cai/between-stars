@@ -1,6 +1,5 @@
-.sample-guide a + a { display: block; width: fit-content; font-size: 14px; color: #51485f; }
 .question-list, .oracle { width: min(90%, 1125px); margin-inline: auto; scroll-margin-top: 32px; }
-.question-list { padding: clamp(30px, 4vw, 54px) 0 0; border-top: 1px solid #2716411f; }
+.question-list { padding-top: clamp(44px, 6vw, 82px); }
 .question-list h2, .oracle h2, .full-reading h2, .journal-page h1, .journal-page h2 {
   font-size: clamp(34px, 3.8vw, 52px);
   font-weight: 770;
@@ -31,7 +30,16 @@
 .question-columns a span { display: grid; place-items: center; background: white; width: 38px; aspect-ratio: 1; flex: none; border-radius: 50%; font-size: 20px; }
 .question-columns a:hover { transform: translateY(-2px); box-shadow: 0 7px 19px #28143b10; color: var(--wine); }
 .question-list nav { display: flex; flex-wrap: wrap; gap: 0 24px; margin-top: 12px; }
-.question-list nav a, .sign-link, .journal-pair { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; color: var(--wine); text-decoration: underline; text-underline-offset: 4px; font-weight: 580; }
+.question-list nav a, .more-tools a, .journal-pair { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; color: var(--wine); text-decoration: underline; text-underline-offset: 4px; font-weight: 580; }
+
+.more-tools {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0 26px;
+  margin: 24px auto;
+  width: min(90%, 1125px);
+}
 
 /* A spread of charms, with room for the selected reflection to grow. */
 .oracle {
@@ -80,10 +88,10 @@
 .oracle-deck .charm[data-picked=true] { z-index: 2; transform: translateY(-6%) rotateY(360deg) scale(1.1); }
 
 .full-reading {
-  background: #f2edff;
+  background: radial-gradient(ellipse at 80% 65%, #ffd2eb, transparent 45%), #f2edff;
   padding: clamp(44px, 6vw, 86px) max(5%, (100% - 1125px) / 2);
   display: grid;
-  grid-template-columns: 1fr 1.12fr;
+  grid-template-columns: 1.18fr 1fr;
   align-items: center;
   gap: 7%;
 }
@@ -92,18 +100,31 @@
 .full-reading > div:first-child > p:not(.eyebrow) { color: #504562; margin-top: 12px; line-height: 1.6; }
 .full-reading small { display: block; margin-top: 12px; color: #534862; line-height: 1.5; }
 .report-sampler { min-width: 0; color: #211936; }
-.report-sampler > p { font-weight: 650; letter-spacing: -.02em; margin-bottom: 12px; }
-.sample-pages { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
-.sample-pages button { cursor: zoom-in; text-align: left; }
-.sample-pages img { width: 100%; border-radius: 5px; transition: transform .2s; box-shadow: 0 6px 15px #3a19621c; }
-.sample-pages button:hover img { transform: translateY(-4px); }
-.sample-pages span { display: block; font-size: 13px; margin-top: 11px; font-weight: 580; }
-.report-sampler.compact { margin: 10px 0 4px; }
-.report-sampler.compact > p { color: white; font-size: 14px; }
-.compact .sample-pages { max-width: 325px; }
-.compact .sample-pages button:focus-visible { outline-color: white; }
+.sample-open {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 26px;
+  margin: auto;
+  color: #5424b3;
+  font-size: 15px;
+  font-weight: 640;
+  line-height: 1.45;
+}
+.sample-open img {
+  width: clamp(200px, 19vw, 275px);
+  border-radius: 6px;
+  transform: rotate(4deg);
+  box-shadow: 0 1px 2px #3c215329, 0 18px 34px #43165c2e;
+  transition: transform .25s;
+}
+.sample-open:hover img, .sample-open:focus-visible img { transform: rotate(0deg) translateY(-4px); }
+.sample-open > span, .sample-return { text-decoration: underline; text-underline-offset: 4px; }
+.compact .sample-open { min-height: 44px; justify-content: center; margin: 0; font-size: 14px; color: #ffe495; }
+.compact .sample-open:focus-visible { outline-color: white; }
+.sample-return { display: block; margin: 6px auto 0; min-height: 44px; color: #5424b3; font-size: 14px; font-weight: 640; }
 body:has(.pdf-viewer[open]) { overflow: hidden; }
-.pdf-viewer { margin: auto; background: white; color: #211936; border-radius: 20px; width: min(94vw, 710px); max-width: 100%; max-height: 96dvh; padding: 6px 14px 18px; }
+.pdf-viewer { margin: auto; background: white; color: #211936; border-radius: 20px; width: min(94vw, 710px); max-width: 100%; max-height: 96dvh; padding: 6px 14px 8px; }
 .pdf-viewer::backdrop { background: #150d29c9; }
 .pdf-top, .sample-controls { display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: 650; gap: 5px; }
 .pdf-top a { color: #5424b3; text-decoration: underline; text-underline-offset: 4px; padding-block: 12px; }
@@ -111,8 +132,13 @@ body:has(.pdf-viewer[open]) { overflow: hidden; }
 .pdf-top .pdf-zoom { width: auto; margin-left: auto; font-size: 14px; padding: 0 10px; border-radius: 14px; color: #5424b3; }
 .sample-controls { margin: 9px auto; max-width: 400px; }
 .sample-controls button, .pdf-top button:hover { background: #efe9ff; }
-.pdf-paper { overflow: auto; max-height: 68dvh; overscroll-behavior: contain; }
-.pdf-paper button { display: block; margin: auto; width: min(100%, 48dvh); cursor: zoom-in; }
+.pdf-paper {
+  --page-height: clamp(180px, 96dvh - 248px, 68dvh);
+  overflow: auto;
+  max-height: var(--page-height);
+  overscroll-behavior: contain;
+}
+.pdf-paper button { display: block; margin: auto; width: min(100%, var(--page-height) * 1075 / 1520); cursor: zoom-in; }
 .pdf-paper[data-zoom=true] button { cursor: zoom-out; width: 960px; }
 .pdf-paper img { width: 100%; }
 .pdf-viewer > p { margin: auto; text-align: center; font-size: 14px; line-height: 1.4; color: #594e69; max-width: 500px; }
@@ -131,8 +157,6 @@ body:has(.pdf-viewer[open]) { overflow: hidden; }
 
 @media (max-width: 940px) {
   .full-reading { gap: 4%; }
-  .full-reading .sample-pages { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; max-width: 315px; margin: auto; }
-  .full-reading .report-sampler > p { text-align: center; }
   .oracle { padding: 34px; gap: 4%; }
 }
 @media (max-width: 760px) {
@@ -146,9 +170,11 @@ body:has(.pdf-viewer[open]) { overflow: hidden; }
   .oracle-deck { width: min(100%, 380px); margin: 14px auto 3px; }
   .charm span { font-size: clamp(11px, 3.3vw, 15px); }
   .full-reading { gap: 30px; }
-  .full-reading .sample-pages { max-width: 390px; }
+  .full-reading .sky-action { width: 100%; }
+  .full-reading small { text-align: center; }
+  .sample-open img { width: min(56vw, 220px); }
   .pdf-viewer { padding-inline: 9px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .charm, .sample-pages img, .question-columns a { transition: none; }
+  .charm, .sample-open img, .question-columns a { transition: none; }
 }

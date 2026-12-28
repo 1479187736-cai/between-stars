@@ -12,12 +12,12 @@ export function SiteHeader({ home = false }: { home?: boolean }) {
           <span className="star-logo" aria-hidden="true" />Between Stars
         </Link>
         <nav aria-label="Main">
-          <Link href="/love-quiz">Love quiz</Link>
-          <Link href="/types">Relationship types</Link>
           <Link href={`${base}#how-it-works`}>How it works</Link>
+          <Link href="/types">Relationship types</Link>
+          <Link href={`${base}#faq`}>FAQ</Link>
         </nav>
         {home ? (
-          <Link className="site-start" href="/sample">Sample report <span aria-hidden="true">↗</span></Link>
+          <a className="site-start" href="#full-reading">Inside the report <span aria-hidden="true">↓</span></a>
         ) : (
           <Link className="site-start" href="/#reading">Explore us <span aria-hidden="true">↗</span></Link>
         )}
@@ -38,7 +38,7 @@ export function SiteFooter() {
               Between Stars
             </p>
             <p className="mt-4 font-sans text-sm leading-6">
-              {PRODUCT.tagline} Your star portrait is free. An optional two-chart reading with a four-page PDF costs {PRODUCT.priceLabel} once.
+              Compare two birthdays for free. A full relationship reading with a four-page PDF costs {PRODUCT.priceLabel} once.
             </p>
           </div>
           <div className="grid grid-cols-2 gap-10 font-sans text-sm sm:grid-cols-3">

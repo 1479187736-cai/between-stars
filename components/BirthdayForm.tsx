@@ -8,6 +8,14 @@ import type { Topic } from "@/lib/topics";
 
 const storageKey = "between-stars-birthdays";
 
+export function saveBirthdays(first: string, second: string, topic?: Topic) {
+  try {
+    sessionStorage.setItem(storageKey, JSON.stringify({ dates: [first, second], topic }));
+  } catch {
+    // An in-app browser can disable storage. Manual entry still works.
+  }
+}
+
 export function useBirthdays() {
   const [values, setValues] = useState(["", ""]);
   const [errors, setErrors] = useState([false, false]);
@@ -20,8 +28,9 @@ export function useBirthdays() {
     setDayFirst(localOrder);
     try {
       const saved = JSON.parse(sessionStorage.getItem(storageKey) || "null");
-      if (Array.isArray(saved?.dates) && saved.dates.length === 2 && saved.dates.every(isRealDate)) {
-        setValues(saved.dates.map((date: string) => displayBirthday(date, localOrder)));
+      const dates = saved?.dates;
+      if (Array.isArray(dates) && dates.length === 2 && isRealDate(dates[0]) && (dates[1] === "" || isRealDate(dates[1]))) {
+        setValues(dates.map(date => displayBirthday(date, localOrder)));
       }
     } catch {
       // An in-app browser can disable storage.
@@ -29,11 +38,7 @@ export function useBirthdays() {
   }, []);
 
   function save(topic?: Topic) {
-    try {
-      sessionStorage.setItem(storageKey, JSON.stringify({ dates: [first, second], topic }));
-    } catch {
-      // The detailed form also supports manual entry.
-    }
+    saveBirthdays(first, second, topic);
   }
 
   function forget() {

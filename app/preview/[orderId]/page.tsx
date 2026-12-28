@@ -52,12 +52,11 @@ export default async function PreviewPage({
     .flatMap(item => item.contributions?.map(entry => entry.aspect) ?? []));
   const focus = dimensions.find(item => item.key === context.focus);
   const scoredCount = 6 - (order.scores.unmatched?.length ?? 0);
+  const additionalThemes = dimensions.filter(item => !previewKeys.has(item.key));
   const benefits = [
-    scene === "ex" ? "A private writing prompt to keep for yourself" : "A conversation starter you can copy and adapt",
-    `A closer look at ${points[0].label.toLowerCase()} and ${points[1].label.toLowerCase()}`,
-    scoredCount === 6 ? "All six themes with a score breakdown for each" : `Six themes to explore, with a score breakdown for the ${scoredCount} that have matching angles`,
-    "Three selected chart angles explained in everyday language",
-    scene === "ex" ? "Three private reflections, without reaching out" : "Three things to try in your situation",
+    "All six themes, including " + additionalThemes.slice(0, 2).map(item => item.label.toLowerCase()).join(" and "),
+    "Three angles between your charts explained in everyday language",
+    scene === "ex" ? "A private journal prompt and three reflections to try on your own" : "A conversation starter and three things to try together",
   ];
 
   return (
@@ -97,7 +96,7 @@ export default async function PreviewPage({
                   <p className="pb-3 text-sm leading-6 text-muted">{focus.explanation}</p>
                 </details>}
                 <a href="#unlock-report" className="mt-3 inline-flex min-h-11 items-center text-sm font-medium text-wine underline underline-offset-4 lg:hidden">
-                  See the full reading <span aria-hidden="true" className="ml-2">↓</span>
+                  See the full reading · {PRODUCT.priceLabel} <span aria-hidden="true" className="ml-2">↓</span>
                 </a>
               </section>
 
@@ -114,7 +113,8 @@ export default async function PreviewPage({
                   className="mx-auto mt-3 w-full max-w-[330px]"
                 />
                 <p className="mt-4 border-t border-ink/10 pt-3 text-sm leading-6 text-muted">
-                  The lines show the angles behind your two preview scores. The center shows the weighted average of {scoredCount} themes.{" "}
+                  The lines show the angles behind your preview scores. The center shows the weighted average of {scoredCount} themes.{" "}
+                  {scoredCount < 6 && "Themes without matching angles get a reflection prompt instead of a score. "}
                   {order.chartA.timeKnown && order.chartB.timeKnown
                     ? "We used both local birth times to calculate the planet positions."
                     : "For an unknown birth time, we calculate the chart at local noon and flag contacts that may change over the day."}
@@ -137,13 +137,10 @@ export default async function PreviewPage({
                     <span aria-hidden="true" className="reading-offer-price shrink-0">✓</span>{item}
                   </li>)}
                 </ul>
-                <p className="reading-offer-note mt-5 border-t border-white/20 pt-3 text-sm leading-6">
-                  Includes a private online report, a {PRODUCT.reportPages}-page PDF and share cards.
+                <p className="reading-offer-note mt-4 border-t border-white/20 pt-3 text-sm leading-5">
+                  Private online reading · {PRODUCT.reportPages}-page PDF · Share cards
                 </p>
                 <ReportSampler compact />
-                <Link href="/sample" target="_blank" className="reading-offer-sample mt-1 inline-flex min-h-11 items-center gap-2 text-sm font-medium underline underline-offset-4">
-                  Read a sample report <span aria-hidden="true">↗</span><span className="sr-only"> (opens in a new tab)</span>
-                </Link>
               </div>
 
               <div className="p-5 sm:p-7">

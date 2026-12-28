@@ -74,7 +74,7 @@ export function BirthdayReading({
   const targeted = !showDiscover || Boolean(picked);
   const campaign = linkedTopic && !initial && !comparison && !picked ? topics[linkedTopic] : null;
   const [title, accent] = campaign ? [campaign.title, campaign.accent] : sceneHeadlines[scene];
-  let intro = "Compare two birthdays for a free astrology reading on what draws you together and where you might get stuck.";
+  let intro = "Enter two birthdays for a free Sun sign reading. See what draws you together and where you might clash.";
   if (campaign) {
     intro = `Compare two birthdays for free. ${campaign.hint}`;
   } else if (comparison && !picked) {
@@ -133,7 +133,7 @@ export function BirthdayReading({
               {targeted && picker}
             </BirthdayForm>
             <p className="pair-privacy">No sign-up or birth times needed</p>
-            <Link href="/myself" className="solo-link">Explore myself <span aria-hidden="true">↗</span></Link>
+            {showDiscover && <Link href="/myself" className="solo-link">Explore myself <span aria-hidden="true">↗</span></Link>}
             {comparison && (
               <CreateLink className="solo-link" scene={scene} topic={topic}>
                 Have both birth cities? Go straight to the scores →
@@ -199,23 +199,28 @@ export function BirthdayReading({
         </div>
       )}
       {targeted && !result && <SampleTypes />}
-      {children}
-      {showDiscover && !result && discover}
+      {!result && children}
       <section className="full-reading" id="full-reading">
         <div>
-          <p className="eyebrow">The full reading · {PRODUCT.priceLabel} USD once</p>
-          <h2>Inside your report</h2>
-          <p>Explore six themes in your private online reading and four-page PDF. See how three chart angles play out in everyday moments and get three things to try.</p>
-          <p>{scene === "ex" ? "Your reading includes a private writing prompt. The sample shows a different situation." : "Your situation shapes the conversation starter. Each score comes from the angles between your charts."}</p>
-          <CreateLink className="sky-action" scene={scene} topic={topic} fromBirthdays={result}>
-            Get a free chart preview →
-          </CreateLink>
-          <small>Add both birth cities for two free scores. Birth times are optional.</small>
-          <Link className="sign-link" href="/compatibility">Only know your signs?</Link>
+          <p className="eyebrow">Full reading · {PRODUCT.priceLabel} USD once</p>
+          <h2>{scene === "ex" ? "What do you want to carry forward?" : "Your relationship in six themes"}</h2>
+          <p>{scene === "ex"
+            ? "Explore six parts of your past connection and three angles between your charts. Get a private writing prompt and three reflections you can try on your own."
+            : "Explore what sparks attraction, how you communicate and how you reconnect after a fight. Get three chart angles explained, a conversation starter and three things to try."}</p>
+          <p>Includes a private online reading and a four-page PDF.</p>
+          {result ? (
+            <CreateLink className="sky-action" scene={scene} topic={topic} fromBirthdays>
+              See our free scores <span aria-hidden="true">→</span>
+            </CreateLink>
+          ) : (
+            <a className="sky-action" href="#reading">Try two birthdays free <span aria-hidden="true">↑</span></a>
+          )}
+          <small>{result ? "Add both birth cities. Birth times are optional." : "Add birth cities for two free scores before you decide."}</small>
         </div>
         <ReportSampler />
       </section>
-      {showDiscover && result && discover}
+      {result && children}
+      {showDiscover && discover}
     </>
   );
 }

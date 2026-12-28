@@ -81,9 +81,8 @@
 .reading-offer { scroll-margin-top: 88px; box-shadow: 0 18px 42px #57253612; }
 .reading-offer-summary { color: white; background: linear-gradient(125deg, #331625, #731932); }
 .reading-offer-old-price, .reading-offer-note { color: #ffdee6; }
-.reading-offer-price, .reading-offer-sample { color: #ffced9; }
+.reading-offer-price { color: #ffced9; }
 .reading-offer-saving { background: #ffd9e0; color: var(--ink); }
-.reading-offer-sample:focus-visible { outline-color: #ffced9; }
 .chart-intro { position: relative; }
 .chart-plate, .person-sheet {
   border: 1px solid #65203925;
@@ -106,10 +105,15 @@
   .site-head > div > nav { display: none; }
   .site-start { padding: 8px 13px; font-size: 13px; gap: 6px; }
   .site-menu { display: block; }
-  .site-menu summary { display: grid; align-content: center; justify-content: center; width: 40px; height: 44px; gap: 6px; cursor: pointer; }
+  .site-menu > summary { display: grid; align-content: center; justify-content: center; width: 40px; height: 44px; gap: 6px; cursor: pointer; }
   .site-menu summary span { display: block; height: 1px; width: 22px; background: var(--pearl); }
   .site-menu nav { position: absolute; top: 100%; right: 12px; padding: 10px; flex-direction: column; gap: 0; background: white; border: 1px solid #632a441f; border-radius: 16px; box-shadow: 0 12px 38px #42132720; max-height: calc(100dvh - 78px); overflow: auto; }
-  .site-menu nav a { padding: 13px 18px; }
+  .site-menu nav a, .site-menu nav summary { display: block; padding: 13px 18px; border-radius: 10px; }
+  .site-menu nav > a:first-child { background: #efe9ff; color: var(--wine); }
+  .site-menu nav summary { display: flex; justify-content: space-between; align-items: center; cursor: pointer; color: var(--wine); list-style: none; }
+  .site-menu nav summary::after { content: "+"; font-size: 18px; line-height: 1; }
+  .site-menu nav details[open] summary::after { content: "−"; }
+  .site-menu nav details { border-top: 1px solid #583a8229; }
 }
 @media (max-width: 680px) {
   .night { background-size: cover; }

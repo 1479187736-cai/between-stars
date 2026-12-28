@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { birthdayISO, displayBirthday, isRealDate, usesDayFirst } from "@/lib/birth-date";
 import { personalReading } from "@/lib/portrait";
 import { track } from "@/lib/track";
+import { saveBirthdays } from "./BirthdayForm";
 import { PortraitArt } from "./PortraitArt";
 import { ShareCard } from "./ConnectionCard";
 
@@ -51,7 +52,8 @@ function weeklyPrompt() {
   return prompts[week % prompts.length];
 }
 
-function Reading({ reading, example, edit, remember, saved, storageError }: {
+function Reading({ reading, example, date, edit, remember, saved, storageError }: {
+  date: string;
   reading: ReturnType<typeof personalReading>;
   example: boolean;
   edit: () => void;
@@ -111,7 +113,7 @@ function Reading({ reading, example, edit, remember, saved, storageError }: {
           }}>{label}</button>)}</div>
           <div aria-live="polite">{answer && <><p><strong>Based on “{answer.label}”</strong></p><p>{answer.pattern}</p><p className="portrait-practice"><strong>Next time</strong>{answer.try}</p></>}</div>
         </section>
-        <Link className="portrait-more" href="/">Thinking of someone? Compare two birthdays →</Link>
+        <Link className="portrait-more" href="/" onNavigate={() => saveBirthdays(date, "")}>Thinking of someone? Compare two birthdays →</Link>
         <section className="portrait-week">
           <p className="portrait-kicker">A question for this week</p>
           <h2>{prompt}</h2>
@@ -186,7 +188,7 @@ export function SelfPortrait() {
     focus("h1");
   }
   return <div id="reading" ref={section}>
-    {result ? <Reading {...result} saved={savedDate === date} storageError={storageError} remember={() => saveBirthday(savedDate === date ? "" : date)} edit={() => {
+    {result ? <Reading {...result} date={date} saved={savedDate === date} storageError={storageError} remember={() => saveBirthday(savedDate === date ? "" : date)} edit={() => {
       setResult(undefined);
       focus("input");
     }} /> : <section className="portrait-cover">
