@@ -10,7 +10,7 @@ export default function ThisWeek() {
   return (
     <>
       <SiteHeader />
-      <main className="chart-page px-5 py-12 md:py-24">
+      <main className="chart-page px-4 py-6 md:py-14">
         <WeeklyQuestion />
       </main>
       <SiteFooter />

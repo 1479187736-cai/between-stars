@@ -17,7 +17,7 @@ export function ChartContrast({ scores, first, second, dimensions, names, sample
   const { contrast, points, insight } = chartReading(scores);
   return (
     <section className="contrast-sheet" aria-label="Relationship pattern">
-      <p className="eyebrow text-wine">{sample ? "Example · Maya & Theo" : "Your Sun sign type"}</p>
+      <p className="eyebrow text-wine">{sample ? "Maya & Theo · With two birthdays" : "Your Sun sign type"}</p>
       <h2>
         <Link href={`/types/${profile.slug}`}>
           <span aria-hidden="true">
@@ -28,6 +28,7 @@ export function ChartContrast({ scores, first, second, dimensions, names, sample
       </h2>
       <p className="contrast-line">{profile.line}</p>
       <TypeBasis first={first} second={second} />
+      {sample && <p className="eyebrow sample-stage">Add birth cities for two free scores</p>}
       <div className="twin-scores">
         {points.map((point) => (
           <div key={point.key}>

@@ -5,7 +5,8 @@ import { track } from "@/lib/track";
 import { drawMoon } from "@/lib/moon-art";
 import type { BirthMoon } from "@/lib/moon";
 type Card = {
-  kind: "quick" | "zodiac" | "quiz" | "portrait" | "moon" | "chart";
+  kind: "quick" | "zodiac" | "quiz" | "portrait" | "moon" | "chart" | "oracle";
+  charm?: "jade" | "knot" | "lotus";
   title: string;
   subtitle: string;
   message: string;
@@ -29,7 +30,7 @@ async function asset(name: string) {
 
 async function drawPortrait(ctx: CanvasRenderingContext2D, card: Card, height: number, color: string) {
   const [art, glint] = await Promise.all([
-    asset(card.kind === "quiz" ? "pop-heart" : "pop-star"),
+    asset(card.charm ? `oracle-${card.charm}` : card.kind === "quiz" ? "pop-heart" : "pop-star"),
     asset("pop-glint"),
     document.fonts.ready,
   ]);
@@ -189,7 +190,7 @@ export function ShareCard(card: Card) {
   const [open, setOpen] = useState(false);
   const [height, setHeight] = useState(1350);
   const supportsRose = card.kind === "quick" || card.kind === "chart";
-  const personal = card.kind === "portrait" || card.kind === "quiz";
+  const personal = card.kind === "portrait" || card.kind === "quiz" || card.kind === "oracle";
   const palette = personal ? personalThemes : themes;
   const initialTheme = card.kind === "quiz" ? "Candy" : "Lilac";
   const [theme, setTheme] = useState<Theme>(personal ? initialTheme : supportsRose ? "Rose" : "Midnight");

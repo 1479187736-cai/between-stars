@@ -25,7 +25,7 @@
 .night :focus-visible, .site-head :focus-visible { outline-color: var(--starlight); }
 .score-track { height: 4px; border-radius: 4px; background: #f2dee4; }
 .score-track i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--wine), #df5470); }
-.how-reading h2, .reading-faq h2 { font: 550 clamp(32px, 3.6vw, 52px)/1.1 var(--font-sans), sans-serif; letter-spacing: -.055em; margin-bottom: 22px; text-wrap: balance; }
+.reading-faq h2 { font: 550 clamp(32px, 3.6vw, 52px)/1.1 var(--font-sans), sans-serif; letter-spacing: -.055em; margin-bottom: 22px; text-wrap: balance; }
 .reading-lead { animation: skyEnter .45s ease-out; }
 @keyframes skyEnter {
   from { opacity: .4; transform: translateY(7px); }
@@ -63,9 +63,6 @@
 .instant-result h2 { font-size: 29px; line-height: 1.1; color: var(--starlight); margin: 23px auto 10px; }
 .sky-tools { margin-top: 14px; display: flex; justify-content: center; gap: 28px; }
 .sky-link { font-size: 14px; color: var(--pearl); min-height: 44px; }
-.how-reading { padding: 70px 22px; background: #fcecef; text-align: center; }
-.how-reading > div { max-width: 590px; margin: auto; }
-.how-reading p { line-height: 1.7; margin: 14px 0; color: #624552; }
 .reading-faq { padding: 60px 22px 75px; max-width: 820px; margin: auto; }
 .reading-faq details { border-bottom: 1px solid #25193025; }
 .reading-faq summary { list-style: none; padding: 20px 0; display: flex; gap: 18px; justify-content: space-between; align-items: center; cursor: pointer; font-weight: 500; }
@@ -98,11 +95,9 @@
 .person-sheet legend span { color: var(--cherry); font: 26px/1 Georgia, serif; }
 .person-sheet:focus-within, .person-sheet input:focus { border-color: var(--wine); }
 .report-advice { padding: 15px 20px; background: #fef0f3; border-left: 2px solid #df7b92; }
+.chart-intro .pair-art { display: none; }
 @media (min-width: 1000px) {
-  .chart-intro::after {
-    content: ''; position: absolute; top: 0; left: 94%; width: min(22vw, 265px); aspect-ratio: 1.28;
-    background: url(/glass-orbit.webp) center / contain no-repeat; pointer-events: none;
-  }
+  .chart-intro .pair-art { display: block; left: 90%; width: min(22vw, 265px); }
 }
 @media (max-width: 999px) {
   .site-head > div { height: 66px; gap: 10px; padding: 0 15px; }
@@ -127,7 +122,7 @@
   .date-wrap input { padding: 0 2px 0 35px; min-height: 52px; }
   .date-wrap > span { font-size: 22px; left: 9px; }
   .sky-action { min-height: 53px; font-size: 15px; padding: 12px 19px; }
-  .how-reading, .reading-faq { padding: 40px 22px; }
+  .reading-faq { padding: 40px 22px; }
   .instant-result { font-size: 15px; }
   .instant-result .reading-lead { font-size: 16px; }
   .instant-result h1 { scroll-margin-top: 180px; }

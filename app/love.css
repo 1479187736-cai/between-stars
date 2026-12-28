@@ -3,6 +3,22 @@
 .pair-cover .portrait-wrap { padding-block: clamp(35px, 4.5vw, 72px); }
 .pair-cover h1 { font-size: clamp(52px, 6.05vw, 87px); line-height: 1.01; }
 .pair-cover .portrait-intro { max-width: min(490px, 48%); }
+.pair-cover .scene-headline { font-size: min(5.35vw, 74px); max-width: 50%; text-wrap: balance; }
+.pair-cover .sky-form .scene-choice {
+  display: flex;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  margin: 10px 0 -6px;
+}
+.pair-cover .scene-choice select {
+  border: 1px solid transparent;
+  color: var(--wine);
+  padding: 6px 3px;
+  text-align: right;
+}
+.pair-cover .scene-choice select:hover { background: #ffffff80; }
+.pair-cover .scene-choice select:focus-visible { outline: 2px solid var(--purple); }
 .pair-cover .sky-form { margin: 27px 0 0; width: min(480px, 48%); }
 .pair-cover .date-label { color: var(--ink); font-weight: 630; }
 .pair-cover .date-wrap input { background: white; border: 1px solid #30204440; color: var(--ink); border-radius: 16px; }
@@ -39,7 +55,11 @@
 .love-home .instant-result .reading-lead, .contrast-sheet .contrast-line { font-size: 19px; font-weight: 500; line-height: 1.4; letter-spacing: -.02em; }
 .pair-moment { max-width: 490px; margin: 12px auto; color: var(--ink); font-size: 17px; }
 .scene-source { color: #685d76; font-size: 13px; }
-.love-home .how-reading { background: #f3eeff; }
+.love-home .text-wine, .chart-page .text-wine:not([role=alert]) { color: var(--wine); }
+.chart-page input[type=checkbox] { accent-color: var(--wine); }
+.chart-page .person-sheet legend { font-weight: 650; font-size: 13px; letter-spacing: .08em; }
+.chart-page .person-sheet legend span { color: var(--wine); }
+.chart-page .person-sheet input[aria-invalid=true] { border-color: #ae1642; }
 .love-home .sample-duet { grid-template-columns: .9fr 1.1fr; max-width: 1370px; }
 .love-home .sample-guide h2 { color: #17141f; font-size: clamp(38px,4vw,57px); line-height: 1.04; }
 .sample-guide p:not(.eyebrow) { color: #51485f; margin-bottom: 16px; line-height: 1.6; }
@@ -85,6 +105,7 @@
   .pair-cover .portrait-wrap { padding: 0 5% 18px; }
   .pair-cover .pair-art { width: min(73vw, 30svh, 310px); margin: 2px auto 4px; }
   .pair-cover h1 { font-size: clamp(42px, 12.3vw, 74px); }
+  .pair-cover .scene-headline { font-size: min(11.3vw, 66px); max-width: 100%; }
   .pair-cover .portrait-intro, .portrait-basis { max-width: 435px; }
   .pair-cover .sky-form { width: min(100%, 455px); margin-top: 20px; }
   .pair-cover .date-label { min-height: auto; display: block; text-align: center; }
@@ -100,5 +121,58 @@
 @media (max-width: 760px) and (max-height: 720px) {
   .pair-cover .pair-art { width: 22svh; }
   .pair-cover h1 { font-size: min(11.6vw, 45px); }
+  .pair-cover .scene-headline { font-size: min(10.6vw, 44px); }
   .pair-cover .sky-form { margin-top: 14px; }
+}
+
+.sample-stage { margin-top: 25px; color: var(--wine); }
+.sample-stage + .twin-scores { margin-top: 10px; }
+.weekly-prompt {
+  scroll-margin-top: 104px;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: min(90%, 1125px);
+  margin: clamp(44px, 6vw, 82px) auto 0;
+  padding: clamp(32px, 5vw, 70px);
+  border-radius: 32px;
+  background: radial-gradient(ellipse at 87% 94%, #ffbddd, transparent 51%), linear-gradient(100deg, #f4eeff, #d8c8ff);
+}
+.weekly-content { width: 68%; }
+.weekly-content .eyebrow { color: #5725b4; font-weight: 700; }
+.weekly-content h2 { max-width: 620px; font-size: clamp(34px, 4.1vw, 56px); line-height: 1.02; letter-spacing: -.055em; font-weight: 780; text-wrap: balance; margin: 18px 0 14px; }
+.weekly-hint, .weekly-reply small { color: #51485f; }
+.weekly-options { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+.weekly-options button, .weekly-reply button { min-height: 48px; padding: 12px 22px; border-radius: 999px; background: white; font-size: 16px; letter-spacing: -.02em; font-weight: 610; text-transform: none; }
+.weekly-options button:hover, .weekly-reply button:hover { color: #5423cf; box-shadow: inset 0 0 0 1px; }
+.weekly-options button[aria-pressed=true] { background: #221833; color: white; }
+.weekly-reply { margin-top: 24px; }
+.weekly-reply p { font-size: 21px; font-weight: 530; line-height: 1.34; letter-spacing: -.02em; margin-bottom: 18px; }
+.weekly-reply button { background: #5926cc; color: white; border: none; }
+.weekly-reply button:hover { background: #4219a6; color: white; }
+.weekly-reply small { display: block; margin-top: 10px; }
+.weekly-invite {
+  background: radial-gradient(ellipse at 85% 5%, #ffe2f3, transparent 46%), linear-gradient(145deg, #e2d6ff, #f7f4ff);
+  box-shadow: 0 16px 48px #4426780d;
+}
+.weekly-invite h2 { text-wrap: balance; font-size: clamp(24px, 4.5vw, 30px); }
+.weekly-invite .weekly-options { display: grid; }
+.weekly-invite .weekly-options button { min-height: 54px; }
+.weekly-invite .weekly-reply button { min-width: min(220px, 100%); }
+.weekly-comparison { display: grid; grid-auto-columns: 1fr; grid-auto-flow: column; gap: 10px; margin-block: 18px; }
+.weekly-comparison div { background: #ffffffdb; border-radius: 16px; padding: 15px 9px; }
+.weekly-comparison dt { color: #5d4e76; font-size: 13px; }
+.weekly-comparison dd { margin-top: 6px; font-size: 17px; line-height: 1.28; font-weight: 630; letter-spacing: -.025em; }
+.weekly-art { position: absolute; z-index: -1; width: 28%; aspect-ratio: 1; top: 50%; right: 6%; translate: 0 -50%; }
+.weekly-art img { position: absolute; width: 90%; top: 8%; left: 5%; rotate: 9deg; filter: drop-shadow(0 22px 15px #98357730); }
+.weekly-art img:nth-child(2) { width: 31%; top: 1%; left: -5%; rotate: -14deg; }
+.weekly-art img:last-child { width: 23%; top: 64%; left: 77%; rotate: 4deg; }
+@media (max-width: 760px) {
+  .weekly-prompt { padding: 26px 21px; border-radius: 24px; }
+  .weekly-art { width: 82px; top: 14px; right: 17px; translate: none; }
+  .weekly-content { width: 100%; }
+  .weekly-content .eyebrow { max-width: 60%; min-height: 55px; line-height: 1.55; }
+  .weekly-content h2 { margin-top: 20px; }
+  .weekly-options { display: grid; }
+  .weekly-reply p { font-size: 19px; }
 }

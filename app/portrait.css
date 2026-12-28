@@ -197,8 +197,7 @@
 .plate.moon .print i { rotate: -27deg; }
 .plate.self .print i { rotate: 13deg; }
 .relationship-home .orbit-hero { background: linear-gradient(115deg,#f7f3ff,#ffe6ef); }
-.relationship-home .test-intro h1, .relationship-home .instant-result h1 { font-weight: 800; letter-spacing: -.066em; }
-.relationship-home .test-intro h1 em { font: inherit; letter-spacing: inherit; }
+.relationship-home .instant-result h1 { font-weight: 800; letter-spacing: -.066em; }
 .relationship-home .sky-action { background: #17141f; color: #fff; border-radius: 99px; }
 .relationship-home .sky-action:hover { background: var(--purple); }
 .self-home .card-studio, .quiz-stage .card-studio { color: var(--ink); border: none; background: white; border-radius: 24px; }

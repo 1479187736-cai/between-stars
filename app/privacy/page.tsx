@@ -153,7 +153,10 @@ export default function PrivacyPage() {
             <h2 className="mt-8 font-serif text-2xl leading-tight text-ink">Cookies and local storage</h2>
             <p>
               We do not use advertising cookies or third-party trackers. We use a small amount of local
-              browser storage to keep your form draft while you move between pages. The operator console uses
+              browser storage to keep your form draft while you move between pages. The daily oracle stores the date, symbol and prompt number
+              in your browser. A new draw replaces the previous one. Weekly invitations encode choices in the
+              part of the link after the # sign. Anyone with that link can see the included choices.
+              The operator console uses
               an HTTP-only session cookie for administrator sign-in. Site analytics uses a random daily
               browser ID to count visits and activity within each day. The server keeps the hashed ID
               and visit record for {policy.visitorDays} days.

@@ -37,6 +37,11 @@ export const TRAFFIC_STEPS = {
   portrait_explore: 2 ** 34,
   portrait_share: 2 ** 35,
   portrait_example: 2 ** 36,
+  oracle_draw: 2 ** 37,
+  oracle_share: 2 ** 38,
+  home_sample_open: 2 ** 39,
+  offer_sample_open: 2 ** 40,
+  weekly_answer: 2 ** 41,
 } as const;
 
 export const TRAFFIC_SOURCES: Record<string, string> = {
@@ -81,6 +86,7 @@ export function publicLanding(path: unknown) {
   }
   if (typeof path !== "string") return "其他页面";
   if (["/myself", "/relationships", "/this-week", "/moon-match", "/love-quiz", "/compatibility", "/compatibility/*"].includes(path)) return path;
+  if (path.startsWith("/journal/")) return "/journal/*";
   if (path === "/types" || path.startsWith("/types/")) return path === "/types" ? path : "/types/*";
   if (/^\/questions\/(crush|ex|together|again|complicated|curious|contrast)$/.test(path)) return path;
   if (path.startsWith("/compatibility/")) return "/compatibility/*";

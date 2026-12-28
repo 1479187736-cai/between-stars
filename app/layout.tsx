@@ -8,6 +8,7 @@ import "./collection.css";
 import "./connections.css";
 import "./portrait.css";
 import "./love.css";
+import "./discover.css";
 
 const serif = Cormorant_Garamond({
   subsets: ["latin"],

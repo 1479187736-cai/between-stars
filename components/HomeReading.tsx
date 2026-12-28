@@ -4,10 +4,49 @@ import { BirthdayReading } from "@/components/BirthdayReading";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { ChartContrast } from "./ChartContrast";
 import { readingCopy } from "@/lib/reading-copy";
-import { sceneKeys, scenes, type Scene } from "@/lib/scenes";
+import { journal } from "@/lib/journal";
+import { DailyOracle } from "./DailyOracle";
+import { WeeklyPrompt } from "./WeeklyQuestion";
+import type { Scene } from "@/lib/scenes";
 import { Track } from "@/components/Track";
 import { PRODUCT } from "@/lib/config";
 import { getSample } from "@/lib/sample";
+
+const situations = [
+  ["ex", "Why can’t I get over them?"],
+  ["complicated", "Are we more than friends?"],
+  ["again", "Why do we keep coming back?"],
+];
+
+function Discover() {
+  return <>
+    <section className="question-list" id="journal">
+      <h2>What’s on your mind?</h2>
+      <div className="question-columns">
+        <div>
+          <h3>About us <span>Free birthday readings</span></h3>
+          {situations.map(([scene, title]) => (
+            <Link key={scene} href={`/questions/${scene}`}>{title}<span aria-hidden="true">↗</span></Link>
+          ))}
+        </div>
+        <div>
+          <h3>About me <span>The Journal</span></h3>
+          {journal.map(({ slug, title }) => (
+            <Link key={slug} href={`/journal/${slug}`}>{title}<span aria-hidden="true">↗</span></Link>
+          ))}
+        </div>
+      </div>
+      <nav aria-label="More questions">
+        <Link href="/questions/crush">My crush</Link>
+        <Link href="/questions/together">We’re together</Link>
+        <Link href="/questions/contrast">Where we click and clash</Link>
+      </nav>
+    </section>
+    <WeeklyPrompt />
+    <DailyOracle />
+    <Collection />
+  </>;
+}
 
 const faqs = [
   [
@@ -47,33 +86,21 @@ export function HomeReading({ initial, comparison }: { initial?: Scene; comparis
           key={comparison ? "contrast" : (initial ?? "home")}
           initial={initial}
           comparison={comparison}
+          discover={<Discover />}
         >
           <section className="sample-duet" id="how-it-works">
             <div className="sample-guide" id="sample">
               <p className="eyebrow text-wine">How it works</p>
               <h2>Strong spark. <br />Hard to make up?</h2>
               <p>{readingCopy(sample.scores, "curious").moment}</p>
-              <p>Two birthdays give Maya and Theo their Sun sign type. Adding their birth cities and times lets us compare the planets in both charts. Open either score to see which angles moved it.</p>
+              <p>Maya and Theo’s birthdays give them their Sun sign pairing. For these scores, we also used their birth cities and exact birth times. Open either score to see which angles counted.</p>
               <Link href="/sample">Read their full example →</Link>
+              <a href="#full-reading">Preview all four PDF pages for free ↓</a>
             </div>
             <ChartContrast scores={sample.scores} first={sample.chartA.input.date} second={sample.chartB.input.date}
               dimensions={sample.report.dimensions} names={[sample.chartA.input.name, sample.chartB.input.name]} sample />
           </section>
         </BirthdayReading>
-        <Collection />
-        <section className="reading-faq question-list">
-          <h2>What’s on your mind?</h2>
-          {sceneKeys
-            .filter((k) => k !== "curious")
-            .map((k) => (
-              <Link key={k} href={`/questions/${k}`}>
-                {scenes[k].question} <span>→</span>
-              </Link>
-            ))}
-          <Link href="/questions/contrast">
-            Where do we click and clash? <span>→</span>
-          </Link>
-        </section>
         <section id="faq" className="reading-faq">
           <h2>Questions before you start</h2>
           {faqs.map(([q, a]) => (

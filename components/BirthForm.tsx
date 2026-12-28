@@ -49,11 +49,13 @@ function CityField({
   label,
   value,
   onChange,
+  invalid,
 }: {
   id: string;
   label: string;
   value: City | null;
   onChange: (city: City | null) => void;
+  invalid: boolean;
 }) {
   const [query, setQuery] = useState(value?.label ?? "");
   const [results, setResults] = useState<City[]>([]);
@@ -145,12 +147,13 @@ function CityField({
 
   return (
     <div ref={boxRef} className="relative">
-      <label htmlFor={id} className="text-micro uppercase tracking-[0.18em] text-muted">
+      <label htmlFor={id} className="text-sm font-medium text-muted">
         {label}
       </label>
       <input
         id={id}
         role="combobox"
+        aria-invalid={invalid}
         aria-expanded={open}
         aria-controls={`${id}-listbox`}
         aria-autocomplete="list"
@@ -173,8 +176,8 @@ function CityField({
         onKeyDown={onKeyDown}
       />
       {value ? (
-        <p className="mt-2 text-micro uppercase tracking-[0.18em] text-wine">
-          {value.timezone.replace("_", " ")}
+        <p className="mt-2 text-xs leading-5 text-muted" role="status">
+          Local time zone · {value.timezone.replaceAll("_", " ")}
         </p>
       ) : null}
 
@@ -241,9 +244,9 @@ function PersonFields({
         <span aria-hidden="true">{index === 1 ? "☼" : "☾"}</span> {label}
       </legend>
 
-      <div className="space-y-4 sm:space-y-6">
+      <div className="space-y-3 sm:space-y-5">
         <div>
-          <label htmlFor={`${prefix}-name`} className="text-micro uppercase tracking-[0.18em] text-muted">
+          <label htmlFor={`${prefix}-name`} className="text-sm font-medium text-muted">
             Nickname (optional)
           </label>
           <input
@@ -258,7 +261,7 @@ function PersonFields({
 
         <div className={clsx("grid gap-4 sm:gap-6 [&>div]:min-w-0", person.timeKnown && "min-[360px]:grid-cols-2")}>
           <div>
-            <label htmlFor={`${prefix}-date`} className="text-micro uppercase tracking-[0.18em] text-muted">
+            <label htmlFor={`${prefix}-date`} className="text-sm font-medium text-muted">
               Birth date
             </label>
             <input
@@ -273,22 +276,23 @@ function PersonFields({
               aria-invalid={Boolean(errors[`${prefix}Date`])}
               onChange={(event) => onChange({ ...person, date: formatDateInput(event.target.value, dayFirst) })}
             />
-            {errors[`${prefix}Date`] ? <p className="mt-1.5 text-xs text-wine">{errors[`${prefix}Date`]}</p> : null}
+            {errors[`${prefix}Date`] ? <p className="mt-1.5 text-xs text-rose-800">{errors[`${prefix}Date`]}</p> : null}
           </div>
 
           {person.timeKnown ? (
             <div>
-              <label htmlFor={`${prefix}-time`} className="text-micro uppercase tracking-[0.18em] text-muted">
+              <label htmlFor={`${prefix}-time`} className="text-sm font-medium text-muted">
                 Birth time
               </label>
               <input
                 id={`${prefix}-time`}
                 type="time"
+                aria-invalid={Boolean(errors[`${prefix}Time`])}
                 className={inputClass}
                 value={person.time}
                 onChange={(event) => onChange({ ...person, time: event.target.value })}
               />
-              {errors[`${prefix}Time`] ? <p className="mt-1.5 text-xs text-wine">{errors[`${prefix}Time`]}</p> : null}
+              {errors[`${prefix}Time`] ? <p className="mt-1.5 text-xs text-rose-800">{errors[`${prefix}Time`]}</p> : null}
             </div>
           ) : null}
         </div>
@@ -300,12 +304,7 @@ function PersonFields({
             checked={person.timeKnown}
             onChange={(event) => onChange({ ...person, timeKnown: event.target.checked })}
           />
-          <span>
-            Add a birth time (optional)
-            <span className="mt-1 block text-xs leading-5 text-muted/80">
-              Leave blank if you’re unsure.
-            </span>
-          </span>
+          <span className="pt-1">I know the birth time (optional)</span>
         </label>
 
         <div>
@@ -313,12 +312,13 @@ function PersonFields({
             id={`${prefix}-city`}
             label="Birth city and country"
             value={person.city}
+            invalid={Boolean(errors[`${prefix}City`])}
             onChange={(city) => onChange({ ...person, city })}
           />
-          {errors[`${prefix}City`] ? <p className="mt-1.5 text-xs text-wine">{errors[`${prefix}City`]}</p> : null}
-          <p className="mt-2 text-micro leading-5 text-muted/80">
-            Choose a city from the suggestions.
-          </p>
+          {errors[`${prefix}City`] ? <p className="mt-1.5 text-xs text-rose-800">{errors[`${prefix}City`]}</p> : null}
+          {!person.city && !errors[`${prefix}City`] && (
+            <p className="mt-2 text-xs leading-5 text-muted">Choose a city from the suggestions.</p>
+          )}
         </div>
       </div>
     </fieldset>
@@ -488,7 +488,7 @@ export function BirthForm() {
           <a className="text-wine underline underline-offset-4" href="/privacy" target="_blank">Privacy policy</a>
         </span>
       </label>
-      {errors.permission && <p className="text-sm text-wine">{errors.permission}</p>}
+      {errors.permission && <p className="text-sm text-rose-800">{errors.permission}</p>}
       {message ? (
         <div role="alert" className="mt-6 border border-wine/30 bg-blush/40 px-4 py-3 text-sm text-wine">
           {message}
@@ -502,7 +502,7 @@ export function BirthForm() {
         <button
           type="submit"
           disabled={submitting}
-          className="inline-flex w-full items-center justify-center rounded-full bg-ink px-7 py-3.5 text-micro uppercase tracking-[0.18em] text-cream transition-colors hover:bg-wine disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+          className="inline-flex w-full items-center justify-center rounded-full bg-ink px-7 py-3.5 text-base font-semibold text-cream transition-colors hover:bg-wine disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
         >
           {submitting ? "Reading the charts…" : "See your free preview"}
         </button>

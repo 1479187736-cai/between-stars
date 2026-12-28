@@ -7,6 +7,7 @@ import { buildDimensions } from "@/lib/interpretation";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { ReportSampler } from "@/components/ReportSampler";
 import { CheckoutButton } from "@/components/CheckoutButton";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { StarChart } from "@/components/StarChart";
@@ -139,6 +140,7 @@ export default async function PreviewPage({
                 <p className="reading-offer-note mt-5 border-t border-white/20 pt-3 text-sm leading-6">
                   Includes a private online report, a {PRODUCT.reportPages}-page PDF and share cards.
                 </p>
+                <ReportSampler compact />
                 <Link href="/sample" target="_blank" className="reading-offer-sample mt-1 inline-flex min-h-11 items-center gap-2 text-sm font-medium underline underline-offset-4">
                   Read a sample report <span aria-hidden="true">↗</span><span className="sr-only"> (opens in a new tab)</span>
                 </Link>

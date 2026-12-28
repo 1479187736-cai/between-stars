@@ -68,6 +68,8 @@ export function SiteFooter() {
                 <li><Link href="/compatibility">Zodiac matches</Link></li>
                 <li><Link href="/moon-match">Moon phases</Link></li>
                 <li><Link href="/this-week">Question for two</Link></li>
+                <li><Link href="/#oracle">Daily oracle</Link></li>
+                <li><Link href="/#journal">The Journal</Link></li>
                 <li><Link href="/#faq">FAQ</Link></li>
               </ul>
               <p className="text-sm leading-6">

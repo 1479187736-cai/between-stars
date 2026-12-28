@@ -1,4 +1,3 @@
-import Image from "next/image";
 import type { solarSign } from "@/lib/birthday-reading";
 
 type SunSign = ReturnType<typeof solarSign>;
@@ -39,13 +38,18 @@ function StarMap({ sign, side }: { sign: SunSign; side: "left" | "right" }) {
   );
 }
 
-export function ReadingSky({ first, second }: { first: SunSign | null; second: SunSign | null }) {
+export function ReadingSky({ first, second }: { first?: SunSign | null; second?: SunSign | null }) {
   return (
-    <div className="reading-sky" aria-hidden="true">
-      <Image src="/glass-orbit.webp" width={1400} height={1092} alt="" unoptimized priority />
-      <i className="flare" /><i className="flare" /><i className="flare" />
+    <div className="portrait-art pair-art" aria-hidden="true">
+      <div className="star-orbit" />
+      <img className="pair-sun" src="/pop-star.webp" alt="" fetchPriority="high" />
+      <img className="pair-twin" src="/pop-star.webp" alt="" />
+      <img className="pop-heart" src="/pop-heart.webp" alt="" />
+      <img className="pop-glint" src="/pop-glint.webp" alt="" />
+      <img className="pop-glint small" src="/pop-glint.webp" alt="" />
       {first && <StarMap side="left" sign={first} />}
       {second && <StarMap side="right" sign={second} />}
+      <i /><i /><i />
     </div>
   );
 }

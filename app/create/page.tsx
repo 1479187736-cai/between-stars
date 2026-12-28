@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ReadingSky } from "@/components/ReadingSky";
 import { BirthForm } from "@/components/BirthForm";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { Track } from "@/components/Track";
@@ -18,6 +19,7 @@ export default function CreatePage() {
       <main className="chart-page">
         <section className="mx-auto max-w-6xl px-5 pb-12 pt-7 md:px-8 md:pb-24 md:pt-16">
           <div className="chart-intro max-w-3xl">
+            <ReadingSky />
             <h1 className="font-serif text-4xl leading-none tracking-[-0.02em] md:text-6xl">
               See where you click and clash
             </h1>
@@ -26,8 +28,10 @@ export default function CreatePage() {
             </p>
           </div>
 
-          <a className="mt-4 inline-block text-sm text-wine underline underline-offset-4" href="/relationships#reading">Only know their birthday? Try the Sun sign reading</a>
-          <a className="mt-2 block w-fit text-sm text-wine underline underline-offset-4" href="/compatibility">Missing a year or city? Compare signs instead</a>
+          <p className="mt-3 text-sm leading-6 text-muted">
+            Missing a city? Try <a className="text-wine underline underline-offset-4" href="/relationships#reading">two birthdays</a> or{" "}
+            <a className="text-wine underline underline-offset-4" href="/compatibility">just your signs</a>.
+          </p>
           <div className="mt-7 md:mt-10">
             <BirthForm />
           </div>

@@ -47,12 +47,11 @@ export function useBirthdays() {
   return { dayFirst, values, setValues, errors, setErrors, first, second, signs, save, forget };
 }
 
-export function BirthdayForm({ dates, onResult, moon = false, primary = false, children }: {
+export function BirthdayForm({ dates, onResult, moon = false, children }: {
   children?: React.ReactNode;
   dates: ReturnType<typeof useBirthdays>;
   onResult: () => void;
   moon?: boolean;
-  primary?: boolean;
 }) {
   const { first, second, values, setValues, errors, setErrors, signs } = dates;
   const placeholder = dates.dayFirst ? "DD/MM/YYYY" : "MM/DD/YYYY";
@@ -102,7 +101,7 @@ export function BirthdayForm({ dates, onResult, moon = false, primary = false, c
       </div>
       {errors.some(Boolean) && <p role="alert" id="date-error">Use {placeholder} for each birthday, from 1900 through today.</p>}
       {children}
-      <button className="sky-action" type="submit">{moon ? "Reveal our moons" : primary ? "Explore us" : "Reveal our type"} <span aria-hidden="true">→</span></button>
+      <button className="sky-action" type="submit">{moon ? "Reveal our moons" : "Explore us"} <span aria-hidden="true">→</span></button>
     </form>
   );
 }

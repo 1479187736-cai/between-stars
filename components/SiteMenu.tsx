@@ -22,6 +22,9 @@ export function SiteMenu({ home }: { home: boolean }) {
       <Link href="/myself">My star portrait</Link>
       <Link href="/love-quiz">Love quiz</Link>
       <Link href="/relationships">Relationship test</Link>
+      <Link href="/#journal">The Journal</Link>
+      <Link href="/this-week">Question for two</Link>
+      <Link href="/#oracle">Daily oracle</Link>
       <Link href="/types">Relationship types</Link>
       <Link href="/compatibility">Zodiac matches</Link>
       <Link href="/moon-match">Moon phases</Link>

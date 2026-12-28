@@ -47,7 +47,7 @@ export const scenes: Record<
     label: "It’s complicated",
     topic: "connection",
     focus: "communication",
-    question: "Are you both calling this the same thing?",
+    question: "Are we on the same page?",
     insight:
       "Try separating what feels intimate from what has actually been agreed. Those late-night calls might belong in only one column.",
     prompt: "Finish the sentence “I thought we had agreed to…” What words did you both actually use?",
