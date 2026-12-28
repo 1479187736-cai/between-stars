@@ -19,6 +19,7 @@ const BirthSchema = z.object({
 });
 
 export const CreateOrderSchema = z.object({
+  thirdPartyConsent: z.literal(true),
   scene: z.enum(sceneKeys).optional(),
   topic: z.enum(topicKeys).optional(),
   personA: BirthSchema,

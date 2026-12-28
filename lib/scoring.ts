@@ -1,5 +1,7 @@
 import type { AspectKey, DimensionKey, Scores, SynastryAspect } from "./types";
 
+export const SCORE_BASELINE = 62;
+
 const ASPECT_VALUE: Record<AspectKey, Record<DimensionKey, number>> = {
   conjunction: { emotional: 0.5, communication: 0.3, attraction: 0.6, intimacy: 0.8, conflict: -0.2, longTerm: 0.3 },
   opposition: { emotional: -0.2, communication: -0.2, attraction: 0.9, intimacy: 0.3, conflict: -0.6, longTerm: -0.3 },
@@ -61,7 +63,7 @@ const RULES: Record<DimensionKey, Rule[]> = {
   ],
 };
 
-const DIMENSION_WEIGHT: Record<DimensionKey, number> = {
+export const DIMENSION_WEIGHT: Record<DimensionKey, number> = {
   emotional: 0.2,
   communication: 0.18,
   attraction: 0.18,
@@ -69,6 +71,12 @@ const DIMENSION_WEIGHT: Record<DimensionKey, number> = {
   conflict: 0.14,
   longTerm: 0.14,
 };
+
+export function band(score: number): "high" | "mid" | "low" {
+  if (score >= 75) return "high";
+  if (score >= 60) return "mid";
+  return "low";
+}
 
 function pairMatches(rule: Rule, aspect: SynastryAspect) {
   const [x, y] = rule;
@@ -78,29 +86,51 @@ function pairMatches(rule: Rule, aspect: SynastryAspect) {
   );
 }
 
-export function scoreDimensions(aspects: SynastryAspect[]): Scores {
-  const scores = {} as Record<DimensionKey, number>;
-
-  for (const dimension of Object.keys(RULES) as DimensionKey[]) {
-    let total = 0;
-    for (const rule of RULES[dimension]) {
-      for (const aspect of aspects) {
-        if (!pairMatches(rule, aspect)) continue;
-        const value = ASPECT_VALUE[aspect.aspectKey][dimension];
-        // When a birth time is unknown, an aspect that only exists for part of
-        // the day contributes half weight instead of being treated as exact.
-        total += value * rule[2] * aspect.strength * (aspect.stability ?? 1);
-      }
+export function explainScore(dimension: DimensionKey, aspects: SynastryAspect[]) {
+  const contributions = [];
+  let total = 0;
+  for (const rule of RULES[dimension]) {
+    for (const aspect of aspects) {
+      if (!pairMatches(rule, aspect)) continue;
+      const value = ASPECT_VALUE[aspect.aspectKey][dimension];
+      const weight = rule[2];
+      const impact = value * weight * aspect.strength * (aspect.stability ?? 1);
+      total += impact;
+      contributions.push({ aspect, value, weight, points: impact * 5 });
     }
-    scores[dimension] = Math.max(35, Math.min(95, Math.round(62 + total * 5)));
   }
+  const raw = SCORE_BASELINE + total * 5;
+  const score = Math.max(35, Math.min(95, Math.round(raw)));
+  contributions.sort((a, b) => Math.abs(b.points) - Math.abs(a.points));
+  return { score, raw, contributions };
+}
 
-  const overall = Math.round(
-    (Object.keys(DIMENSION_WEIGHT) as DimensionKey[]).reduce(
-      (sum, key) => sum + scores[key] * DIMENSION_WEIGHT[key],
-      0,
-    ),
-  );
+// Use the same included weights in the report and the calculation. Older orders
+// have no unmatched list and retain their original six-theme average.
+export function overallBasis(scores: Scores) {
+  const keys = Object.keys(DIMENSION_WEIGHT) as DimensionKey[];
+  const included = keys.filter(key => !scores.unmatched?.includes(key));
+  let total = 0;
+  let divisor = 0;
+  for (const key of included) {
+    const weight = Math.round(DIMENSION_WEIGHT[key] * 100);
+    total += scores[key] * weight;
+    divisor += weight;
+  }
+  return { total, divisor, included };
+}
 
-  return { ...scores, overall };
+export function scoreDimensions(aspects: SynastryAspect[]): Scores {
+  const scores = {} as Scores;
+  const unmatched: DimensionKey[] = [];
+  const keys = Object.keys(DIMENSION_WEIGHT) as DimensionKey[];
+  for (const key of keys) {
+    const result = explainScore(key, aspects);
+    scores[key] = result.score;
+    if (!result.contributions.length) unmatched.push(key);
+  }
+  if (unmatched.length) scores.unmatched = unmatched;
+  const { total, divisor } = overallBasis(scores);
+  scores.overall = divisor ? Math.round(total / divisor) : 0;
+  return scores;
 }

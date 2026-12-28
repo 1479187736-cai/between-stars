@@ -15,9 +15,9 @@ export default function TypesPage() {
         <h1>12 relationship types</h1>
         <p>
           Each type describes a pattern to look for, not a verdict about your future. Two birthdays give you a
-          Sun sign impression. A two-chart reading compares six themes and may tell a different story.
+          Sun sign impression. Adding birth cities keeps your type and lets you explore six themes in both charts.
         </p>
-        <Link className="sky-action" href="/#reading">
+        <Link className="sky-action" href="/relationships#reading">
           Find your type for free →
         </Link>
         <TypeIndex />

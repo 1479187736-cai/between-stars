@@ -2,36 +2,26 @@
 
 import { useEffect, useRef, useState } from "react";
 import { solarSign } from "@/lib/birthday-reading";
-import { isRealDate } from "@/lib/birth-date";
+import { isRealDate, usesDayFirst, displayBirthday, birthdayISO } from "@/lib/birth-date";
 import { track } from "@/lib/track";
 import type { Topic } from "@/lib/topics";
 
 const storageKey = "between-stars-birthdays";
 
-function format(raw: string) {
-  if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw.slice(5).replace("-", "/") + "/" + raw.slice(0, 4);
-  const parts = raw.trim().match(/^(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{4})$/);
-  if (parts) return [parts[1].padStart(2, "0"), parts[2].padStart(2, "0"), parts[3]].join("/");
-  const digits = raw.replace(/\D/g, "").slice(0, 8);
-  return [digits.slice(0, 2), digits.slice(2, 4), digits.slice(4)].filter(Boolean).join("/");
-}
-
-function iso(value: string) {
-  const [month, day, year] = value.split("/");
-  return `${year}-${month}-${day}`;
-}
-
 export function useBirthdays() {
   const [values, setValues] = useState(["", ""]);
   const [errors, setErrors] = useState([false, false]);
-  const first = iso(values[0]);
-  const second = iso(values[1]);
+  const [dayFirst, setDayFirst] = useState(false);
+  const first = birthdayISO(values[0], dayFirst);
+  const second = birthdayISO(values[1], dayFirst);
   const signs = [first, second].map(date => isRealDate(date) ? solarSign(date) : null);
   useEffect(() => {
+    const localOrder = usesDayFirst(navigator.language);
+    setDayFirst(localOrder);
     try {
       const saved = JSON.parse(sessionStorage.getItem(storageKey) || "null");
       if (Array.isArray(saved?.dates) && saved.dates.length === 2 && saved.dates.every(isRealDate)) {
-        setValues(saved.dates.map(format));
+        setValues(saved.dates.map((date: string) => displayBirthday(date, localOrder)));
       }
     } catch {
       // An in-app browser can disable storage.
@@ -54,16 +44,18 @@ export function useBirthdays() {
     }
   }
 
-  return { values, setValues, errors, setErrors, first, second, signs, save, forget };
+  return { dayFirst, values, setValues, errors, setErrors, first, second, signs, save, forget };
 }
 
-export function BirthdayForm({ dates, onResult, moon = false, children }: {
+export function BirthdayForm({ dates, onResult, moon = false, primary = false, children }: {
   children?: React.ReactNode;
   dates: ReturnType<typeof useBirthdays>;
   onResult: () => void;
   moon?: boolean;
+  primary?: boolean;
 }) {
   const { first, second, values, setValues, errors, setErrors, signs } = dates;
+  const placeholder = dates.dayFirst ? "DD/MM/YYYY" : "MM/DD/YYYY";
   const started = useRef(false);
   function start() {
     if (started.current) return;
@@ -96,11 +88,11 @@ export function BirthdayForm({ dates, onResult, moon = false, children }: {
             <input id={`birthday-${i}`} onKeyDown={event => {
                 if (event.key === "Enter" && !i) { event.preventDefault(); document.getElementById("birthday-1")?.focus(); }
               }} inputMode="numeric" enterKeyHint={i ? "done" : "next"} aria-label={i ? "Their birthday" : "Your birthday"} autoComplete="off" required value={value}
-              placeholder="MM/DD/YYYY" aria-invalid={errors[i]} aria-describedby={errors[i] ? "date-error" : undefined}
+              placeholder={placeholder} aria-invalid={errors[i]} aria-describedby={errors[i] ? "date-error" : undefined}
               onChange={event => {
                 start();
                 dates.forget();
-                const updated = format(event.target.value);
+                const updated = displayBirthday(event.target.value, dates.dayFirst);
                 setValues(values.map((v, j) => i === j ? updated : v));
                 setErrors(errors.map((err, j) => i === j ? false : err));
               }} />
@@ -108,9 +100,9 @@ export function BirthdayForm({ dates, onResult, moon = false, children }: {
           </span>
         </label>)}
       </div>
-      {errors.some(Boolean) && <p role="alert" id="date-error">Use MM/DD/YYYY for each birthday, from 1900 through today.</p>}
+      {errors.some(Boolean) && <p role="alert" id="date-error">Use {placeholder} for each birthday, from 1900 through today.</p>}
       {children}
-      <button className="sky-action" type="submit">{moon ? "Reveal our moons" : "Reveal our type"} <span aria-hidden="true">→</span></button>
+      <button className="sky-action" type="submit">{moon ? "Reveal our moons" : primary ? "Explore us" : "Reveal our type"} <span aria-hidden="true">→</span></button>
     </form>
   );
 }

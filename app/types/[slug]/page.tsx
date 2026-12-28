@@ -42,11 +42,11 @@ export default async function Guide({ params }: Props) {
           <p>{type.friction}</p>
           <h2>Something to try</h2>
           <p>{type.practice}</p>
-          <Link className="sky-action" href="/#reading">
+          <Link className="sky-action" href="/relationships#reading">
             Find your own type →
           </Link>
           <h2>Sun sign examples</h2>
-          <p>These pairs share this first impression. Your full charts can point to another pattern.</p>
+          <p>These pairs share this first impression. Compare both charts to see where your scores differ.</p>
           <div className="pair-list">
             {pairs.map((p) => (
               <Link key={p.slug} href={`/compatibility/${p.slug}`}>

@@ -23,6 +23,8 @@ const DEVICES: Record<string, string> = {
 
 const landingNames: Record<string, string> = {
   "/": "首页",
+  "/relationships": "双人关系测试",
+  "/this-week": "每周双人问答",
   "/moon-match": "月相配对",
   "/love-quiz": "爱情人格测试",
   "/compatibility": "星座配对",
@@ -47,7 +49,13 @@ const landingNames: Record<string, string> = {
 };
 
 const funnel = [
-  ["quick_start", "开始输入生日"],
+  ["portrait_view", "打开个人首页"],
+  ["portrait_example", "体验示例"],
+  ["portrait_start", "填写个人生日"],
+  ["portrait_result", "查看个人画像"],
+  ["portrait_explore", "深入探索画像"],
+  ["portrait_share", "分享个人卡片"],
+  ["quick_start", "填写双人生日"],
   ["quick_result", "看到生日解读"],
   ["quick_share", "分享或下载卡片"],
   ["create_click", "点击详细合盘"],
@@ -73,6 +81,8 @@ const tools = [
   ["zodiac", "星座配对"],
 ] as const;
 
+const portraitSteps = funnel.filter(([key]) => key.startsWith("portrait_")).reverse();
+
 function activity(steps: number) {
   if (steps & TRAFFIC_STEPS.report_view) return "已打开完整报告";
   if (steps & TRAFFIC_STEPS.checkout_click) return "已点击付款";
@@ -90,6 +100,9 @@ function activity(steps: number) {
     if (steps & TRAFFIC_STEPS[`${key}_result`]) return name + " · 已查看结果";
     if (steps & TRAFFIC_STEPS[`${key}_start`]) return name + " · 已开始";
   }
+  for (const [key, label] of portraitSteps) {
+    if (Math.floor(steps / TRAFFIC_STEPS[key]) % 2) return label;
+  }
   if (steps & TRAFFIC_STEPS.quick_invalid) return "生日校验未通过";
   if (steps & TRAFFIC_STEPS.quick_start) return "已开始输入生日";
   for (const [key, name] of tools) {
@@ -106,7 +119,7 @@ export default async function AdminOverviewPage({ searchParams }: {
   const now = new Date();
   const from = analyticsRangeStart(days, now);
   const to = analyticsDay(now);
-  const { counts, previews, entries, sources, regions, events: totals } = trafficOverview(from, to);
+  const { counts, previews, orders, entries, sources, regions, events: totals } = trafficOverview(from, to);
   const conversion = [
     ["访问 → 开始简测", counts.quick_start, counts.visits, 30],
     ["开始 → 看到结果", counts.completed, counts.quick_start, 70],
@@ -158,7 +171,24 @@ export default async function AdminOverviewPage({ searchParams }: {
       </p>
 
       <section className="mt-6 border border-ink/10 bg-paper p-4 sm:p-5">
-        <h2 className="text-lg font-semibold">生日简测与购买意向</h2>
+        <h2 className="text-lg font-semibold">个人探索</h2>
+        <dl className="my-4 grid grid-cols-2 gap-5 sm:grid-cols-4">
+          {[
+            ["打开首页 → 开始", counts.portraitStarted, counts.portrait_view],
+            ["开始 → 查看画像", counts.portraitCompleted, counts.portrait_start],
+            ["画像 → 深入探索", counts.portraitExplored, counts.portrait_result],
+            ["画像 → 分享或下载", counts.portraitShared, counts.portrait_result],
+          ].map(([label, attempts, visits]) => <div key={label}>
+            <dt className="text-sm text-muted">{label}</dt>
+            <dd className="my-1 text-2xl font-semibold tabular-nums">{startRate({ attempts: Number(attempts), visits: Number(visits) })}</dd>
+            <dd className="text-xs text-muted">{attempts} / {visits}</dd>
+          </div>)}
+        </dl>
+        <p className="text-xs text-muted">同一浏览器按天去重。深入探索指切换个人解读或回答情境题。示例单独统计，不计入个人结果。</p>
+      </section>
+
+      <section className="mt-6 border border-ink/10 bg-paper p-4 sm:p-5">
+        <h2 className="text-lg font-semibold">双人简测与购买意向</h2>
         <dl className="my-4 grid grid-cols-2 gap-5 sm:grid-cols-3 xl:grid-cols-5">
           {conversion.map(([label, attempts, visits, goal]) => <div key={label}>
             <dt className="text-sm text-muted">{label}</dt>
@@ -167,6 +197,21 @@ export default async function AdminOverviewPage({ searchParams }: {
           </div>)}
         </dl>
         <p className="text-xs leading-5 text-muted">按同一浏览器同一天内同时发生两项行为统计，不区分先后。首项分母为全站访客记录；末项含所有预览入口，点击购买不等于支付成功。目标为内部假设。</p>
+      </section>
+
+      <section className="mt-6 border border-ink/10 bg-paper p-4 sm:p-5">
+        <h2 className="text-lg font-semibold">Waffo 实付与交付</h2>
+        <dl className="my-4 grid grid-cols-2 gap-5 sm:grid-cols-3 xl:grid-cols-6">
+          {[
+            ["正式预览", orders.live], ["有效实付", orders.paid],
+            ["预览 → 实付", startRate({ attempts: orders.paid, visits: orders.live })],
+            ["已交付", orders.delivered], ["已退款", orders.refunded], ["争议中", orders.disputed],
+          ].map(([label, value]) => <div key={label}>
+            <dt className="text-sm text-muted">{label}</dt>
+            <dd className="my-1 text-2xl font-semibold tabular-nums">{value}</dd>
+          </div>)}
+        </dl>
+        <p className="text-xs leading-5 text-muted">按所选日期内创建的正式预览统计当前订单状态。有效实付包含生成中和生成失败的已付款订单，扣除退款及争议中的订单。演示订单已排除。</p>
       </section>
 
       <div className="mt-6 grid gap-4 lg:grid-cols-2">
@@ -260,7 +305,7 @@ export default async function AdminOverviewPage({ searchParams }: {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[62rem] text-left text-sm">
               <thead className="border-y border-ink/10 bg-cream/60 text-xs text-muted">
-                <tr>{["来源", "推广活动", "访问", "开始体验", "查看结果", "生日解读", "填写合盘", "打开合盘预览", "点击付款", "打开完整报告"].map((label) => (
+                <tr>{["来源", "推广活动", "访问", "开始体验", "查看结果", "个人画像", "双人解读", "填写合盘", "打开合盘预览", "点击付款", "打开完整报告"].map((label) => (
                   <th key={label} scope="col" className="px-4 py-2 font-medium">{label}</th>
                 ))}</tr>
               </thead>
@@ -272,6 +317,7 @@ export default async function AdminOverviewPage({ searchParams }: {
                     <td className="px-4 py-2 tabular-nums">{row.visits}</td>
                     <td className="px-4 py-2 tabular-nums">{row.attempts}</td>
                     <td className="px-4 py-2 tabular-nums">{row.results}</td>
+                    <td className="px-4 py-2 tabular-nums">{row.portraits}</td>
                     <td className="px-4 py-2 tabular-nums">{row.readings}</td>
                     <td className="px-4 py-2 tabular-nums">{row.starts}</td>
                     <td className="px-4 py-2 tabular-nums">{row.previews}</td>

@@ -4,7 +4,7 @@ const previousPriceCents = 990;
 
 export const PRODUCT = {
   brand: "Between Stars",
-  tagline: "Understand the connection you can’t explain.",
+  tagline: "Understand yourself in love.",
   priceCents,
   priceLabel: formatPrice(priceCents),
   previousPriceCents,

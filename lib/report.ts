@@ -35,7 +35,12 @@ export async function generateReport(orderId: string): Promise<Order | null> {
       order.scores,
       base,
     );
-    const report = personalize(interpreted ?? base, order.scene ?? sceneForTopic(order.topic));
+    const report = personalize(
+      interpreted ?? base,
+      order.scene ?? sceneForTopic(order.topic),
+      order.chartA.input.date,
+      order.chartB.input.date,
+    );
 
     // A refund or chargeback can land while the model is writing.
     // Never re-open a revoked report.

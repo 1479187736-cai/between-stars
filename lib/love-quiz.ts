@@ -30,5 +30,13 @@ export function portrait(answers: number[]) {
   const index = (votes.direct >= 2 ? 4 : 0) + (votes.steady >= 2 ? 2 : 0) + (votes.practical >= 2 ? 1 : 0);
   const [title, description, advice, tint] = portraits[index];
   const traits = [votes.direct >= 2 ? "Direct" : "Subtle", votes.steady >= 2 ? "Steady" : "Spontaneous", votes.practical >= 2 ? "Practical" : "Expressive"];
-  return { title, description, advice, tint, traits: traits.join(" · ") };
+  const breakdown = (Object.keys(votes) as (keyof typeof votes)[]).map((axis, i) => ({
+    trait: traits[i],
+    count: Math.max(votes[axis], 3 - votes[axis]),
+    examples: questions.flatMap((question, index) => {
+      const vote = "reversed" in question ? 1 - answers[index] : answers[index];
+      return question.axis === axis && (vote === 1) === (votes[axis] >= 2) ? [question.choices[answers[index]]] : [];
+    }),
+  }));
+  return { title, description, advice, tint, traits: traits.join(" · "), breakdown };
 }

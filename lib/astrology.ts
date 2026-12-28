@@ -207,6 +207,8 @@ function computeSynastryRaw(a: NatalChart, b: NatalChart): SynastryAspect[] {
         aspectKey: best.def.key,
         aspectLabel: best.def.label,
         angle: best.def.angle,
+        separation: Math.round(separation * 10) / 10,
+        orbLimit: best.def.orb,
         orb: Math.round(best.orb * 10) / 10,
         tone: best.def.tone,
         strength,

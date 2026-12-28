@@ -1,14 +1,23 @@
+import { ScoreBasis, TypeBasis } from "./ReadingBasis";
 import { TypeEmblem } from "@/components/TypeEmblem";
 import Link from "next/link";
-import { chartReading } from "@/lib/connection";
-import type { Scores } from "@/lib/types";
+import { birthdayType, chartReading } from "@/lib/connection";
+import type { Dimension, Scores } from "@/lib/types";
 import { ShareCard } from "./ConnectionCard";
 
-export function ChartContrast({ scores, sample = false }: { scores: Scores; sample?: boolean }) {
-  const { profile, contrast, points, insight } = chartReading(scores);
+export function ChartContrast({ scores, first, second, dimensions, names, sample = false }: {
+  scores: Scores;
+  first: string;
+  second: string;
+  dimensions: Dimension[];
+  names: [string, string];
+  sample?: boolean;
+}) {
+  const profile = birthdayType(first, second);
+  const { contrast, points, insight } = chartReading(scores);
   return (
     <section className="contrast-sheet" aria-label="Relationship pattern">
-      <p className="eyebrow text-wine">{sample ? "Sample · Maya & Theo" : "Your chart type"}</p>
+      <p className="eyebrow text-wine">{sample ? "Example · Maya & Theo" : "Your Sun sign type"}</p>
       <h2>
         <Link href={`/types/${profile.slug}`}>
           <span aria-hidden="true">
@@ -18,6 +27,7 @@ export function ChartContrast({ scores, sample = false }: { scores: Scores; samp
         </Link>
       </h2>
       <p className="contrast-line">{profile.line}</p>
+      <TypeBasis first={first} second={second} />
       <div className="twin-scores">
         {points.map((point) => (
           <div key={point.key}>
@@ -29,12 +39,12 @@ export function ChartContrast({ scores, sample = false }: { scores: Scores; samp
       <p>
         <b>{contrast ? "Your biggest contrast" : "Two themes to notice"}.</b> {insight}
       </p>
-      <p className="fine">Chart scores out of 100, not odds of a successful relationship.</p>
-      {sample ? (
-        <Link className="text-wine underline underline-offset-4" href="/sample">
-          Read the full example →
-        </Link>
-      ) : (
+      <p className="fine">{contrast ? "The strongest and weakest scored themes are at least 12 points apart, so we show both." : "The scored themes span fewer than 12 points, so we show the top two."} Scores use our astrology rules. They don’t measure the odds of staying together.</p>
+      {points.map(point => {
+        const dimension = dimensions.find(item => item.key === point.key);
+        return dimension && <ScoreBasis key={point.key} dimension={dimension} names={names} />;
+      })}
+      {!sample && (
         <ShareCard
           kind="chart"
           title={profile.name}

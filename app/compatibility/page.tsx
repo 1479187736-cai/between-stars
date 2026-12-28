@@ -19,7 +19,7 @@ export default function Compatibility() {
           <div className="tool-art signs" aria-hidden="true" />
           <h1>Zodiac <em>compatibility</em></h1>
           <SignPicker />
-          <Link className="sky-link" href="/#reading">Find your signs with two birthdays</Link>
+          <Link className="sky-link" href="/relationships#reading">Find your signs with two birthdays</Link>
         </div>
       </section>
       <Collection current="signs" />

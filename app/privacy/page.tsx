@@ -19,7 +19,7 @@ export default function PrivacyPage() {
         <section className="mx-auto max-w-3xl px-5 py-16 md:px-8 md:py-24">
           <p className="eyebrow text-wine">Privacy</p>
           <h1 className="mt-5 font-serif text-5xl leading-none md:text-6xl">A short, honest policy.</h1>
-          <p className="mt-5 text-xs uppercase tracking-[0.18em] text-muted">Last updated 21 December 2026</p>
+          <p className="mt-5 text-xs uppercase tracking-[0.18em] text-muted">Last updated 28 December 2026</p>
 
           <div className="report-prose mt-10 text-sm leading-7 text-ink/80">
             <h2 className="mt-8 font-serif text-2xl leading-tight text-ink">Who is responsible</h2>
@@ -37,7 +37,7 @@ export default function PrivacyPage() {
 
             <h2 className="mt-8 font-serif text-2xl leading-tight text-ink">What we collect</h2>
             <p>
-              The birthday reading, moon match and personality quiz run on your device. Your browser can reuse birthdays in this tab for
+              Your star portrait, birthday reading, moon match and personality quiz run on your device. If you choose “Remember my birthday”, your browser stores the date on this device until you choose “Forget birthday” or clear site data. Your browser can reuse the two-person birthdays in this tab for
               the moon match, birthday reading and detailed form. Free cards show the reading without names, birth dates or individual answers.
               We count which reading topics people choose and whether they start or finish the reading.
               We count tool visits, starts, Sun sign type results and card shares or downloads. Type counts are aggregated by day. Birthdays and individual quiz answers are excluded from analytics.

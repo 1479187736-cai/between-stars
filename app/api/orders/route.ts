@@ -1,8 +1,8 @@
 import crypto from "node:crypto";
 import { NextResponse } from "next/server";
 import { computeNatalChart, computeSynastry, topAspects } from "@/lib/astrology";
-import { activePaymentMode, PRODUCT } from "@/lib/config";
-import { chartReading } from "@/lib/connection";
+import { activePaymentMode, CONSENT_VERSION, PRODUCT } from "@/lib/config";
+import { birthdayType } from "@/lib/connection";
 import { buildPreview } from "@/lib/interpretation";
 import { CreateOrderSchema } from "@/lib/schemas";
 import { scoreDimensions } from "@/lib/scoring";
@@ -72,15 +72,19 @@ export async function POST(request: Request) {
     }
 
     const scores = scoreDimensions(allAspects);
+    if ((scores.unmatched?.length ?? 0) > 4) {
+      return NextResponse.json({ error: "These charts have too few matching angles to compare two themes. You can still use the free birthday reading." }, { status: 422 });
+    }
     const preview = buildPreview(chartA, chartB, topAspects(allAspects, 6), scores);
 
-    preview.theme = chartReading(scores).profile.name;
+    preview.theme = birthdayType(personA.date, personB.date).name;
 
     const now = new Date().toISOString();
     const order: Order = {
       id: crypto.randomUUID(),
       accessToken: crypto.randomBytes(24).toString("base64url"),
       status: "preview",
+      birthPermission: { at: now, version: CONSENT_VERSION },
       topic: parsed.data.topic,
       scene: parsed.data.scene,
       paymentMode: activePaymentMode(),

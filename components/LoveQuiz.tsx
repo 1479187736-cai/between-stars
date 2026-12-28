@@ -21,20 +21,27 @@ export function LoveQuiz() {
   }
 
   return <div className="instrument love-quiz">
-    {result && <div className="portrait-light" aria-hidden="true" style={{ background: result.tint }} />}
     <div className="tool-art quiz" aria-hidden="true" />
     <p className="engraved">Love personality quiz</p>
     <h1 tabIndex={-1} ref={heading} aria-live="polite">{result ? result.title : question.prompt}</h1>
     {result ? <div className="portrait">
       <p className="sky-kicker">{result.traits}</p>
       <p className="tool-lead">{result.description}</p>
+      <details className="basis quiz-basis">
+        <summary>How your 9 answers led here</summary>
+        <p>Three questions cover each preference. Two matching choices are enough to pick a side. The three preferences combine into one of eight portraits.</p>
+        {result.breakdown.map(({ trait, count, examples }) => <div key={trait}>
+          <strong>{trait} · {count} of 3</strong>
+          {examples.map(choice => <p key={choice}>“{choice}”</p>)}
+        </div>)}
+      </details>
       <h2>Try this</h2>
       <p className="tool-lead">{result.advice}</p>
       <div className="sky-tools">
-        <ShareCard kind="quiz" tint={result.tint} title={result.title} subtitle={result.traits} message={result.description} />
+        <ShareCard kind="quiz" title={result.title} subtitle={result.traits} message={result.description} />
         <button className="sky-link" onClick={() => update([])}>Take it again</button>
       </div>
-      <Link href="/#reading" className="sky-action">Find your relationship type <span aria-hidden="true">→</span></Link>
+      <Link href="/myself" className="sky-action">Explore my star portrait <span aria-hidden="true">→</span></Link>
     </div> : <>
       <div className="answers" key={step}>
         {question.choices.map((choice, i) => <button key={choice} onClick={() => update([...answers, i])}>

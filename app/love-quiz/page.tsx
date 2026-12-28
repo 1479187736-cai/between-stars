@@ -13,7 +13,7 @@ export default function QuizPage() {
     <SiteHeader />
     <Track event="quiz_view" />
     <main>
-      <section className="night observatory rose-sky"><LoveQuiz /></section>
+      <section className="quiz-stage"><LoveQuiz /></section>
       <Collection current="quiz" />
     </main>
     <SiteFooter />

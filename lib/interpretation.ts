@@ -1,4 +1,5 @@
-import { signLabel } from "./astrology";
+import { band, explainScore } from "./scoring";
+import { computeSynastry, signLabel } from "./astrology";
 import type {
   Dimension,
   DimensionKey,
@@ -9,6 +10,8 @@ import type {
   Scores,
   SynastryAspect,
 } from "./types";
+
+export { band };
 
 const DIMENSION_LABELS: Record<DimensionKey, string> = {
   emotional: "Emotional connection",
@@ -28,48 +31,6 @@ const DIMENSION_ORDER: DimensionKey[] = [
   "longTerm",
 ];
 
-const DIMENSION_PAIRS: Record<DimensionKey, [string, string][]> = {
-  emotional: [
-    ["moon", "moon"],
-    ["moon", "sun"],
-    ["moon", "venus"],
-  ],
-  communication: [
-    ["mercury", "mercury"],
-    ["mercury", "moon"],
-    ["mercury", "sun"],
-  ],
-  attraction: [
-    ["venus", "mars"],
-    ["venus", "venus"],
-    ["mars", "mars"],
-    ["sun", "venus"],
-    ["sun", "mars"],
-  ],
-  intimacy: [
-    ["venus", "moon"],
-    ["venus", "pluto"],
-    ["mars", "moon"],
-    ["venus", "saturn"],
-    ["mars", "pluto"],
-  ],
-  conflict: [
-    ["mars", "mars"],
-    ["mars", "saturn"],
-    ["sun", "mars"],
-    ["moon", "mars"],
-    ["mercury", "mars"],
-  ],
-  longTerm: [
-    ["sun", "saturn"],
-    ["moon", "saturn"],
-    ["jupiter", "saturn"],
-    ["sun", "sun"],
-    ["moon", "moon"],
-    ["venus", "saturn"],
-  ],
-};
-
 const ASPECT_VERB: Record<string, string> = {
   conjunction: "meets",
   opposition: "faces",
@@ -78,26 +39,8 @@ const ASPECT_VERB: Record<string, string> = {
   sextile: "opens to",
 };
 
-function band(score: number): "high" | "mid" | "low" {
-  if (score >= 75) return "high";
-  if (score >= 60) return "mid";
-  return "low";
-}
-
 function aspectSentence(aspect: SynastryAspect) {
   return `Your ${aspect.aLabel} ${ASPECT_VERB[aspect.aspectKey] ?? "meets"} their ${aspect.bLabel}`;
-}
-
-function dimensionAspect(aspects: SynastryAspect[], dimension: DimensionKey) {
-  const matches = aspects.filter((aspect) =>
-    DIMENSION_PAIRS[dimension].some(
-      ([a, b]) =>
-        (aspect.aKey === a && aspect.bKey === b) || (aspect.aKey === b && aspect.bKey === a),
-    ),
-  );
-  // Prefer a contact that exists across the whole unknown-time window. If the
-  // only match is approximate, leave it out rather than stating it as fact.
-  return matches.find((aspect) => (aspect.stability ?? 1) >= 1);
 }
 
 const EXPLANATIONS: Record<DimensionKey, Record<"high" | "mid" | "low", string>> = {
@@ -166,150 +109,174 @@ const ADVICE: Record<DimensionKey, Record<"high" | "mid" | "low", string>> = {
   },
 };
 
-const PAIR_THEMES: Record<string, { title: string; pattern: string; gift: string; friction: string }> = {
+const PAIR_THEMES: Record<string, { title: string; pattern: string; gift: string; friction: string; reflection: string }> = {
   "sun-moon": {
     title: "Identity and instinct",
     pattern: "One of you leads with identity; the other leads with emotional instinct. The two are in constant conversation.",
     gift: "You can light each other up and soothe each other, often in the same afternoon.",
     friction: "One of you may end up carrying the emotional weather for both. Naming that out loud keeps it from becoming a role.",
+    reflection: "Whose feelings decided how the evening went? Recall a night when you needed something different.",
   },
   "moon-moon": {
     title: "Emotional weather",
     pattern: "Your emotional rhythms are closely tuned, for better and for more intense.",
     gift: "Comfort is easy to give and easy to receive. You notice each other's shifts early.",
     friction: "When one of you is low, the other can catch it. Separate the feeling from the person before trying to fix it.",
+    reflection: "When their mood changed, how easy was it to tell what you were feeling yourself?",
   },
   "venus-mars": {
     title: "Desire and pursuit",
     pattern: "One of you attracts; the other pursues. The dance is part of the pleasure.",
     gift: "There is real chemistry here, the kind that makes ordinary evenings feel less ordinary.",
     friction: "Pursuit can turn into pressure if the pace isn't named. Desire works better as an invitation than a test.",
+    reflection: "Was there room for you to set the pace, including on days when you wanted to slow down?",
   },
   "venus-venus": {
     title: "Affection languages",
     pattern: "You show affection in different dialects. The feeling may be equal even when the gesture isn't.",
     gift: "You can learn each other's taste and make the relationship feel custom-made.",
     friction: "One of you may give what they want to receive. Ask for your language directly.",
+    reflection: "Which gesture made you feel loved? Was there another kind of affection you kept hoping for?",
   },
   "mercury-mercury": {
     title: "The conversation",
     pattern: "Your minds meet in a particular rhythm: fast, curious, sometimes overlapping.",
     gift: "You can talk your way into understanding, and humor gives you a shared back door.",
     friction: "When tired, the same speed becomes interruption. Slow the exchange before it becomes a contest.",
+    reflection: "In a fast conversation, which thought did you rarely get to finish?",
   },
   "mars-mars": {
     title: "Drive and friction",
     pattern: "Two engines, different gears. You both want to move, but not always at the same speed.",
     gift: "You can get things done together and keep each other honest.",
     friction: "Under stress, the same energy becomes a power struggle. Put the competition outside the relationship.",
+    reflection: "What did you want before the argument became about who would win?",
   },
   "mars-saturn": {
     title: "When you want different speeds",
     pattern: "One of you may be ready to book the tickets while the other is still checking dates and costs.",
     gift: "Together you can turn a spur-of-the-moment idea into a plan you can both afford.",
     friction: "A request for more time can sound like rejection. Ask which detail needs sorting out before you decide.",
+    reflection: "When a plan stalled, what felt hardest about waiting or being rushed?",
   },
   "sun-saturn": {
     title: "The promise in showing up",
     pattern: "When one of you mentions a goal in passing, the other may remember it weeks later and ask how it went.",
     gift: "Remembering the day of an interview or saving an evening to celebrate can make someone feel chosen.",
     friction: "Checking in can feel like checking up. Ask how much support the other person wants.",
+    reflection: "When did a check-in feel supportive, and when did it start to feel like being watched?",
   },
   "moon-saturn": {
     title: "Care and boundaries",
     pattern: "Emotional needs meet responsibility. The bond asks for steadiness, not just intensity.",
     gift: "You can offer each other a kind of reliability that is rare.",
     friction: "Warmth can feel conditional when one of you is protecting themselves. Say the soft thing before the practical thing.",
+    reflection: "Think of a day when someone handled a practical problem. What emotional support did you still need?",
   },
   "venus-saturn": {
     title: "Affection and consistency",
     pattern: "Love is expressed through presence, effort and time rather than constant novelty.",
     gift: "You can make each other feel chosen, not just wanted.",
     friction: "The relationship can become too serious too fast. Leave room for lightness.",
+    reflection: "Which commitment felt like care, and which started to feel like an obligation?",
   },
   "jupiter-saturn": {
     title: "Growth and guardrails",
     pattern: "One of you wants to expand; the other wants to secure. Both instincts are useful.",
     gift: "You can turn a big idea into a real plan.",
     friction: "One may read caution as doubt, the other may read enthusiasm as recklessness. Name the fear behind the position.",
+    reflection: "When a big idea met hesitation, what were you hoping to protect?",
   },
   "sun-pluto": {
     title: "Power and presence",
     pattern: "There is a strong gravitational pull around identity and control.",
     gift: "You can see each other's hidden strength and call it forward.",
     friction: "The dynamic can become all-or-nothing. Keep separate sources of power.",
+    reflection: "Which decision became easier to make once you had space of your own?",
   },
   "moon-pluto": {
     title: "Depth and exposure",
     pattern: "Emotional truth runs deep and can surface quickly.",
     gift: "You can be more honest with each other than with most people.",
     friction: "Intensity can tip into surveillance or emotional flooding. Slow down before going deeper.",
+    reflection: "What feeling was hard to keep private? What would have helped you feel in control of what you shared?",
   },
   "venus-pluto": {
     title: "Desire and transformation",
     pattern: "Attraction has a transformative edge; it changes how you see yourselves.",
     gift: "You can make each other feel desired in a way that feels fated.",
     friction: "Desire can become possession. Keep the choice alive.",
+    reflection: "When did being wanted feel good, and when did you need more room to choose?",
   },
   "mars-pluto": {
     title: "Will and intensity",
     pattern: "Two strong wills meet. The energy is potent and not always gentle.",
     gift: "You can move mountains together when you share a direction.",
     friction: "The same force can become control. Agree on what is not up for negotiation.",
+    reflection: "What was the first sign that a disagreement was starting to feel like a contest of wills?",
   },
   "mercury-jupiter": {
     title: "Ideas and optimism",
     pattern: "Conversation expands. You make each other think bigger.",
     gift: "You can turn a small idea into a shared adventure.",
     friction: "Enthusiasm can outrun detail. Put one person in charge of the practical check.",
+    reflection: "Which exciting idea did you start counting on before the details were clear?",
   },
   "mercury-saturn": {
     title: "Words and precision",
     pattern: "Communication is careful, specific, and sometimes slower than the feeling.",
     gift: "You can say the thing that other people avoid.",
     friction: "Precision can land as criticism. Lead with warmth, then the correction.",
+    reflection: "What did you find yourself rehearsing because you expected to be corrected?",
   },
   "sun-venus": {
     title: "Warmth and admiration",
     pattern: "You genuinely like each other's style. Affection is visible.",
     gift: "You can make each other feel admired, not just loved.",
     friction: "Pleasantness can paper over the harder conversation. Don't mistake harmony for agreement.",
+    reflection: "Was there a subject you avoided to keep things easy between you?",
   },
   "moon-venus": {
     title: "Softness and affection",
     pattern: "Care and affection move together. Tenderness is part of the bond's language.",
     gift: "You can create a private world that feels good to come home to.",
     friction: "Comfort can become avoidance. Let the difficult feeling in before it gets loud.",
+    reflection: "Which uncomfortable feeling came back after a reassuring moment had passed?",
   },
   "sun-mars": {
     title: "Spark and direction",
     pattern: "A playful challenge can get both of you moving, from signing up for a run to taking the first step on a project.",
     gift: "An enthusiastic “I’ll go with you” can make a daunting first step feel possible.",
     friction: "A suggestion can sound like a dare. Ask if they want encouragement before pushing them to try again.",
+    reflection: "Think of a time you were encouraged to take a risk. How free did you feel to say no?",
   },
   "moon-mars": {
     title: "Feeling and reaction",
     pattern: "Emotions move quickly into action. The bond has a short fuse and a warm center.",
     gift: "You can respond to each other fast and make the other feel seen.",
     friction: "Reactivity can outrun understanding. Put a pause between the feeling and the move.",
+    reflection: "What did you need in the few seconds between feeling hurt and reacting?",
   },
   "mercury-moon": {
     title: "Words and feelings",
     pattern: "Thinking and feeling are closely linked. Conversation can be soothing or sharp.",
     gift: "You can put words to what the other is feeling.",
     friction: "Analysis can replace listening. Ask whether the other wants a solution or company.",
+    reflection: "When you were upset, did advice help, or did you want a little more time to be heard?",
   },
   "mercury-sun": {
     title: "Voice and identity",
     pattern: "One of you puts the other's identity into words. Recognition is part of the attraction.",
     gift: "You can help each other feel understood and articulate.",
     friction: "One voice can dominate the story. Leave space for the other's version.",
+    reflection: "What would you change about the way your side of the story was told?",
   },
   "jupiter-jupiter": {
     title: "Shared horizon",
     pattern: "You share a sense of what a good life looks like, or you enjoy arguing about it.",
     gift: "You can grow in the same direction without becoming the same person.",
     friction: "Shared optimism can miss the details. Make room for the realistic voice.",
+    reflection: "Which practical detail mattered more than you expected when you imagined a future together?",
   },
 };
 
@@ -320,6 +287,7 @@ function pairTheme(aspect: SynastryAspect) {
       title: `${aspect.aLabel} and ${aspect.bLabel}`,
       pattern: "Notice who makes the first move when a plan changes and who waits to see what the other wants.",
       gift: "A small change of plan can give you a chance to surprise each other with a thoughtful alternative.",
+      reflection: "When plans changed, how often did your own preference get a say?",
       friction: "If you keep having the same debate, take turns naming the one thing each of you wants to protect.",
     }
   );
@@ -354,13 +322,17 @@ export function buildDimensions(scores: Scores, aspects: SynastryAspect[]): Dime
   return DIMENSION_ORDER.map((key) => {
     const score = scores[key];
     const b = band(score);
-    const aspect = dimensionAspect(aspects, key);
-    const bridge = aspect ? ` ${aspectSentence(aspect)}.` : "";
+    const basis = explainScore(key, aspects);
+    // Older orders may have used different rules. Only attach a matching calculation.
+    const contributions = basis.score === score ? basis.contributions : undefined;
     return {
       key,
       label: DIMENSION_LABELS[key],
       score,
-      explanation: `${EXPLANATIONS[key][b]}${bridge}`,
+      contributions,
+      explanation: contributions?.length === 0
+        ? "No angle matched this theme. The suggestion below is a general reflection prompt."
+        : EXPLANATIONS[key][b],
       advice: ADVICE[key][b],
     };
   });
@@ -376,13 +348,14 @@ export function buildReportAspects(aspects: SynastryAspect[]): ReportAspect[] {
       pattern: pair.pattern,
       gift: pair.gift || toneGift(aspect.tone),
       friction: pair.friction || toneFriction(aspect.tone),
+      reflection: pair.reflection,
       uncertain: (aspect.stability ?? 1) < 1,
     };
   });
 }
 
 export function buildActions(scores: Scores, dimensions: Dimension[]): string[] {
-  const lowest = [...dimensions].sort((a, b) => a.score - b.score).slice(0, 2);
+  const lowest = dimensions.filter(d => !scores.unmatched?.includes(d.key)).sort((a, b) => a.score - b.score).slice(0, 2);
   const actions = lowest.map((d) => d.advice);
   const extra =
     scores.attraction >= 78
@@ -410,7 +383,9 @@ const QUESTIONS: Record<DimensionKey, string> = {
 };
 
 function rankedDimensions(scores: Scores) {
-  return [...DIMENSION_ORDER].sort((a, b) => scores[b] - scores[a]);
+  const sorted = [...DIMENSION_ORDER].sort((a, b) => scores[b] - scores[a]);
+  const matched = sorted.filter(key => !scores.unmatched?.includes(key));
+  return matched.length ? matched : sorted;
 }
 
 export function buildTheme(scores: Scores, aspects: SynastryAspect[]) {
@@ -455,7 +430,7 @@ export function buildTemplateReport(
   aspects: SynastryAspect[],
   scores: Scores,
 ): ReportData {
-  const dimensions = buildDimensions(scores, aspects);
+  const dimensions = buildDimensions(scores, computeSynastry(chartA, chartB));
   const theme = buildTheme(scores, aspects);
   const reportAspects = buildReportAspects(aspects);
 

@@ -36,7 +36,7 @@ function build() {
   const allAspects = computeSynastry(chartA, chartB);
   const aspects = topAspects(allAspects, 3);
   const scores = scoreDimensions(allAspects);
-  const report = personalize(buildTemplateReport(chartA, chartB, aspects, scores), "curious");
+  const report = personalize(buildTemplateReport(chartA, chartB, aspects, scores), "curious", maya.date, theo.date);
   return { chartA, chartB, aspects, scores, report };
 }
 

@@ -7,10 +7,12 @@ export function CheckoutButton({
   orderId,
   token,
   priceLabel,
+  permissionRecorded = false,
 }: {
   orderId: string;
   token: string;
   priceLabel: string;
+  permissionRecorded?: boolean;
 }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -33,7 +35,7 @@ export function CheckoutButton({
           orderId,
           token,
           email: email || undefined,
-          thirdPartyConsent: fields.has("thirdPartyConsent"),
+          thirdPartyConsent: permissionRecorded || fields.has("thirdPartyConsent"),
           immediateDeliveryConsent: fields.has("immediateDeliveryConsent"),
         }),
       });
@@ -54,7 +56,7 @@ export function CheckoutButton({
     <form className="mt-4" onSubmit={startCheckout} onChange={() => setError("")}>
       <fieldset disabled={loading} className="min-w-0 space-y-3 text-sm leading-5 text-ink/90">
         <legend className="sr-only">Confirm before checkout</legend>
-        <label className="flex min-h-11 cursor-pointer items-start gap-3">
+        {!permissionRecorded && <label className="flex min-h-11 cursor-pointer items-start gap-3">
           <input
             type="checkbox"
             name="thirdPartyConsent"
@@ -72,7 +74,7 @@ export function CheckoutButton({
             </a>
             .
           </span>
-        </label>
+        </label>}
 
         <label className="flex min-h-11 cursor-pointer items-start gap-3">
           <input

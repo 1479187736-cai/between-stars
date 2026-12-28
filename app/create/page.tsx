@@ -22,11 +22,12 @@ export default function CreatePage() {
               See where you click and clash
             </h1>
             <p className="mt-4 max-w-xl text-base leading-relaxed text-muted">
-              Compare two birth charts for your relationship type and two free scores. Add both birth cities to place the planets in local time. Birth times and nicknames are optional.
+              Get two free scores from your birth charts. Add both birth cities so we can use local time. Birth times and nicknames are optional.
             </p>
           </div>
 
-          <a className="mt-4 inline-block text-sm text-wine underline underline-offset-4" href="/#reading">Only know their birthday? Try the Sun sign reading</a>
+          <a className="mt-4 inline-block text-sm text-wine underline underline-offset-4" href="/relationships#reading">Only know their birthday? Try the Sun sign reading</a>
+          <a className="mt-2 block w-fit text-sm text-wine underline underline-offset-4" href="/compatibility">Missing a year or city? Compare signs instead</a>
           <div className="mt-7 md:mt-10">
             <BirthForm />
           </div>

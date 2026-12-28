@@ -232,10 +232,11 @@ type VisitorRow = {
   steps: number;
 };
 
-const attemptSteps = TRAFFIC_STEPS.quick_start | TRAFFIC_STEPS.moon_start | TRAFFIC_STEPS.quiz_start |
-  TRAFFIC_STEPS.zodiac_start | TRAFFIC_STEPS.form_start;
-const resultSteps = TRAFFIC_STEPS.quick_result | TRAFFIC_STEPS.moon_result | TRAFFIC_STEPS.quiz_result |
-  TRAFFIC_STEPS.zodiac_result | TRAFFIC_STEPS.preview_view;
+// Each event occupies a distinct bit. Addition preserves higher bits in JS numbers.
+const attemptSteps = TRAFFIC_STEPS.quick_start + TRAFFIC_STEPS.moon_start + TRAFFIC_STEPS.quiz_start +
+  TRAFFIC_STEPS.zodiac_start + TRAFFIC_STEPS.form_start + TRAFFIC_STEPS.portrait_start;
+const resultSteps = TRAFFIC_STEPS.quick_result + TRAFFIC_STEPS.moon_result + TRAFFIC_STEPS.quiz_result +
+  TRAFFIC_STEPS.zodiac_result + TRAFFIC_STEPS.preview_view + TRAFFIC_STEPS.portrait_result;
 const engagementColumns = `
   COUNT(CASE WHEN steps & ${attemptSteps} THEN 1 END) AS attempts,
   COUNT(CASE WHEN steps & ${resultSteps} THEN 1 END) AS results
@@ -249,6 +250,10 @@ export function trafficOverview(from: string, to: string) {
   const columns = Object.entries(TRAFFIC_STEPS).map(([name, bit]) => `COUNT(CASE WHEN steps & ${bit} THEN 1 END) AS ${name}`);
   const steps = TRAFFIC_STEPS;
   const overlaps = {
+    portraitStarted: steps.portrait_view + steps.portrait_start,
+    portraitCompleted: steps.portrait_start + steps.portrait_result,
+    portraitExplored: steps.portrait_result + steps.portrait_explore,
+    portraitShared: steps.portrait_result + steps.portrait_share,
     completed: steps.quick_start | steps.quick_result,
     continued: steps.quick_result | steps.create_view,
     shared: steps.quick_result | steps.quick_share,
@@ -261,8 +266,18 @@ export function trafficOverview(from: string, to: string) {
     SELECT COUNT(*) AS visits, COUNT(first_seen_at) AS detailed, ${engagementColumns}, ${columns.join(", ")}
     FROM daily_visitors WHERE ${filter}
   `).get(from, to) as Record<keyof typeof TRAFFIC_STEPS | keyof typeof overlaps | "visits" | "detailed" | "attempts" | "results", number>;
-  const previews = database.prepare("SELECT COUNT(*) AS count FROM orders WHERE created_at >= ? AND created_at < ?")
-    .get(start.toISOString(), end.toISOString()) as { count: number };
+  // Group by the preview's creation date. Later refunds change this cohort's current conversion.
+  const orders = database.prepare(`
+    SELECT COUNT(*) AS previews,
+           COUNT(*) FILTER (WHERE payment_mode = 'waffo') AS live,
+           COUNT(*) FILTER (WHERE payment_mode = 'waffo' AND status IN ('paid', 'generating', 'ready', 'failed')) AS paid,
+           COUNT(*) FILTER (WHERE payment_mode = 'waffo' AND status = 'ready') AS delivered,
+           COUNT(*) FILTER (WHERE payment_mode = 'waffo' AND status = 'refunded') AS refunded,
+           COUNT(*) FILTER (WHERE payment_mode = 'waffo' AND status = 'disputed') AS disputed
+    FROM orders WHERE created_at >= ? AND created_at < ?
+  `).get(start.toISOString(), end.toISOString()) as {
+    previews: number; live: number; paid: number; delivered: number; refunded: number; disputed: number;
+  };
   const entries = database.prepare(`
     SELECT day, first_seen_at, country, source, campaign, device, landing, referrer, steps
     FROM daily_visitors WHERE ${filter}
@@ -270,6 +285,7 @@ export function trafficOverview(from: string, to: string) {
   `).all(from, to) as VisitorRow[];
   const sources = database.prepare(`
     SELECT source, campaign, COUNT(*) AS visits, ${engagementColumns},
+           COUNT(CASE WHEN steps & ${TRAFFIC_STEPS.portrait_result} THEN 1 END) AS portraits,
            COUNT(CASE WHEN steps & ${TRAFFIC_STEPS.quick_result} THEN 1 END) AS readings,
            COUNT(CASE WHEN steps & ${TRAFFIC_STEPS.form_start} THEN 1 END) AS starts,
            COUNT(CASE WHEN steps & ${TRAFFIC_STEPS.preview_view} THEN 1 END) AS previews,
@@ -277,7 +293,7 @@ export function trafficOverview(from: string, to: string) {
            COUNT(CASE WHEN steps & ${TRAFFIC_STEPS.report_view} THEN 1 END) AS reports
     FROM daily_visitors WHERE ${filter} GROUP BY source, campaign
     ORDER BY visits DESC, source, campaign LIMIT 20
-  `).all(from, to) as { source: string | null; campaign: string | null; visits: number; attempts: number; results: number; readings: number; starts: number; previews: number; checkouts: number; reports: number }[];
+  `).all(from, to) as { source: string | null; campaign: string | null; visits: number; attempts: number; results: number; portraits: number; readings: number; starts: number; previews: number; checkouts: number; reports: number }[];
   const regions = database.prepare(`
     SELECT country, COUNT(*) AS visits FROM daily_visitors WHERE ${filter}
     GROUP BY country ORDER BY visits DESC, country LIMIT 10
@@ -286,7 +302,7 @@ export function trafficOverview(from: string, to: string) {
     SELECT name, SUM(count) AS total FROM events WHERE day BETWEEN ? AND ? GROUP BY name
   `).all(from, to) as { name: string; total: number }[];
   const events = new Map(totals.map(({ name, total }) => [name, total]));
-  return { counts, previews: previews.count, entries, sources, regions, events };
+  return { counts, previews: orders.previews, orders, entries, sources, regions, events };
 }
 
 export type PromotionTraffic = { visits: number; attempts: number; results: number; checkouts: number };

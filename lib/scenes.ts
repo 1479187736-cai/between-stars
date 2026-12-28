@@ -16,7 +16,7 @@ export const scenes: Record<
     insight: string;
     prompt: string;
     preview: string;
-    actions: [string, string, string];
+    action: string;
     cta: string;
   }
 > = {
@@ -27,12 +27,8 @@ export const scenes: Record<
     question: "What comes naturally, and what takes practice?",
     insight: "Think about a recent moment when you felt in sync. What made that moment easy to repeat?",
     prompt: "Name one moment you felt understood.",
-    preview: "Which part of that moment could you repeat?",
-    actions: [
-      "Describe the last time you felt understood.",
-      "Name one difference you enjoy.",
-      "Ask for one small change this week.",
-    ],
+    preview: "Think of the last time something similar happened. What surprised you about the way you each responded?",
+    action: "Name a difference you enjoy. Tell them about one time it made an ordinary day more interesting.",
     cta: "See where we click and clash",
   },
   crush: {
@@ -44,11 +40,7 @@ export const scenes: Record<
     prompt: "Next time you talk, follow up on a detail they shared. Do they get curious about you, too?",
     preview:
       "Instead of rereading a reply, notice who starts the next conversation. One quiet day is not a verdict.",
-    actions: [
-      "Write down one thing they actually did and one thing you hope it meant.",
-      "If it feels right, offer one specific, low-pressure invitation. Make it easy to decline.",
-      "Notice whether they make room for you too. A clear no is an answer, not a puzzle.",
-    ],
+    action: "Write down one thing they actually did and one thing you hope it meant.",
     cta: "Explore our chemistry",
   },
   complicated: {
@@ -61,11 +53,7 @@ export const scenes: Record<
     prompt: "Finish the sentence “I thought we had agreed to…” What words did you both actually use?",
     preview:
       "Pick one blurry expectation. Try asking, “When we make plans for the weekend, what can each of us count on?”",
-    actions: [
-      "Finish this privately: “I’m happy with this arrangement if…”",
-      "Ask what staying in touch means to each of you on a busy week.",
-      "Choose a date to check whether the current arrangement still works for you.",
-    ],
+    action: "Finish this privately. “I’m happy with this arrangement if…”",
     cta: "Compare closeness and expectations",
   },
   together: {
@@ -77,11 +65,7 @@ export const scenes: Record<
       "Think of the last busy week. Which small gesture made a bigger difference than a grand plan would have?",
     prompt: "Think of a small task they took off your plate. Tell them exactly what that freed you up to do.",
     preview: "Compare your answers to “After a long day, would you rather talk first or have a little quiet?”",
-    actions: [
-      "Choose a ten-minute ritual that fits both schedules.",
-      "Trade one example each of support that felt especially welcome.",
-      "After a week, ask which part of the routine felt natural and which felt forced.",
-    ],
+    action: "Trade one example each of support that felt especially welcome this week.",
     cta: "Explore our everyday rhythm",
   },
   ex: {
@@ -95,11 +79,7 @@ export const scenes: Record<
       "Write down a part of yourself that came alive back then. Where else could you make room for it this week?",
     preview:
       "Write down one thing you miss and one reason distance might still matter. You can hold both at once.",
-    actions: [
-      "Name the feeling you miss most. Write down one place outside this relationship where you have felt it too.",
-      "Put a favorite memory beside one need that went unmet. Give both the same space on the page.",
-      "Make a plan for the next moment you want to reach out: draft a note you don’t send, or call a trusted friend.",
-    ],
+    action: "If you feel the urge to reach out, draft an unsent note or call a friend you trust.",
     cta: "Explore what made it hard to let go",
   },
   again: {
@@ -112,11 +92,7 @@ export const scenes: Record<
     prompt: "Think of the last reunion. What was different a week later, after the relief had worn off?",
     preview:
       "Write down the first sign that the old pattern is starting. What would help you pause before repeating it?",
-    actions: [
-      "Map the last loop in three lines: what happened, how you reacted, what stayed unresolved.",
-      "Decide which boundary you need even when things feel good again.",
-      "Look for a change you can observe over time rather than a promise made in the heat of a reunion.",
-    ],
+    action: "Decide which boundary you need even when things feel good again.",
     cta: "Look closer at the pattern",
   },
 };

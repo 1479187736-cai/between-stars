@@ -45,10 +45,10 @@ const cardCopy: Record<DimensionKey, { strength: string; growth: string; questio
 };
 
 function getHighlights(report: ReportData) {
-  const { points: [strength, growth], contrast, profile } = chartReading(report.scores);
+  const { points: [strength, growth], contrast } = chartReading(report.scores);
   const even = !contrast;
   if (report.scene === "ex" || report.scene === "crush") {
-    return { strength, growth, even, insight: profile.line, storyTitle: profile.line, question: scenes[report.scene].question };
+    return { strength, growth, even, insight: report.share.summary, storyTitle: report.share.summary, question: scenes[report.scene].question };
   }
   const firstContact = report.aspects.find((aspect) => !aspect.uncertain);
   // Use a complete thought, or fall back to copy for the actual leading dimension.

@@ -5,35 +5,97 @@ import { track } from "@/lib/track";
 import { drawMoon } from "@/lib/moon-art";
 import type { BirthMoon } from "@/lib/moon";
 type Card = {
-  kind: "quick" | "zodiac" | "quiz" | "moon" | "chart";
+  kind: "quick" | "zodiac" | "quiz" | "portrait" | "moon" | "chart";
   title: string;
   subtitle: string;
   message: string;
+  hue?: number;
   moons?: [BirthMoon, BirthMoon];
-  tint?: string;
   mark?: string;
   points?: { label: string; score: number }[];
 };
 const formats = { "4:5": 1350, "9:16": 1920, "1:1": 1080 };
 const themes = { Rose: "#fff4f3", Midnight: "#12112970", Merlot: "#580d29b8", Evergreen: "#003d3dc4" };
 
-async function cardImage(card: Card, height: number, theme: keyof typeof themes) {
+const personalThemes = { Lilac: "#c8b3ff", Candy: "#ffb6d5", Mint: "#9feacb" };
+type Theme = keyof typeof themes | keyof typeof personalThemes;
+
+async function asset(name: string) {
+  const img = new Image();
+  img.src = `/${name}.webp`;
+  await img.decode();
+  return img;
+}
+
+async function drawPortrait(ctx: CanvasRenderingContext2D, card: Card, height: number, color: string) {
+  const [art, glint] = await Promise.all([
+    asset(card.kind === "quiz" ? "pop-heart" : "pop-star"),
+    asset("pop-glint"),
+    document.fonts.ready,
+  ]);
+  const font = getComputedStyle(document.documentElement).getPropertyValue("--font-sans");
+  const gradient = ctx.createLinearGradient(0, 0, 320, height);
+  gradient.addColorStop(0, "#fffbf9");
+  gradient.addColorStop(.43, color);
+  gradient.addColorStop(1, "#fffaff");
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, 1080, height);
+  ctx.save();
+  ctx.translate(540, height * .29);
+  ctx.rotate(.16);
+  const width = Math.min(height * .32, 550);
+  const artHeight = width * art.naturalHeight / art.naturalWidth;
+  ctx.filter = "hue-rotate(" + (card.hue ?? 0) + "deg)";
+  ctx.drawImage(art, -width / 2, -artHeight / 2, width, artHeight);
+  ctx.restore();
+  ctx.drawImage(glint, 123, height * .17, 150, 150);
+  ctx.drawImage(glint, 794, height * .32, 110, 110);
+  ctx.fillStyle = "#17141f";
+  ctx.textAlign = "center";
+  ctx.font = "800 42px " + font;
+  ctx.fillText("Between Stars", 540, height * .09);
+  ctx.letterSpacing = "-4px";
+  ctx.font = "830 88px " + font;
+  ctx.fillText(card.title, 540, height * .55, 946);
+  ctx.letterSpacing = "0px";
+  ctx.font = "620 39px " + font;
+  ctx.fillText(card.subtitle, 540, height * .62, 925);
+  ctx.fillStyle = "#302538";
+  const lines = [""];
+  ctx.font = "500 42px " + font;
+  for (const word of card.message.split(" ")) {
+    const next = (lines[lines.length - 1] + " " + word).trim();
+    if (ctx.measureText(next).width > 885) lines.push(word);
+    else lines[lines.length - 1] = next;
+  }
+  const lineHeight = Math.min(56, height * .215 / lines.length);
+  ctx.font = "500 " + Math.round(lineHeight * .76) + "px " + font;
+  lines.forEach((line, i) => ctx.fillText(line, 540, height * .765 + (i - (lines.length - 1) / 2) * lineHeight));
+  ctx.font = "650 32px " + font;
+  ctx.fillText("betweenstars.cc", 540, height * .94);
+}
+
+async function cardImage(card: Card, height: number, theme: Theme) {
   const canvas = document.createElement("canvas");
   canvas.width = 1080;
   canvas.height = height;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Canvas unavailable");
+  if (theme === "Lilac" || theme === "Candy" || theme === "Mint") {
+    await drawPortrait(ctx, card, height, personalThemes[theme]);
+  } else {
+    await drawPair(ctx, card, height, theme);
+  }
+  return new Promise<Blob>((resolve, reject) =>
+    canvas.toBlob((blob) => (blob ? resolve(blob) : reject()), "image/png"),
+  );
+}
+
+async function drawPair(ctx: CanvasRenderingContext2D, card: Card, height: number, theme: keyof typeof themes) {
   const rose = theme === "Rose";
   const layers = [rose ? "glass-orbit" : "celestial-sky"];
-  if (card.kind === "moon" || card.kind === "quiz") layers.push(card.kind === "moon" ? "luna" : "quiz");
-  const [sky, art] = await Promise.all(
-    layers.map(async (name) => {
-      const img = new Image();
-      img.src = `/${name}.webp`;
-      await img.decode();
-      return img;
-    }),
-  );
+  if (card.moons) layers.push("luna");
+  const [sky, art] = await Promise.all(layers.map(asset));
   await document.fonts.ready;
   const serif = getComputedStyle(document.documentElement).getPropertyValue("--font-serif");
   if (rose) {
@@ -41,7 +103,7 @@ async function cardImage(card: Card, height: number, theme: keyof typeof themes)
     ctx.fillRect(0, 0, 1080, height);
   } else {
     ctx.drawImage(sky, 0, 0, 1080, height);
-    ctx.fillStyle = theme === "Midnight" && card.tint ? card.tint : themes[theme];
+    ctx.fillStyle = themes[theme];
     ctx.fillRect(0, 0, 1080, height);
     ctx.strokeStyle = "#eacc9b88";
     ctx.strokeRect(38, 38, 1004, height - 76);
@@ -94,10 +156,6 @@ async function cardImage(card: Card, height: number, theme: keyof typeof themes)
       ctx.fillStyle = accent;
       ctx.fillText(point.label, x, y + 96, 395);
     });
-  } else {
-    const ratio = art.naturalWidth / art.naturalHeight;
-    const h = Math.min(380, height * 0.29);
-    ctx.drawImage(art, 540 - (h * ratio) / 2, y - h / 2, h * ratio, h);
   }
   ctx.fillStyle = ink;
   ctx.font = `600 93px ${serif}, Georgia, serif`;
@@ -124,9 +182,6 @@ async function cardImage(card: Card, height: number, theme: keyof typeof themes)
   ctx.font = "29px sans-serif";
   ctx.fillStyle = accent;
   ctx.fillText("betweenstars.cc", 540, height * 0.92);
-  return new Promise<Blob>((resolve, reject) =>
-    canvas.toBlob((blob) => (blob ? resolve(blob) : reject()), "image/png"),
-  );
 }
 
 export function ShareCard(card: Card) {
@@ -134,7 +189,10 @@ export function ShareCard(card: Card) {
   const [open, setOpen] = useState(false);
   const [height, setHeight] = useState(1350);
   const supportsRose = card.kind === "quick" || card.kind === "chart";
-  const [theme, setTheme] = useState<keyof typeof themes>(supportsRose ? "Rose" : "Midnight");
+  const personal = card.kind === "portrait" || card.kind === "quiz";
+  const palette = personal ? personalThemes : themes;
+  const initialTheme = card.kind === "quiz" ? "Candy" : "Lilac";
+  const [theme, setTheme] = useState<Theme>(personal ? initialTheme : supportsRose ? "Rose" : "Midnight");
   const [image, setImage] = useState<{ file: File; url: string }>();
   const [error, setError] = useState(false);
   const data = JSON.stringify(card);
@@ -212,9 +270,9 @@ export function ShareCard(card: Card) {
           <select
             aria-label="Color theme"
             value={theme}
-            onChange={(e) => setTheme(e.target.value as keyof typeof themes)}
+            onChange={(e) => setTheme(e.target.value as Theme)}
           >
-            {Object.keys(themes).filter((name) => supportsRose || name !== "Rose").map((t) => (
+            {Object.keys(palette).filter((name) => supportsRose || name !== "Rose").map((t) => (
               <option key={t}>{t}</option>
             ))}
           </select>

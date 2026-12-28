@@ -1,6 +1,6 @@
 import { Body, Illumination, MoonPhase } from "astronomy-engine";
 
-const phases = ["New moon", "Waxing crescent", "First quarter", "Waxing gibbous", "Full moon", "Waning gibbous", "Last quarter", "Waning crescent"];
+export const phases = ["New moon", "Waxing crescent", "First quarter", "Waxing gibbous", "Full moon", "Waning gibbous", "Last quarter", "Waning crescent"] as const;
 
 export function birthMoon(date: string) {
   const noon = new Date(date + "T12:00:00Z");

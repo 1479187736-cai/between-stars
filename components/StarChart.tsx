@@ -1,7 +1,6 @@
 import type { CSSProperties } from "react";
 import type { NatalChart, SynastryAspect } from "@/lib/types";
 
-const PLANETS = ["sun", "moon", "mercury", "venus", "mars", "jupiter", "saturn"] as const;
 const INK = "#1E1B18";
 const PAPER = "#FBF7EF";
 const GOLD = "#B08A54";
@@ -129,8 +128,8 @@ export function StarChart({
 
       {charts.map(({ chart, cx, label }) => (
         <g key={label}>
-          {PLANETS.map((key) => {
-            const p = point(chart.placements[key]?.longitude ?? 0, 130, cx, 185);
+          {Object.values(chart.placements).map(({ key, longitude }) => {
+            const p = point(longitude, 130, cx, 185);
             return label === "A" ? (
               <circle key={key} cx={p.x} cy={p.y} r="3.4" fill={INK} />
             ) : (
@@ -243,8 +242,8 @@ export function ImageStarChart({
       ))}
 
       {charts.flatMap(({ chart, cx, label }) =>
-        PLANETS.map((key) => {
-          const p = point(chart.placements[key]?.longitude ?? 0, 130, cx, 185);
+        Object.values(chart.placements).map(({ key, longitude }) => {
+          const p = point(longitude, 130, cx, 185);
           return (
             <div
               key={`${label}-${key}`}

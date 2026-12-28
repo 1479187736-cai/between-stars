@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import clsx from "clsx";
 import { scenes, sceneKeys, sceneForTopic, sceneOrDefault, type Scene } from "@/lib/scenes";
 import { getTopic, type Topic } from "@/lib/topics";
-import { isRealDate } from "@/lib/birth-date";
+import { birthdayISO, displayBirthday, isRealDate, usesDayFirst } from "@/lib/birth-date";
 import { track } from "@/lib/track";
 
 type City = {
@@ -38,11 +38,10 @@ const emptyPerson: PersonForm = {
 const inputClass =
   "w-full border-0 border-b border-ink/20 bg-transparent px-0 py-3 font-sans text-base text-ink placeholder:text-muted/50 focus:border-wine focus:outline-none focus:ring-0";
 
-// A plain text field keeps the placeholder in English on every browser: a
-// native date input renders "年/月/日" for visitors whose browser is Chinese.
-function formatDateInput(raw: string) {
-  const digits = raw.replace(/\D/g, "").slice(0, 8);
-  return [digits.slice(0, 4), digits.slice(4, 6), digits.slice(6, 8)].filter(Boolean).join("-");
+// Keep ISO in saved drafts and API payloads. Incomplete edits stay in the input format.
+function formatDateInput(raw: string, dayFirst: boolean) {
+  const value = displayBirthday(raw, dayFirst);
+  return birthdayISO(value, dayFirst) || value;
 }
 
 function CityField({
@@ -231,6 +230,8 @@ function PersonFields({
   onChange: (person: PersonForm) => void;
   errors: Record<string, string>;
 }) {
+  const [dayFirst, setDayFirst] = useState(false);
+  useEffect(() => setDayFirst(usesDayFirst(navigator.language)), []);
   const prefix = index === 1 ? "a" : "b";
   const label = index === 1 ? "You" : "Your person";
 
@@ -265,12 +266,12 @@ function PersonFields({
               type="text"
               inputMode="numeric"
               autoComplete="off"
-              placeholder="YYYY-MM-DD"
+              placeholder={dayFirst ? "DD/MM/YYYY" : "MM/DD/YYYY"}
               maxLength={10}
               className={inputClass}
-              value={person.date}
+              value={displayBirthday(person.date, dayFirst)}
               aria-invalid={Boolean(errors[`${prefix}Date`])}
-              onChange={(event) => onChange({ ...person, date: formatDateInput(event.target.value) })}
+              onChange={(event) => onChange({ ...person, date: formatDateInput(event.target.value, dayFirst) })}
             />
             {errors[`${prefix}Date`] ? <p className="mt-1.5 text-xs text-wine">{errors[`${prefix}Date`]}</p> : null}
           </div>
@@ -328,6 +329,7 @@ export function BirthForm() {
   const router = useRouter();
   const [a, setA] = useState<PersonForm>(emptyPerson);
   const [b, setB] = useState<PersonForm>(emptyPerson);
+  const [permission, setPermission] = useState(false);
   const [showErrors, setShowErrors] = useState(false);
   const [serverError, setServerError] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -390,6 +392,7 @@ export function BirthForm() {
       if (person.timeKnown && !person.time) next[`${prefix}Time`] = "Add a birth time or turn off the optional time field.";
       if (!person.city) next[`${prefix}City`] = "Select a birth city from the list.";
     }
+    if (!permission) next.permission = "Confirm permission before sharing birth details.";
     return next;
   }
 
@@ -419,7 +422,7 @@ export function BirthForm() {
     const first = Object.keys(fieldErrors)[0];
     if (first) {
       setShowErrors(true);
-      document.getElementById(`${first[0]}-${first.slice(1).toLowerCase()}`)?.focus();
+      document.getElementById(first === "permission" ? first : `${first[0]}-${first.slice(1).toLowerCase()}`)?.focus();
       track("form_invalid");
       return;
     }
@@ -430,6 +433,7 @@ export function BirthForm() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          thirdPartyConsent: permission,
           scene, topic: scenes[scene].topic,
           personA: payload(a, "You"),
           personB: payload(b, "Your person"),
@@ -477,6 +481,14 @@ export function BirthForm() {
         <PersonFields index={2} person={b} onChange={setB} errors={errors} />
       </div>
 
+      <label className="mt-6 flex min-h-11 cursor-pointer items-start gap-3 text-sm leading-6">
+        <input id="permission" type="checkbox" required checked={permission} className="mt-0.5 h-5 w-5 shrink-0 accent-wine"
+          aria-invalid={Boolean(errors.permission)} onChange={event => setPermission(event.target.checked)} />
+        <span>I have permission to use their birth details for this reading. Both sets of details go to Between Stars to calculate the charts.{" "}
+          <a className="text-wine underline underline-offset-4" href="/privacy" target="_blank">Privacy policy</a>
+        </span>
+      </label>
+      {errors.permission && <p className="text-sm text-wine">{errors.permission}</p>}
       {message ? (
         <div role="alert" className="mt-6 border border-wine/30 bg-blush/40 px-4 py-3 text-sm text-wine">
           {message}

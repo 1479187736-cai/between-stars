@@ -1,3 +1,4 @@
+import { solarSign } from "./birthday-reading";
 import type { DimensionKey, Scores } from "./types";
 
 // These are editorial archetypes, not predictions or additional chart scores.
@@ -136,10 +137,17 @@ const quickMap: (keyof typeof types)[][] = [
   ["almost", "almost", "almost", "almost"],
   ["contrast", "contrast", "contrast", "contrast"],
 ];
-export function signType(a: number, b: number) {
+const elements = ["Fire", "Earth", "Air", "Water"];
+
+export function signBasis(a: number, b: number) {
   const d = Math.abs(a - b);
   const start = d > 6 ? Math.max(a, b) : Math.min(a, b);
-  return types[quickMap[Math.min(d, 12 - d)][start % 4]];
+  const steps = Math.min(d, 12 - d);
+  return { steps, element: elements[start % 4], start, profile: types[quickMap[steps][start % 4]] };
+}
+
+export function signType(a: number, b: number) {
+  return signBasis(a, b).profile;
 }
 
 const dimensions: Record<DimensionKey, [string, string]> = {
@@ -150,34 +158,25 @@ const dimensions: Record<DimensionKey, [string, string]> = {
   emotional: ["Emotional connection", "recognizing what the other person needs"],
   longTerm: ["Long-term rhythm", "making everyday life fit together"],
 };
-function chartType(s: Scores, high: DimensionKey, low: DimensionKey, gap: number) {
-  if (s[high] < 60) return types.parallel;
-  if (gap < 12) return s.emotional >= 75 && s.conflict >= 70 ? types.haven : types.contrast;
-  if (high === "attraction" && s.attraction < 75) return types.slow;
-  if (high === "attraction" && low === "conflict" && s.conflict < 75) return types.magnetic;
-  if (high === "attraction" && low === "longTerm") return types.fire;
-  if (high === "attraction") return types.spark;
-  if (high === "intimacy" && low === "communication") return types.almost;
-  if (low === "longTerm") return types.parallel;
-  if (low === "conflict" || low === "intimacy") return types.pull;
-  if (high === "communication") return types.friends;
-  if (high === "longTerm") return low === "attraction" ? types.slow : types.quiet;
-  if (high === "emotional" && s.conflict >= 70) return types.haven;
-  return high === "emotional" ? types.mirror : types.quiet;
+// Keep the birthday label independent of the six chart scores, including on cusp dates.
+export function birthdayType(first: string, second: string) {
+  return signType(solarSign(first).index, solarSign(second).index);
 }
+
 export function chartReading(scores: Scores) {
   const sorted = (Object.keys(dimensions) as DimensionKey[]).sort((a, b) => scores[b] - scores[a]);
-  const [high, runner] = sorted;
-  const low = sorted[sorted.length - 1];
+  const matched = sorted.filter(key => !scores.unmatched?.includes(key));
+  const ranked = matched.length >= 2 ? matched : sorted;
+  const [high, runner] = ranked;
+  const low = ranked[ranked.length - 1];
   const gap = scores[high] - scores[low];
   const contrast = gap >= 12;
   const other = contrast ? low : runner;
-  const profile = chartType(scores, high, low, gap);
   const points = [high, other].map((key) => ({ key, label: dimensions[key][0], score: scores[key] }));
   const a = dimensions[high][1],
     b = dimensions[other][1];
   const insight = contrast
     ? `In this reading, ${a} may come more naturally than ${b}.`
     : `Your scores sit close together. Notice how ${a} goes hand in hand with ${b}.`;
-  return { profile, contrast, points, insight, high, other };
+  return { contrast, points, insight, high, other };
 }

@@ -6,6 +6,8 @@ import "./globals.css";
 import "./sky.css";
 import "./collection.css";
 import "./connections.css";
+import "./portrait.css";
+import "./love.css";
 
 const serif = Cormorant_Garamond({
   subsets: ["latin"],
@@ -24,12 +26,12 @@ const sans = Inter({
 export const metadata: Metadata = {
   metadataBase: new URL(appUrl()),
   title: {
-    default: "Between Stars — Free Relationship Type Test by Birthday",
+    default: "Between Stars — Free Astrology Compatibility by Birthday",
     template: "%s · Between Stars",
   },
   description:
-    "Discover your relationship type with two birthdays. Share a free Sun sign card or add birth cities to see where you click and clash.",
-  keywords: ["synastry", "birth chart compatibility", "relationship astrology", "couples report"],
+    "Compare two birthdays for a free relationship reading. See what draws you together, how the astrology works and what to try next.",
+  keywords: ["personal astrology", "birth moon phase", "love personality quiz", "birth chart compatibility"],
   openGraph: {
     type: "website",
     siteName: "Between Stars",

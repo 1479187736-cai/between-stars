@@ -1,15 +1,17 @@
 import React from "react";
+import { birthTimeNote } from "../reading-copy";
+import { SCORE_BASELINE } from "../scoring";
 import { Circle, Document, Line, Page, StyleSheet, Svg, Text, View } from "@react-pdf/renderer";
 import type { NatalChart, ReportData, SynastryAspect } from "../types";
 
 const colors = {
-  cream: "#FFFAF9",
+  cream: "#FBFAFF",
   paper: "#FFFFFF",
-  ink: "#281722",
-  muted: "#64535A",
-  line: "#E6D5D9",
-  wine: "#9B203E",
-  gold: "#B08A54",
+  ink: "#221934",
+  muted: "#5A5069",
+  line: "#DFD6F2",
+  wine: "#5729B4",
+  gold: "#BF4C85",
 };
 
 const styles = StyleSheet.create({
@@ -32,15 +34,15 @@ const styles = StyleSheet.create({
     paddingBottom: 10,
     marginBottom: 26,
   },
-  brand: { fontFamily: "Times-Roman", fontSize: 13, letterSpacing: 2.2 },
+  brand: { fontFamily: "Helvetica-Bold", fontSize: 13, letterSpacing: 2.2 },
   micro: { fontSize: 7, letterSpacing: 1.8, color: colors.muted, textTransform: "uppercase" },
   coverGrid: { flexDirection: "row", justifyContent: "space-between" },
   coverCopy: { width: "56%", paddingTop: 8 },
   coverChart: { width: "40%", alignItems: "center", justifyContent: "flex-start" },
   kicker: { fontSize: 8, letterSpacing: 2, color: colors.wine, textTransform: "uppercase", marginBottom: 14 },
-  names: { fontFamily: "Times-Roman", fontSize: 38, lineHeight: 1.05, marginBottom: 10 },
-  ampersand: { fontFamily: "Times-Italic", color: colors.wine },
-  themeTitle: { fontFamily: "Times-Roman", fontSize: 20, lineHeight: 1.15, marginTop: 4, marginBottom: 12 },
+  names: { fontFamily: "Helvetica-Bold", fontSize: 38, lineHeight: 1.05, marginBottom: 10 },
+  ampersand: { fontFamily: "Helvetica-Oblique", color: colors.wine },
+  themeTitle: { fontFamily: "Helvetica-Bold", fontSize: 20, lineHeight: 1.15, marginTop: 4, marginBottom: 12 },
   summary: { fontSize: 9.8, color: colors.muted, lineHeight: 1.65, marginBottom: 18 },
   scoreRow: { flexDirection: "row", alignItems: "center", marginTop: 6, marginBottom: 14 },
   scoreRing: {
@@ -53,12 +55,12 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginRight: 14,
   },
-  scoreNumber: { fontFamily: "Times-Roman", fontSize: 27, lineHeight: 1 },
+  scoreNumber: { fontFamily: "Helvetica-Bold", fontSize: 27, lineHeight: 1 },
   scoreCaption: { fontSize: 7, letterSpacing: 1.4, color: colors.muted, textTransform: "uppercase", marginTop: 2 },
   scoreCopy: { flex: 1, fontSize: 8.4, color: colors.muted, lineHeight: 1.55 },
   placementRow: { flexDirection: "row", borderTopWidth: 0.7, borderTopColor: colors.line, marginTop: 20, paddingTop: 14 },
   placementCol: { width: "50%", paddingRight: 12 },
-  placementName: { fontFamily: "Times-Roman", fontSize: 13, marginBottom: 4 },
+  placementName: { fontFamily: "Helvetica-Bold", fontSize: 13, marginBottom: 4 },
   placementLine: { fontSize: 8.2, color: colors.muted, marginBottom: 1.5 },
   legend: { flexDirection: "row", justifyContent: "center", marginTop: 4 },
   legendItem: { flexDirection: "row", alignItems: "center", marginHorizontal: 5 },
@@ -77,7 +79,7 @@ const styles = StyleSheet.create({
     color: colors.muted,
     textTransform: "uppercase",
   },
-  pageTitle: { fontFamily: "Times-Roman", fontSize: 27, lineHeight: 1.1, marginBottom: 5 },
+  pageTitle: { fontFamily: "Helvetica-Bold", fontSize: 23, lineHeight: 1.1, marginBottom: 5 },
   pageIntro: { fontSize: 8.6, color: colors.muted, marginBottom: 18, maxWidth: "78%", lineHeight: 1.55 },
   grid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between" },
   card: {
@@ -90,7 +92,7 @@ const styles = StyleSheet.create({
   },
   cardHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 6 },
   cardLabel: { fontSize: 7.2, letterSpacing: 1.3, textTransform: "uppercase", color: colors.wine, width: "70%" },
-  cardScore: { fontFamily: "Times-Roman", fontSize: 19, lineHeight: 1 },
+  cardScore: { fontFamily: "Helvetica-Bold", fontSize: 19, lineHeight: 1 },
   cardBody: { fontSize: 8.1, lineHeight: 1.5, color: colors.ink, marginBottom: 6 },
   cardAdvice: { fontSize: 7.8, lineHeight: 1.45, color: colors.wine },
   aspectBlock: {
@@ -100,7 +102,7 @@ const styles = StyleSheet.create({
     marginBottom: 15,
   },
   aspectHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline", marginBottom: 5 },
-  aspectTitle: { fontFamily: "Times-Roman", fontSize: 17 },
+  aspectTitle: { fontFamily: "Helvetica-Bold", fontSize: 17 },
   aspectOrb: { fontSize: 7, letterSpacing: 1.2, color: colors.muted, textTransform: "uppercase" },
   aspectPattern: { fontSize: 8.6, lineHeight: 1.55, color: colors.ink, marginBottom: 8 },
   aspectCols: { flexDirection: "row" },
@@ -118,7 +120,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginRight: 11,
   },
-  actionNumberText: { fontFamily: "Times-Roman", fontSize: 11, lineHeight: 1, color: colors.wine },
+  actionNumberText: { fontFamily: "Helvetica-Bold", fontSize: 11, lineHeight: 1, color: colors.wine },
   actionText: { flex: 1, fontSize: 9.2, lineHeight: 1.55, paddingTop: 2 },
   shareCard: {
     backgroundColor: colors.ink,
@@ -128,13 +130,13 @@ const styles = StyleSheet.create({
     marginBottom: 18,
   },
   shareBrand: { fontSize: 7, letterSpacing: 2.4, color: "#FFB6C5", textTransform: "uppercase", marginBottom: 14 },
-  shareNames: { fontFamily: "Times-Roman", fontSize: 29, lineHeight: 1.1, color: colors.cream, marginBottom: 10 },
-  shareTheme: { fontFamily: "Times-Italic", fontSize: 12, lineHeight: 1.2, color: colors.cream, marginBottom: 18 },
+  shareNames: { fontFamily: "Helvetica-Bold", fontSize: 29, lineHeight: 1.1, color: colors.cream, marginBottom: 10 },
+  shareTheme: { fontFamily: "Helvetica-Oblique", fontSize: 12, lineHeight: 1.2, color: colors.cream, marginBottom: 18 },
   shareNameWrap: { marginBottom: 2 },
   shareThemeWrap: { marginBottom: 4 },
   shareBottom: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-end" },
-  shareScore: { fontFamily: "Times-Roman", fontSize: 36, color: colors.cream, lineHeight: 1 },
-  shareMeta: { fontSize: 7, letterSpacing: 1.3, color: "#FAD6DE", textTransform: "uppercase", textAlign: "right" },
+  shareScore: { fontFamily: "Helvetica-Bold", fontSize: 36, color: colors.cream, lineHeight: 1 },
+  shareMeta: { fontSize: 7, letterSpacing: 1.3, color: "#EDDDFF", textTransform: "uppercase", textAlign: "right" },
   disclaimer: { fontSize: 7.2, color: colors.muted, lineHeight: 1.5, marginTop: 10 },
   rule: { height: 0.7, backgroundColor: colors.line, marginVertical: 14 },
   insideStrip: { flexDirection: "row", justifyContent: "space-between", borderTopWidth: 0.7, borderTopColor: colors.line, marginTop: 30, paddingTop: 14 },
@@ -142,7 +144,7 @@ const styles = StyleSheet.create({
   insideTitle: { fontSize: 6.6, letterSpacing: 1.4, color: colors.wine, textTransform: "uppercase", marginBottom: 4 },
   insideText: { fontSize: 8.1, lineHeight: 1.45, color: colors.muted },
   closing: { borderTopWidth: 0.7, borderTopColor: colors.line, marginTop: 8, paddingTop: 16 },
-  closingText: { fontFamily: "Times-Italic", fontSize: 15, lineHeight: 1.5, color: colors.wine },
+  closingText: { fontFamily: "Helvetica-Oblique", fontSize: 15, lineHeight: 1.5, color: colors.wine },
   legendBox: { borderTopWidth: 0.7, borderTopColor: colors.line, marginTop: 20, paddingTop: 12 },
   legendGrid: { flexDirection: "row", justifyContent: "space-between", marginTop: 7 },
   scoreLegendItem: { width: "31%" },
@@ -161,7 +163,6 @@ function point(longitude: number, radius: number) {
 }
 
 function ChartMap({ chartA, chartB, aspects }: { chartA: NatalChart; chartB: NatalChart; aspects: SynastryAspect[] }) {
-  const planets = ["sun", "moon", "mercury", "venus", "mars", "jupiter", "saturn"] as const;
   const ticks = Array.from({ length: 12 }, (_, i) => i * 30);
 
   return (
@@ -202,15 +203,13 @@ function ChartMap({ chartA, chartB, aspects }: { chartA: NatalChart; chartB: Nat
             />
           );
         })}
-        {planets.map((key) => {
-          const a = point(chartA.placements[key]?.longitude ?? 0, 94);
-          const b = point(chartB.placements[key]?.longitude ?? 0, 70);
-          return (
-            <React.Fragment key={key}>
-              <Circle cx={a.x} cy={a.y} r={2.6} fill={colors.wine} />
-              <Circle cx={b.x} cy={b.y} r={2.2} fill={colors.gold} />
-            </React.Fragment>
-          );
+        {Object.values(chartA.placements).map(({ key, longitude }) => {
+          const a = point(longitude, 94);
+          return <Circle key={key} cx={a.x} cy={a.y} r={2.6} fill={colors.wine} />;
+        })}
+        {Object.values(chartB.placements).map(({ key, longitude }) => {
+          const b = point(longitude, 70);
+          return <Circle key={key} cx={b.x} cy={b.y} r={2.2} fill={colors.gold} />;
         })}
         <Circle cx={125} cy={125} r={2} fill={colors.ink} />
       </Svg>
@@ -258,8 +257,9 @@ export function ReportPdf({
   aspects: SynastryAspect[];
 }) {
   // Leave space for the chart and keep the default “You & Your person” on one line.
+  const hasBreakdown = report.dimensions.every(d => d.contributions !== undefined);
   const nameLength = report.people.a.name.length + report.people.b.name.length + 3;
-  const coverSize = Math.max(19, Math.min(38, Math.floor(540 / nameLength)));
+  const coverSize = Math.max(19, Math.min(38, Math.floor(445 / nameLength)));
   return (
     <Document
       title={`${report.people.a.name} & ${report.people.b.name} — Between Stars`}
@@ -283,8 +283,7 @@ export function ReportPdf({
                 <Text style={styles.scoreCaption}>overall</Text>
               </View>
               <Text style={styles.scoreCopy}>
-                A consistent, rule-based reading of the aspects between your two charts. The score is an
-                entertainment indicator, not a verdict on the relationship.
+                {hasBreakdown ? "The overall score is a weighted average of the scored themes on page 2. These astrology rules offer prompts for reflection." : "This score is a symbolic reading of the angles between your charts. Use it for reflection."}
               </Text>
             </View>
           </View>
@@ -293,6 +292,14 @@ export function ReportPdf({
           </View>
         </View>
 
+        {report.opening && (
+          <View style={{ marginTop: 16, padding: 14, backgroundColor: "#F1EBFF" }}>
+            <Text style={styles.kicker}>{report.scene === "ex" ? "For your journal" : "In your own words"}</Text>
+            <Text style={{ fontFamily: "Helvetica-Oblique", fontSize: 15, lineHeight: 1.25, marginTop: 5 }}>
+              “{report.opening.words}”
+            </Text>
+          </View>
+        )}
         <View style={styles.placementRow}>
           <View style={styles.placementCol}>
             <Text style={styles.placementName}>{report.people.a.name}</Text>
@@ -313,9 +320,7 @@ export function ReportPdf({
         </View>
 
         <Text style={styles.disclaimer}>
-          {report.timeKnown.a && report.timeKnown.b
-            ? "Both birth times were provided. Rising signs are shown and time-sensitive placements are read as exact. This edition reads planets and aspects; it does not use house overlays."
-            : "At least one birth time was not provided. The chart is calculated at noon, then checked at 00:00 and 23:59. A planet that changes sign is shown as a range; contacts that appear at only one end of the day are marked approximate and given half weight."}
+          {birthTimeNote(report.timeKnown)}
         </Text>
 
         <View style={styles.insideStrip}>
@@ -328,8 +333,8 @@ export function ReportPdf({
             <Text style={styles.insideText}>Three cross-chart contacts, each with a gift and a growing edge.</Text>
           </View>
           <View style={styles.insideItem}>
-            <Text style={styles.insideTitle}>Three things to try</Text>
-            <Text style={styles.insideText}>Small, specific experiments for the next few weeks — plus a share card.</Text>
+            <Text style={styles.insideTitle}>{report.scene === "ex" ? "Three private reflections" : "Three things to try"}</Text>
+            <Text style={styles.insideText}>{report.scene === "ex" ? "Three ways to reflect on your own, at your own pace." : "Small, specific experiments for the next few weeks — plus a share card."}</Text>
           </View>
         </View>
         <Footer />
@@ -339,17 +344,19 @@ export function ReportPdf({
         <Topbar />
         <Text style={styles.pageTitle}>Six dimensions of the connection</Text>
         <Text style={styles.pageIntro}>
-          Each dimension is scored from the same aspect rules, then written as a plain-language reading. Use
-          the numbers as a map, not a grade.
+          {hasBreakdown ? `Our scoring guide starts each theme at ${SCORE_BASELINE}, adds the weighted angles and rounds within 35–95. Time-sensitive angles count half. Each scored theme shows its largest adjustment. See the full calculation online.` : "Each theme uses weighted angles between the two charts. Time-sensitive angles count half."}
         </Text>
         <View style={styles.grid}>
           {report.dimensions.map((dimension) => (
             <View key={dimension.key} style={styles.card}>
               <View style={styles.cardHead}>
                 <Text style={styles.cardLabel}>{dimension.label}</Text>
-                <Text style={styles.cardScore}>{dimension.score}</Text>
+                <Text style={styles.cardScore}>{report.scores.unmatched?.includes(dimension.key) ? "–" : dimension.score}</Text>
               </View>
-              <Text style={styles.cardBody}>{truncate(dimension.explanation, 360)}</Text>
+              {dimension.contributions?.[0] && <Text style={{ fontSize: 7.6, color: colors.muted, marginBottom: 4 }}>
+                {dimension.contributions[0].aspect.aLabel} {dimension.contributions[0].aspect.aspectLabel.toLowerCase()} {dimension.contributions[0].aspect.bLabel} · {dimension.contributions[0].points > 0 ? "+" : ""}{dimension.contributions[0].points.toFixed(2)} pts
+              </Text>}
+              <Text style={styles.cardBody}>{truncate(dimension.explanation, 330)}</Text>
               <Text style={styles.cardAdvice}>{truncate(dimension.advice, 240)}</Text>
             </View>
           ))}
@@ -359,16 +366,16 @@ export function ReportPdf({
           <Text style={styles.insideTitle}>How to read the numbers</Text>
           <View style={styles.legendGrid}>
             <View style={styles.scoreLegendItem}>
-              <Text style={styles.legendLabel}>75–95 · easy current</Text>
+              <Text style={styles.legendLabel}>75–95 · possible strength</Text>
               <Text style={styles.legendBody}>A natural resource. Protect it rather than perform it.</Text>
             </View>
             <View style={styles.scoreLegendItem}>
-              <Text style={styles.legendLabel}>60–74 · working edge</Text>
-              <Text style={styles.legendBody}>Good material, but it asks for translation and intention.</Text>
+              <Text style={styles.legendLabel}>60–74 · mixed patterns</Text>
+              <Text style={styles.legendBody}>Look for times when this feels easier or harder.</Text>
             </View>
             <View style={styles.scoreLegendItem}>
               <Text style={styles.legendLabel}>35–59 · growth area</Text>
-              <Text style={styles.legendBody}>The place where the same loop repeats until it is named.</Text>
+              <Text style={styles.legendBody}>A question to explore together when tension comes up.</Text>
             </View>
           </View>
         </View>
@@ -397,7 +404,7 @@ export function ReportPdf({
                 <Text style={styles.aspectColText}>{truncate(aspect.gift, 300)}</Text>
               </View>
               <View style={styles.aspectCol}>
-                <Text style={styles.aspectColLabel}>The friction</Text>
+                <Text style={styles.aspectColLabel}>{report.scene === "ex" ? "Looking back" : "The friction"}</Text>
                 <Text style={styles.aspectColText}>{truncate(aspect.friction, 300)}</Text>
               </View>
             </View>
@@ -413,9 +420,11 @@ export function ReportPdf({
 
       <Page size="A4" style={styles.page}>
         <Topbar />
-        <Text style={styles.pageTitle}>Three things to try</Text>
+        <Text style={styles.pageTitle}>{report.scene === "ex" ? "Three private reflections" : "Three things to try"}</Text>
         <Text style={styles.pageIntro}>
-          Specific, low-effort experiments for the next few weeks. Choose one and see what shifts.
+          {report.scene === "ex"
+            ? "Pick one prompt to explore on your own. You can leave the rest for another day."
+            : "Specific, low-effort experiments for the next few weeks. Choose one and see what shifts."}
         </Text>
         {report.actions.map((action, index) => (
           <View key={action} style={styles.actionRow}>

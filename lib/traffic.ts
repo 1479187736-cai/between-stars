@@ -30,6 +30,13 @@ export const TRAFFIC_STEPS = {
   zodiac_start: 268435456,
   zodiac_result: 536870912,
   zodiac_share: 1073741824,
+  // SQL masks support 64 bits. Keep browser-side checks above bit 30 out of JS bitwise operators.
+  portrait_view: 2 ** 31,
+  portrait_start: 2 ** 32,
+  portrait_result: 2 ** 33,
+  portrait_explore: 2 ** 34,
+  portrait_share: 2 ** 35,
+  portrait_example: 2 ** 36,
 } as const;
 
 export const TRAFFIC_SOURCES: Record<string, string> = {
@@ -73,7 +80,7 @@ export function publicLanding(path: unknown) {
     return path;
   }
   if (typeof path !== "string") return "其他页面";
-  if (["/moon-match", "/love-quiz", "/compatibility", "/compatibility/*"].includes(path)) return path;
+  if (["/myself", "/relationships", "/this-week", "/moon-match", "/love-quiz", "/compatibility", "/compatibility/*"].includes(path)) return path;
   if (path === "/types" || path.startsWith("/types/")) return path === "/types" ? path : "/types/*";
   if (/^\/questions\/(crush|ex|together|again|complicated|curious|contrast)$/.test(path)) return path;
   if (path.startsWith("/compatibility/")) return "/compatibility/*";

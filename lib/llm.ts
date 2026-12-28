@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { NatalChart, ReportData, Scores, SynastryAspect } from "./types";
 import { signLabel } from "./astrology";
-import { DIMENSION_LABELS, DIMENSION_ORDER, buildDimensions } from "./interpretation";
+import { DIMENSION_LABELS, DIMENSION_ORDER } from "./interpretation";
 
 const DimensionText = z.object({
   key: z.enum(["emotional", "communication", "attraction", "intimacy", "conflict", "longTerm"]),
@@ -51,7 +51,7 @@ export async function writeInterpretation(
 ): Promise<ReportData | null> {
   if (!process.env.OPENAI_API_KEY) return null;
 
-  const dimensions = buildDimensions(scores, aspects);
+  const dimensions = base.dimensions;
   const baseUrl = (process.env.OPENAI_BASE_URL || "https://api.openai.com/v1").replace(/\/$/, "");
   const model = process.env.OPENAI_MODEL || "gpt-4o-mini";
 
@@ -83,7 +83,7 @@ export async function writeInterpretation(
     aspects: aspects.slice(0, 3).map(compactAspect),
     requirements: {
       theme: "Return a 2-6 word title and a 2-3 sentence summary. Illustrate the strongest dimension with an everyday moment. End with a question about the weakest dimension.",
-      dimensions: `Return exactly 6 items in this key order: ${DIMENSION_ORDER.join(", ")}. Each explanation 2-3 sentences. Give each dimension a different everyday situation. Each advice item should offer a specific action or a phrase to try in 1-2 sentences. Use the baseline as raw material but rewrite it so it feels specific to these two people and these aspects.`,
+      dimensions: `Return exactly 6 items in this key order: ${DIMENSION_ORDER.join(", ")}. Each explanation 2-3 sentences. Give each dimension a different everyday situation. Each advice item should offer a specific action or a phrase to try in 1-2 sentences. Use the baseline as raw material. Describe possible everyday experiences as prompts. Keep all planet names, aspects and numerical claims out of the prose. The app displays the verified calculation separately.`,
       aspects:
         "Return exactly 3 items in the same order as the provided aspects. Each has pattern, gift, friction. Never rename an aspect: the title is calculated and must stay exactly as given. Pattern 2-3 sentences. Gift and friction 1-2 sentences each.",
       actions: "Return exactly 3 concrete actions. Each 1-2 sentences. No vague advice like 'communicate better'.",
@@ -132,6 +132,7 @@ export async function writeInterpretation(
     const byKey = new Map(parsed.data.dimensions.map((d) => [d.key, d]));
     const mergedDimensions = DIMENSION_ORDER.map((key) => {
       const baseDimension = dimensions.find((d) => d.key === key)!;
+      if (baseDimension.contributions?.length === 0) return baseDimension;
       const generated = byKey.get(key);
       return {
         ...baseDimension,

@@ -81,6 +81,8 @@ export type SynastryAspect = {
   aspectKey: AspectKey;
   aspectLabel: string;
   angle: number;
+  separation?: number;
+  orbLimit?: number;
   orb: number;
   tone: Tone;
   strength: number;
@@ -97,12 +99,13 @@ export type DimensionKey =
   | "conflict"
   | "longTerm";
 
-export type Scores = Record<DimensionKey | "overall", number>;
+export type Scores = Record<DimensionKey | "overall", number> & { unmatched?: DimensionKey[] };
 
 export type Dimension = {
   key: DimensionKey;
   label: string;
   score: number;
+  contributions?: { aspect: SynastryAspect; points: number; weight: number; value: number }[];
   explanation: string;
   advice: string;
 };
@@ -114,6 +117,7 @@ export type ReportAspect = {
   pattern: string;
   gift: string;
   friction: string;
+  reflection?: string;
   uncertain?: boolean;
 };
 
@@ -132,6 +136,7 @@ export type ReportData = {
   people: { a: PersonSummary; b: PersonSummary };
   scores: Scores;
   theme: { title: string; summary: string };
+  opening?: { question: string; questionBasis?: string; words: string };
   dimensions: Dimension[];
   aspects: ReportAspect[];
   actions: string[];
@@ -176,6 +181,7 @@ export type Order = {
   status: OrderStatus;
   paymentMode: PaymentMode;
   email?: string;
+  birthPermission?: { at: string; version: string };
   consent?: Consent;
   personA: BirthInput;
   personB: BirthInput;

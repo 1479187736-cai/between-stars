@@ -1,9 +1,9 @@
+import { ScoreBasis, TypeBasis } from "./ReadingBasis";
+import { birthTimeNote } from "@/lib/reading-copy";
+import { DIMENSION_WEIGHT, overallBasis } from "@/lib/scoring";
 import Link from "next/link";
 import { AspectContact, StarChart } from "./StarChart";
 import { CopyLinkButton } from "./CopyLinkButton";
-import { ChartContrast } from "./ChartContrast";
-import { chartReading } from "@/lib/connection";
-import { scenes } from "@/lib/scenes";
 import { ShareCards } from "./ShareCards";
 import { PRODUCT } from "@/lib/config";
 import type { NatalChart, ReportData, SynastryAspect } from "@/lib/types";
@@ -58,6 +58,7 @@ export function ReportView({
   sample?: boolean;
   sharePageUrl?: string;
 }) {
+  const overall = overallBasis(report.scores);
   return (
     <main className="chart-page">
       <section className="mx-auto max-w-6xl px-5 pb-10 pt-8 md:px-8 md:pb-14 md:pt-12">
@@ -93,9 +94,18 @@ export function ReportView({
               <span className="font-normal italic text-wine">&amp;</span>{" "}
               {report.people.b.name}
             </h1>
-            <div className="mt-5"><ChartContrast scores={report.scores} /></div>
-            {report.scene && <h2 className="mt-6 font-serif text-3xl text-wine">{scenes[report.scene].question}</h2>}
-            <p className={`mt-3 max-w-[60ch] break-words ${BODY}`}>{report.scene ? report.scene === "curious" ? chartReading(report.scores).profile.friction : scenes[report.scene].insight : report.theme.summary}</p>
+            <p className="mt-5 text-sm font-medium text-wine">{report.theme.title}</p>
+            {report.scene && <TypeBasis first={chartA.input.date} second={chartB.input.date} />}
+            {report.opening && <h2 className="mt-2 font-serif text-3xl leading-tight md:text-4xl">{report.opening.question}</h2>}
+            <p className={`mt-3 max-w-[60ch] break-words ${BODY}`}>{report.theme.summary}</p>
+            {report.opening?.questionBasis && <p className="mt-2 text-sm leading-6 text-muted">{report.opening.questionBasis}</p>}
+            {report.opening && (
+              <div className="mt-5 rounded-2xl border border-wine/15 bg-blush/40 p-5">
+                <p className={LABEL}>{report.scene === "ex" ? "For your journal" : "In your own words"}</p>
+                <blockquote className="my-3 font-serif text-2xl leading-tight text-wine">“{report.opening.words}”</blockquote>
+                <CopyLinkButton url={report.opening.words} label={report.scene === "ex" ? "Copy prompt" : "Copy this line"} />
+              </div>
+            )}
 
             <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-4 border-t border-ink/15 pt-4 text-sm sm:grid-cols-4">
               {[
@@ -133,22 +143,34 @@ export function ReportView({
               <h2 className="mt-3 font-serif text-4xl leading-none md:text-5xl">Six questions about you</h2>
             </div>
             <p className="max-w-sm text-base leading-relaxed text-muted">
-              Each number reflects the mix of planetary angles in your charts. Use the questions to see which patterns fit your experience.
+              Each score comes from the angles between your charts. Use the questions to see which patterns fit your experience.
             </p>
           </div>
 
+          <details className="basis overall-basis">
+            <summary>How we calculated the overall score of {report.scores.overall}</summary>
+            <p>Our astrology rules give {overall.included.length} of the six themes a score. We multiply each score by its weight, add the results and divide by the total weight. These numbers can’t predict relationship outcomes.</p>
+            {report.dimensions.map(d => <p key={d.key}>{d.label} · {overall.included.includes(d.key)
+              ? <>{d.score} × {Math.round(DIMENSION_WEIGHT[d.key] * 100)}{d.contributions?.length === 0 && " · original baseline"}</>
+              : "No matching angles · excluded"}</p>)}
+            {overall.divisor > 0 && Math.round(overall.total / overall.divisor) === report.scores.overall && <p><strong>{overall.total} ÷ {overall.divisor} → {report.scores.overall}</strong> after rounding</p>}
+            <p>We use 35–59 for themes to work on, 60–74 for mixed patterns and 75–95 for possible strengths. Your situation guides the questions and exercises.</p>
+          </details>
           <div className="grid gap-x-12 gap-y-10 md:grid-cols-2">
             {report.dimensions.map((dimension) => (
               <article key={dimension.key} className="border-t border-ink/15 pt-5">
                 <div className="flex items-baseline justify-between gap-3">
                   <h3 className="text-base font-semibold text-wine md:text-lg">{dimension.label}</h3>
-                  <span className="font-serif text-3xl">{dimension.score}</span>
+                  {report.scores.unmatched?.includes(dimension.key)
+                    ? <span className="text-sm text-muted">Unscored</span>
+                    : <span className="font-serif text-3xl">{dimension.score}</span>}
                 </div>
-                <ScoreBar score={dimension.score} />
+                {!report.scores.unmatched?.includes(dimension.key) && <ScoreBar score={dimension.score} />}
                 <p className="mt-4 font-serif text-3xl font-semibold leading-tight">{report.scene === "ex" ? reflectionQuestions[dimension.key] : questions[dimension.key]}</p>
                 <p className={`mt-4 break-words ${BODY}`}>{dimension.explanation}</p>
+                <ScoreBasis dimension={dimension} names={[report.people.a.name, report.people.b.name]} />
                 <div className="report-advice mt-4">
-                  <p className={LABEL}>Try this</p>
+                  <p className={LABEL}>{report.scene === "ex" ? "For yourself" : "Try this"}</p>
                   <p className={`mt-1 break-words ${BODY}`}>{dimension.advice}</p>
                 </div>
               </article>
@@ -161,13 +183,19 @@ export function ReportView({
         <div className="mb-10 flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div>
             <p className="eyebrow text-wine">02 · The aspects</p>
-            <h2 className="mt-3 font-serif text-4xl leading-none md:text-5xl">Three defining contacts</h2>
+            <h2 className="mt-3 font-serif text-4xl leading-none md:text-5xl">Three selected chart angles</h2>
           </div>
           <p className="max-w-sm text-base leading-relaxed text-muted">
-            See how each pair of planets can bring you closer or pull you in different directions.
+            {report.scene === "ex"
+              ? "Read these patterns in the past tense. Keep the ones that fit your memories."
+              : "See how each pair of planets can bring you closer or pull you in different directions."}
           </p>
         </div>
 
+        <details className="basis overall-basis">
+          <summary>Why these three angles?</summary>
+          <p>We favor contacts between the Sun, Moon and planets through Saturn, giving priority to angles that hold up when birth times are uncertain. We pick a strong example of harmony, tension and intensity when available, then fill any gaps by strength. Each theme above uses all its matching angles.</p>
+        </details>
         <div className="space-y-10">
           {report.aspects.map((aspect, index) => (
             <article key={`${aspect.title}-${index}`} className="grid gap-5 border-t border-ink/15 pt-6 lg:grid-cols-[0.32fr_0.68fr] lg:gap-10">
@@ -198,7 +226,7 @@ export function ReportView({
                     <p className={`mt-1 break-words ${BODY}`}>{aspect.gift}</p>
                   </div>
                   <div>
-                    <p className={LABEL}>The friction</p>
+                    <p className={LABEL}>{report.scene === "ex" ? "Looking back" : "The friction"}</p>
                     <p className={`mt-1 break-words ${BODY}`}>{aspect.friction}</p>
                   </div>
                 </div>
@@ -212,9 +240,11 @@ export function ReportView({
         <div className="mx-auto grid max-w-6xl gap-12 px-5 py-16 md:grid-cols-[0.9fr_1.1fr] md:px-8 md:py-24">
           <div>
             <p className="eyebrow text-wine">03 · The practice</p>
-            <h2 className="mt-3 font-serif text-4xl leading-none md:text-5xl">Three things to try</h2>
+            <h2 className="mt-3 font-serif text-4xl leading-none md:text-5xl">{report.scene === "ex" ? "Three private reflections" : "Three things to try"}</h2>
             <p className="mt-5 max-w-sm text-base leading-relaxed text-muted">
-              Small experiments for the next few weeks. Choose one. Notice what shifts.
+              {report.scene === "ex"
+                ? "Pick one prompt to explore on your own. You can leave the rest for another day."
+                : "Small experiments for the next few weeks. Choose one. Notice what shifts."}
             </p>
           </div>
           <div className="space-y-7">
@@ -270,9 +300,7 @@ export function ReportView({
 
         <div className="mt-10 border-t border-ink/15 pt-6 text-sm leading-6 text-muted">
           <p>
-            {report.timeKnown.a && report.timeKnown.b
-              ? "Both birth times were provided, so rising signs are shown and time-sensitive placements are read as exact. This edition reads planets and aspects; it does not use house overlays."
-              : "At least one birth time was not provided. We calculate the chart at noon, then check 00:00 and 23:59. A planet that changes sign is shown as a range, and contacts that appear at only one end of the day are marked Approximate time and given half weight. The reading focuses on what holds across the day."}
+            {birthTimeNote(report.timeKnown)}
           </p>
           <p className="mt-2">
             Entertainment and self-reflection only. Not a prediction of specific events, and not a

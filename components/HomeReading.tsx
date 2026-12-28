@@ -3,7 +3,7 @@ import Link from "next/link";
 import { BirthdayReading } from "@/components/BirthdayReading";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { ChartContrast } from "./ChartContrast";
-import { TypeIndex } from "./TypeIndex";
+import { readingCopy } from "@/lib/reading-copy";
 import { sceneKeys, scenes, type Scene } from "@/lib/scenes";
 import { Track } from "@/components/Track";
 import { PRODUCT } from "@/lib/config";
@@ -12,7 +12,7 @@ import { getSample } from "@/lib/sample";
 const faqs = [
   [
     "What can I see for free?",
-    "Start with two birthdays for a Sun sign type and a shareable card. Add birth cities for a two-chart type and two scores. Both steps are free.",
+    "Start with two birthdays for a Sun sign type and a shareable card. Add birth cities for two scores from your full charts. Both steps are free.",
   ],
   [
     "What if I don’t know a birth time?",
@@ -20,7 +20,7 @@ const faqs = [
   ],
   [
     "How is the reading written?",
-    "The birthday reading pairs your approximate Sun signs with one of 78 stories. The first type uses sign distance and elements. The chart type uses six scores. We compare the highest and lowest when they differ by 12 points or more; otherwise we show the two leading themes. For the full comparison, we calculate planetary positions and angles from birth details and generate the text automatically. Astrology is a prompt for reflection and entertainment. Only the other person can tell you how they feel.",
+    "The birthday reading pairs your approximate Sun signs with one of 78 stories. Your type comes from the distance between the signs and their elements. With birth cities we check six themes and score the ones with matching chart angles. When the scores span at least 12 points, we show the highest and lowest. For smaller gaps we show the two leading themes. For the full comparison, we calculate planetary positions and angles from birth details and generate the text automatically. Astrology is a prompt for reflection and entertainment. Only the other person can tell you how they feel.",
   ],
   [
     "How private is this?",
@@ -28,7 +28,7 @@ const faqs = [
   ],
   [
     "What does the full report cost?",
-    `The full reading costs ${PRODUCT.priceLabel} USD once, plus any tax shown at checkout. It includes all six relationship dimensions, three chart contacts, three things to try and a four-page PDF. After payment, the report opens from your confirmation page, usually within a minute.`,
+    `The full reading costs ${PRODUCT.priceLabel} USD once, plus any tax shown at checkout. It includes a conversation starter or private writing prompt, advice for six themes, three chart contacts, three things to try and a four-page PDF. After payment, the report opens from your confirmation page, usually within a minute.`,
   ],
   [
     "What if I have trouble with an order?",
@@ -40,21 +40,24 @@ export function HomeReading({ initial, comparison }: { initial?: Scene; comparis
   const sample = getSample();
   return (
     <>
-      <SiteHeader home={!initial && !comparison} />
+      <SiteHeader home />
       <Track event="landing_view" />
-      <main className="relationship-home">
+      <main className="relationship-home love-home">
         <BirthdayReading
           key={comparison ? "contrast" : (initial ?? "home")}
           initial={initial}
           comparison={comparison}
         >
-          <section className="sample-duet" id="sample">
-            <ChartContrast scores={sample.scores} sample />
-            <div>
-              <p className="eyebrow text-wine">12 relationship types</p>
-              <h2>Which pair are you?</h2>
-              <TypeIndex compact />
+          <section className="sample-duet" id="how-it-works">
+            <div className="sample-guide" id="sample">
+              <p className="eyebrow text-wine">How it works</p>
+              <h2>Strong spark. <br />Hard to make up?</h2>
+              <p>{readingCopy(sample.scores, "curious").moment}</p>
+              <p>Two birthdays give Maya and Theo their Sun sign type. Adding their birth cities and times lets us compare the planets in both charts. Open either score to see which angles moved it.</p>
+              <Link href="/sample">Read their full example →</Link>
             </div>
+            <ChartContrast scores={sample.scores} first={sample.chartA.input.date} second={sample.chartB.input.date}
+              dimensions={sample.report.dimensions} names={[sample.chartA.input.name, sample.chartB.input.name]} sample />
           </section>
         </BirthdayReading>
         <Collection />

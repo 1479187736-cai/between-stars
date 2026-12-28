@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { TypeBasis } from "./ReadingBasis";
 import { ReadingSky } from "./ReadingSky";
 import { TypeEmblem } from "./TypeEmblem";
 import { signs as zodiac } from "@/lib/zodiac";
@@ -58,7 +59,7 @@ export function BirthdayReading({
   const profile = signs[0] && signs[1] ? signType(signs[0].index, signs[1].index) : null;
   const question = !picked && !initial && params.has("topic") ? topics[linkedTopic] : null;
   const showSceneQuestion = Boolean(initial && scene !== "curious");
-  const general = !question && !showSceneQuestion && !comparison;
+  const general = !params.has("topic") && !initial && !comparison;
   useEffect(() => {
     if (result) {
       heading.current?.focus({ preventScroll: true });
@@ -97,18 +98,39 @@ export function BirthdayReading({
   );
   return (
     <>
-      <div className="orbit-hero">
+      {general && !result ? (
+        <section id="reading" className="portrait-cover pair-cover">
+          <div className="portrait-wrap">
+            <div className="portrait-art pair-art" aria-hidden="true">
+              <div className="star-orbit" />
+              <img className="pair-sun" src="/pop-star.webp" alt="" fetchPriority="high" />
+              <img className="pair-twin" src="/pop-star.webp" alt="" />
+              <img className="pop-heart" src="/pop-heart.webp" alt="" />
+              <img className="pop-glint" src="/pop-glint.webp" alt="" />
+              <img className="pop-glint small" src="/pop-glint.webp" alt="" />
+              <i /><i /><i />
+            </div>
+            <h1>Why do we <em>click &amp; clash?</em></h1>
+            <p className="portrait-intro">Compare two birthdays for a free astrology reading on what draws you together and where you might get stuck.</p>
+            <BirthdayForm dates={dates} onResult={reveal} primary />
+            <p className="pair-privacy">No sign-up or birth times needed</p>
+            <Link href="/myself" className="solo-link">Explore myself <span aria-hidden="true">↗</span></Link>
+          </div>
+        </section>
+      ) : <div className="orbit-hero">
         <section id="reading" className={`reading-stage ${result ? "has-reading" : ""}`}>
           {reading && profile ? (
             <div className="instant-result">
               <TypeEmblem mark={profile.mark} />
               <p className="sky-kicker">
-                {reading.a} ✦ {reading.b} · Sun sign type
+                Your Sun sign pairing
               </p>
               <h1 ref={heading} tabIndex={-1}>
                 {profile.name}
               </h1>
               <p className="reading-lead">{profile.line}</p>
+              <TypeBasis first={first} second={second} />
+              <p className="pair-moment">{reading.lead}</p>
               <CreateLink className="sky-action" scene={scene} topic={topic} fromBirthdays>
                 {context.cta} <span aria-hidden="true">→</span>
               </CreateLink>
@@ -139,20 +161,20 @@ export function BirthdayReading({
               <article className="quick-note">
                 {picker}
                 <h2>{context.question}</h2>
-                <p key={topic}>{reading.lead}</p>
+                <p className="scene-source">Your situation guides the advice. Your Sun signs set the type.</p>
                 <p>{scene === "curious" ? reading.instincts : context.insight}</p>
                 <h3>{scene === "ex" ? "A moment for yourself" : "Something to try"}</h3>
                 <p>{scene === "curious" ? reading.practice : context.prompt}</p>
                 <Link href={`/types/${profile.slug}`}>More about {profile.name} ↗</Link>
               </article>
-              <p className="solar-note">
-                {reading.uncertain ? "A birthday falls near a sign change. " : ""}This first impression uses
-                approximate Sun signs. Comparing both birth charts may change your type.
-              </p>
+              {scene !== "ex" && <Link className="sky-link mb-4 inline-block" href="/this-week">
+                Answer this week’s question together →
+              </Link>}
+
             </div>
           ) : (
             <>
-              <div className={`test-intro ${general ? "" : "specific"}`}>
+              <div className="test-intro specific">
                 <p className="test-label"><span aria-hidden="true">✦</span> Free compatibility test</p>
                 <h1>
                   {question ? (
@@ -194,22 +216,21 @@ export function BirthdayReading({
             </>
           )}
         </section>
-      </div>
+      </div>}
       {children}
-      <section className="how-reading" id="how-it-works">
+      <section className="how-reading">
         <div>
-          <h2>Beyond the first spark</h2>
+          <h2>What’s free?</h2>
           <p>
-            Birthdays give you a first impression. Add birth cities to compare both charts and see two scores
-            for free. Birth times are optional.
+            Two birthdays give you a Sun sign story. Add birth cities so we can find the local time zones, calculate planet positions and explain two chart scores for free. Birth times are optional.
           </p>
           <p>
-            Explore all six themes, three chart contacts and three things to try in a private reading with a
-            PDF. {PRODUCT.priceLabel} once, no subscription.
+            The full reading covers six themes, three chart angles and a conversation starter or journal prompt for your situation. Includes a four-page PDF · {PRODUCT.priceLabel} once.
           </p>
           <CreateLink className="sky-action" scene={scene} fromBirthdays={result}>
             Get a free chart preview →
           </CreateLink>
+          <p><Link className="underline underline-offset-4" href="/compatibility">Only know your signs?</Link></p>
         </div>
       </section>
     </>
